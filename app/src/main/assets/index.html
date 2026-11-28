@@ -926,6 +926,15 @@ body.azHareket #basla::after{display:none}
   justify-content:space-between;align-items:center;padding:10px 14px;
   background:linear-gradient(180deg,rgba(6,7,11,.85),transparent)}
 #hud.acik{display:flex}
+#ogrenEkran .ogKutup{margin-top:18px}
+#ogrenEkran .ogKutupIkon{background:none!important}
+#ogrenEkran .ogKutupIkon b{font-size:26px}
+/* Çevrimiçi kartında çevrimiçi oyuncu sayısı (29 Kasım 2026) */
+#cevrimiciKart .kartSayac{display:flex;align-items:center;gap:6px;margin-inline-start:auto;padding:4px 10px;border-radius:999px;
+  background:rgba(70,190,110,.12);border:1px solid rgba(70,190,110,.35);font:700 12px Manrope,sans-serif;color:#46be6e;white-space:nowrap}
+#cevrimiciKart .kartSayac i{width:7px;height:7px;border-radius:50%;background:#46be6e;box-shadow:0 0 0 3px rgba(70,190,110,.2);animation:cvNabiz 1.8s ease-in-out infinite}
+@keyframes cvNabiz{50%{box-shadow:0 0 0 6px rgba(70,190,110,0)}}
+#cevrimiciKart:has(#cvKartSayac:not([style*="none"])) .kartOk{display:none}
 /* ===== İNCELEME DİKEY YERLEŞİMİ v2 (28 Kasım 2026, sahibin isteği) =====
    Tahta büyüsün, açıklama kutusu küçülmesin: üstünlük çubuğu tahtanın soluna dikey; Bitir ve Anlatıcı (dil, kadın/erkek)
    üst düğme sırasına; Ses tek düğme (efekt + anlatıcı), mikrofon düğmesi yok; ileri/geri satırı basık. body.incDikey = dikey inceleme. */
@@ -939,8 +948,8 @@ html body:not(.incDikey) #hud #btnIncBitir#btnIncBitir,html body:not(.incDikey) 
 body.incDikey #inceleHUD.uzun #inceleKontrol .ibtn{height:28px;border-radius:14px}
 body.incDikey #inceleHUD.uzun #inceleKontrol .ibtn.dolu{height:28px}
 body:not(.incelemede) > #inceleAvantaj,body:not(.incDikey) > #inceleAvantaj{display:none!important}
-body > #inceleAvantaj{position:fixed;left:calc(4px + env(safe-area-inset-left,0px));width:12px;z-index:21;flex-direction:column;gap:0;align-items:stretch}
-body > #inceleAvantaj .avCubuk{flex:1;width:12px;height:auto;border-radius:6px}
+body > #inceleAvantaj{position:fixed;left:calc(5px + env(safe-area-inset-left,0px));width:18px;z-index:21;flex-direction:column;gap:0;align-items:stretch}
+body > #inceleAvantaj .avCubuk{flex:1;width:18px;height:auto;border-radius:9px;box-shadow:inset 0 0 0 1.5px rgba(232,182,76,.75),0 0 10px rgba(0,0,0,.45)}
 body > #inceleAvantaj .avBeyaz{left:0;right:0;top:auto;bottom:0;width:100%!important;height:var(--avY,50%);transition:height .45s cubic-bezier(.2,.8,.2,1)}
 body > #inceleAvantaj.ters .avBeyaz{top:0;bottom:auto}
 body > #inceleAvantaj .avCubuk::after{left:-2px;right:-2px;top:50%;bottom:auto;width:auto;height:1px}
@@ -2647,6 +2656,7 @@ html .notSerit{min-height:48px;padding:6px;gap:10px;border-radius:14px;backgroun
   background:linear-gradient(160deg,#3a3f52,#1b1e2a);color:#E8B64C;font:800 15px Manrope,sans-serif;box-shadow:0 0 0 1px rgba(232,182,76,.35)}
 .notSerit .osAv.bot{border-radius:10px;background:#2a1f22}
 .notSerit .osAv img{width:100%;height:100%;object-fit:cover;display:block}
+.notSerit .osAv[data-oy-av],.notSerit [data-oy-uid]{cursor:pointer}
 .notSerit .osBil{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .notSerit .osAd{display:flex;align-items:center;gap:6px;min-width:0}
 .notSerit .osIsim{color:#F2EBDC;font:700 13.5px Manrope,sans-serif;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:none}
@@ -3179,6 +3189,14 @@ function perdeBittiginde(fn){
         <div class="kartAd">Çevrimiçi Oyna</div>
         <div class="kartAlt">Gerçek rakiplere karşı</div>
       </div>
+      <div class="kartSayac" id="cvKartSayac" style="display:none"><i></i><span></span></div><div class="kartOk">›</div>
+    </button>
+    <button class="anaKart" id="bilgisayarKart" style="display:none">
+      <div class="kartIkon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <div class="kartMetin">
+        <div class="kartAd">Bilgisayarda Oyna</div>
+        <div class="kartAlt">Tarayıcıdan, QR ile giriş</div>
+      </div>
       <div class="kartOk">›</div>
     </button>
 
@@ -3191,14 +3209,7 @@ function perdeBittiginde(fn){
       <div class="kartOk">›</div>
     </button>
 
-    <button class="anaKart" id="kutupKart">
-      <div class="kartIkon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5.5A1.5 1.5 0 0 1 5.5 4H10v15.5H5.5A1.5 1.5 0 0 0 4 21"/><path d="M10 4h4v15.5h-4"/><path d="m14.5 5 3.6-.9a1 1 0 0 1 1.2.7l3 12.6a1 1 0 0 1-.7 1.2l-3.6.9"/></svg></div>
-      <div class="kartMetin">
-        <div class="kartAd">Kütüphane</div>
-        <div class="kartAlt">Kurallar, varyantlar, efsane maçlar</div>
-      </div>
-      <div class="kartOk">›</div>
-    </button>
+
 
     <button class="anaKart" id="bulmacaKart">
       <div class="kartIkon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 20.5 12 12 20.5 3.5 12z"/><path d="M12 8.2 15.8 12 12 15.8 8.2 12z"/></svg></div>
@@ -4805,6 +4816,16 @@ function parcacikGuncelle(dt,t){
 }
 
 // Tahta kenarı koordinat etiketleri (a-h, 1-8) — canvas dokulu küçük plakalar
+/* 29 Kasım 2026 (sahibin isteği): karşı kenardaki harfler ve sağdaki rakamlar gerçek tahtadaki gibi karşı oyuncuya
+   dönüktü; ekrandan ters/okunmaz görünüyordu. Artık tüm etiketler izleyene dönük (kameraGuncelle yönü ayarlar). */
+let koordEtiketleri=[], _koordYon=null;
+function koordYonuAyarla(){
+  const ters = Math.cos(kamYaw) < 0;
+  if(_koordYon===ters && koordEtiketleri.length && koordEtiketleri[0].parent) return;
+  _koordYon=ters;
+  koordEtiketleri=koordEtiketleri.filter(m=>m.parent);
+  koordEtiketleri.forEach(m=>{ m.rotation.z = ters ? Math.PI : 0; });
+}
 function koordinatlarEkle(grup, renkHex, yuk){
   if(yuk===undefined) yuk=-0.018;
   /* Arena rengi açık kenarda okunmuyordu (Öğren'de sahibi buldu, 4 Kasım 2026). Koyu yazı + açık kontur
@@ -4830,12 +4851,12 @@ function koordinatlarEkle(grup, renkHex, yuk){
     const x=i-3.5;
     // Harfler: beyaz tarafın önü (z=+4.14)
     const h1=yap(harfler[i]); h1.position.set(x,yuk,4.14); grup.add(h1);
-    // Karşı kenar (siyah taraf) — 180° dönük ki o taraftan okunsun
-    const h2=yap(harfler[i]); h2.position.set(x,yuk,-4.14); h2.rotation.z=Math.PI; grup.add(h2);
+    const h2=yap(harfler[i]); h2.position.set(x,yuk,-4.14); grup.add(h2);
     // Rakamlar: sol kenar, 1 beyaz tarafında (z=+3.5 → '1')
     const rk=String(8-i);
     const r1=yap(rk); r1.position.set(-4.14,yuk,i-3.5); grup.add(r1);
-    const r2=yap(rk); r2.position.set(4.14,yuk,i-3.5); r2.rotation.z=Math.PI; grup.add(r2);
+    const r2=yap(rk); r2.position.set(4.14,yuk,i-3.5); grup.add(r2);
+    koordEtiketleri.push(h1,h2,r1,r2);
   }
 }
 
@@ -6819,6 +6840,7 @@ function uygunUzaklik(){
   return Math.max(6.5, Math.min(uzak, 26));
 }
 function kameraGuncelle(){
+  try{ koordYonuAyarla(); }catch(e){}
   camera.position.set(
     kamHedef.x+Math.sin(kamYaw)*Math.cos(kamPitch)*kamUzak,
     kamHedef.y+Math.sin(kamPitch)*kamUzak,
@@ -9305,8 +9327,18 @@ async function stockfishDegerlendir(){
           /* Tek iyi hamle: ikinci en iyi hamle beklenen puanda >=%15 kaybettiriyor ve konum henüz
              karar verilmemiş (ezici üstünlük/kayıpta "tek hamle" anlamsız). */
           const ikinciSkor = (typeof sonuc.cp2==='number') ? KIRP(sonuc.cp2) : null;
-          const tekKurtaran = enIyiMi && !geriAlma && ikinciSkor!==null && enIyiSkor>-300 && enIyiSkor<500 &&
-                              puanKaybi(enIyiSkor, ikinciSkor)>=0.15;
+          /* Kaybedilmiş konumda "tek iyi hamle" adayı: 12 derinlik farkı göremeyebiliyor (37.Fxg6+: d12'de 0,38, d16'da 1,8 piyon).
+             Aday çıkınca konum bir kez 16 derinlikte yeniden ölçülür (29 Kasım 2026). */
+          let hE=enIyiSkor, hI=ikinciSkor;
+          if(enIyiMi && !geriAlma && hI!==null && hE<=-300 && hE>-1000 && (hE-hI)>=20 && (hE-hI)<150){
+            try{ const dr=await SF.analiz(fenler[i], 16, 15000);
+              if(dr && dr.enIyi===sonuc.enIyi && typeof dr.cp2==='number' && !dr.mat){ hE=KIRP(dr.cp); hI=KIRP(dr.cp2); } }catch(e){}
+          }
+          const tekKurtaran = enIyiMi && !geriAlma && ikinciSkor!==null && ((enIyiSkor>-300 && enIyiSkor<500 &&
+                              puanKaybi(enIyiSkor, ikinciSkor)>=0.15)
+                              /* 29 Kasım 2026 (sahibin isteği, 37.Fxg6+ örneği): kaybedilmiş konumda da tek iyi hamle
+                                 ikinci en iyiden en az 1,5 piyon iyiyse "Harika" (mat skorları hariç) */
+                              || (hE<=-300 && hE>-1000 && (hE-hI)>=150));
           kSinif = sinifBelirle({
             kayipPuan, enIyiMi, tekKurtaran, fedaVar:fd.feda, kitapMi, matYolu:(enIyiMi && sonuc.mat>0),
             oncekiCp:enIyiSkor, sonrakiCp:oyuncuSkor
@@ -9856,6 +9888,9 @@ function menuKur(){
   const bb=document.getElementById('bulmacaKart'); if(bb) bb.onclick=()=>bulmacaBaslat();
   const og=document.getElementById('ogrenKart'); if(og) og.onclick=()=>ogrenAc();
   const kk=document.getElementById('kutupKart'); if(kk) kk.onclick=()=>kutupAc();
+  /* Bilgisayarda Oyna: QR ile tarayıcıya giriş (Profilim'deki düğme buraya taşındı, 29 Kasım 2026) */
+  const bilK=document.getElementById('bilgisayarKart');
+  if(bilK){ if(typeof window.bilgisayardaOyna==='function') bilK.style.display=''; bilK.onclick=()=>{ if(typeof window.bilgisayardaOyna==='function') window.bilgisayardaOyna(); }; }
   const ok=document.getElementById('oynaKart'); if(ok) ok.onclick=()=>kurulumAc();
   hizliBilgiYaz();
   const hk=document.getElementById('hizliKart'); if(hk) hk.onclick=()=>{
@@ -12616,6 +12651,20 @@ let _oyundaSon=false;
 setInterval(()=>{ const o=oyundaMi(); if(o!==_oyundaSon){ _oyundaSon=o; varlikYaz(); } }, 3000);
 setInterval(varlikYaz, 120000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) varlikYaz(); });
+/* Ana menüdeki Çevrimiçi kartı: yeşil nokta + sayı (gerçek oyuncular + vardiyadaki iki bot) */
+async function cvKartSayacYaz(){
+  try{
+    const el=document.getElementById('cvKartSayac'); if(!el) return;
+    const menu=document.getElementById('menu'); if(!menu || menu.classList.contains('gizli')) return;
+    const n=await cevrimiciSayi();
+    if(n===null){ el.style.display='none'; return; }
+    const bot=(typeof CvBot!=='undefined') ? CV_BOTLAR.filter(b=>CvBot.cevrimiciMi(b.uid)).length : 0;
+    const t=n+bot;
+    el.querySelector('span').textContent=(t>=50?'50+':t)+' '+((typeof metniCevir==='function')?metniCevir('çevrimiçi'):'çevrimiçi');
+    el.style.display='';
+  }catch(e){}
+}
+setTimeout(cvKartSayacYaz, 4000); setInterval(cvKartSayacYaz, 60000);
 async function cevrimiciSayi(){
   try{
     if(!fbDb || !fbKullanici) return null;
@@ -12891,6 +12940,10 @@ function oyuncuSeritleriYaz(){
       const av=el.querySelector('.osAv'); if(!av) return;
       av.classList.toggle('bot', !!o.bot);
       av.innerHTML = o.foto ? '<img src="'+o.foto+'" alt="">' : kac(o.harf||'');
+      /* 29 Kasım 2026: rakip şeridine dokununca fotoğraf büyür / profil kartı açılır (genel dinleyici data-oy-* okur) */
+      const isimEl=el.querySelector('.osIsim'), bilEl=el.querySelector('.osBilgi');
+      [av,isimEl,bilEl].forEach(x=>{ if(x){ x.removeAttribute('data-oy-av'); x.removeAttribute('data-oy-uid'); } });
+      if(o.uid){ av.setAttribute('data-oy-av', o.uid); if(isimEl) isimEl.setAttribute('data-oy-uid', o.uid); if(bilEl) bilEl.setAttribute('data-oy-uid', o.uid); }
       el.querySelector('.osIsim').textContent=o.ad||'';
       el.querySelector('.osRozet').textContent=o.rozet||'';
       el.querySelector('.osBilgi').innerHTML=o.bilgi||'';
@@ -12917,7 +12970,8 @@ function oyuncuSeritleriYaz(){
       let foto=null; try{ foto=(ob.foto && typeof guvenliFoto==='function') ? guvenliFoto(ob.foto) : null; }catch(e){}
       let ulke=''; try{ if(rUlke && typeof ulkeBayrak==='function') ulke=ulkeBayrak(rUlke); }catch(e){}
       rk={ad:rAd+(ulke?' '+ulke:''), foto:foto||null, harf:ob.avatar || String(rAd).slice(0,1).toUpperCase(),
-        bilgi:'<b>'+rPuan+'</b> '+kac(c('puan'))};
+        bilgi:'<b>'+rPuan+'</b> '+kac(c('puan')), uid:rUid||''};
+      if(rUid){ try{ oyKaydet(rUid,{ad:rAd}); }catch(e){} }
       if(rUid && !ob.foto && !oyuncuSeritleriYaz._istendi[rUid] && typeof fbDb!=='undefined' && fbDb){
         oyuncuSeritleriYaz._istendi[rUid]=1;
         fbDb.collection('oyuncular').doc(rUid).get().then(d=>{ if(!d.exists) return; const p=d.data();
@@ -13163,7 +13217,26 @@ function notasyonPaneliYaz(){
   });
   if(gozdenGecir<0){ liste.scrollTop=liste.scrollHeight; if(listeS) listeS.scrollTop=listeS.scrollHeight; }
 }
+/* 29 Kasım 2026: inceleme/gezinmede şah halkası ve ışığı GÖSTERİLEN konuma göre. Eskiden oyunun son (mat) konumundaki
+   halka ve kırmızı ışık incelemenin her hamlesinde şahın karesinde kalıyordu ("alakasız taşta ışık"). */
+function sahGostergeKonum(idx){
+  try{
+    if(sahHalka){ scene.remove(sahHalka); sahHalka.geometry.dispose(); sahHalka.material.dispose(); sahHalka=null; }
+    if(sahIsik){ scene.remove(sahIsik); sahIsik=null; }
+    if(typeof efektIsik!=='undefined' && efektIsik) efektIsik.intensity=0;
+    const k=oyunKaydi[idx]; if(idx<0 || !k || !/[+#]/.test(k.notasyon||'')) return;
+    const kn=konumGecmisi[idx]; if(!kn) return;
+    const renk = k.renk==='w' ? 'b' : 'w';
+    let kare=-1; for(let i=0;i<64;i++){ const p=kn[i]; if(p && p.t==='k' && p.c===renk){ kare=i; break; } }
+    if(kare<0) return;
+    const v=kareKonum(kare);
+    sahHalka=new THREE.Mesh(new THREE.TorusGeometry(.46,.05,8,28), new THREE.MeshBasicMaterial({color:0xFF2A1A,transparent:true,opacity:.8,depthWrite:false}));
+    sahHalka.position.set(v.x,.07,v.z); sahHalka.rotation.x=Math.PI/2; scene.add(sahHalka);
+    sahIsik=new THREE.PointLight(0xFF3322,1.8,3.6); sahIsik.position.set(v.x,1.3,v.z); scene.add(sahIsik);
+  }catch(e){}
+}
 function konumGoster(idx){
+  if(typeof inceleAktif!=='undefined' && inceleAktif) setTimeout(()=>sahGostergeKonum(idx),0);
   // idx: -1 başlangıç, 0..n-1 o hamleden sonraki konum
   // Devam eden animasyonları durdur (yoksa eski taş mesh'leri kalıntı bırakır)
   if(typeof dizilmeAnim!=='undefined') dizilmeAnim.length=0;
@@ -13659,8 +13732,18 @@ async function inceleStockfishDoldur(ilerleCb){
         k._cpBeyaz = (k.renk==='w') ? oyuncuSkor : -oyuncuSkor;
         const enIyiMi=(sfNot===k.notasyon);
         const ikinciSkor=(typeof sonuc.cp2==='number')?KIRP(sonuc.cp2):null;
-        const tekKurtaran = enIyiMi && !geriAlma && ikinciSkor!==null && enIyiSkor>-300 && enIyiSkor<500 &&
-                            puanKaybi(enIyiSkor, ikinciSkor)>=0.15;
+          /* Kaybedilmiş konumda "tek iyi hamle" adayı: 12 derinlik farkı göremeyebiliyor (37.Fxg6+: d12'de 0,38, d16'da 1,8 piyon).
+             Aday çıkınca konum bir kez 16 derinlikte yeniden ölçülür (29 Kasım 2026). */
+          let hE=enIyiSkor, hI=ikinciSkor;
+          if(enIyiMi && !geriAlma && hI!==null && hE<=-300 && hE>-1000 && (hE-hI)>=20 && (hE-hI)<150){
+            try{ const dr=await SF.analiz(fenler[i], 16, 15000);
+              if(dr && dr.enIyi===sonuc.enIyi && typeof dr.cp2==='number' && !dr.mat){ hE=KIRP(dr.cp); hI=KIRP(dr.cp2); } }catch(e){}
+          }
+        const tekKurtaran = enIyiMi && !geriAlma && ikinciSkor!==null && ((enIyiSkor>-300 && enIyiSkor<500 &&
+                            puanKaybi(enIyiSkor, ikinciSkor)>=0.15)
+                              /* 29 Kasım 2026 (sahibin isteği, 37.Fxg6+ örneği): kaybedilmiş konumda da tek iyi hamle
+                                 ikinci en iyiden en az 1,5 piyon iyiyse "Harika" (mat skorları hariç) */
+                              || (hE<=-300 && hE>-1000 && (hE-hI)>=150));
         kSinif = sinifBelirle({
           kayipPuan, enIyiMi, tekKurtaran, fedaVar:fd.feda, kitapMi:(i<acilisKitapUzunluk()),
           matYolu:(enIyiMi && sonuc.mat>0), oncekiCp:enIyiSkor, sonrakiCp:oyuncuSkor
@@ -13811,6 +13894,7 @@ function inceleGrafikCiz(){
 /* İnceleme paneli tahtanın alt sıralarını örtmesin: tahta çerçevesinin ekrandaki alt kenarı
    panelin üstüne gelene kadar görüntü yukarı kaydırılır (kamera setViewOffset; sahne değişmez). */
 let _incKay=0, _incZoom=1, _incBoy='';
+const INC_SAG_KAY=12;   /* 29 Kasım 2026: dikey incelemede tahta 12 px sağa — solda kalın üstünlük çubuğu */
 function inceleGorunumAyarla(){
   try{
     if(typeof camera==='undefined' || !camera) return;
@@ -13879,9 +13963,10 @@ function inceleGorunumAyarla(){
         const tanY=Math.tan(camera.fov/2*Math.PI/180), S=9;
         /* 28 Kasım 2026 (2): sahibin isteği tahtanın büyümesi — 2B artık genişliğin izin verdiği kadar (solda çubuğa pay);
            açıklama kutusu en az 118 px kalır (panelMin). 3B kendi açısıyla genişlikte sınırlı kalır. */
-        const boy=Math.min(W-34, bant);   // tahtanın (koordinatlarıyla) piksel boyu
+        const boy=Math.min(W-50, bant);   // tahtanın (koordinatlarıyla) piksel boyu; solda kalın çubuğa yer
         const uzak=S*H/(boy*2*tanY), pxBirim=H/(2*uzak*tanY);
         window._duzIncKadraj={uzak, kay:-((ustSinir+boy/2)-H/2)/pxBirim};
+        camera.setViewOffset(W, H, -INC_SAG_KAY, 0, W, H);   // biraz sağa (soldaki çubuğa yer)
         tahtaAlt=ustSinir+boy;
       } else {
         window._duzIncKadraj=null;
@@ -13892,11 +13977,11 @@ function inceleGorunumAyarla(){
           if(y===0){ xYari=Math.max(xYari, Math.abs(v.x)*W/2); }
           const py=(1-v.y)/2*H; yUst=Math.min(yUst,py); if(y===0) yAlt=Math.max(yAlt,py);
         }
-        const zoom=Math.max(0.55, Math.min(1.9, (W/2-18)/xYari, bant/Math.max(1,yAlt-yUst)));   // solda dikey üstünlük çubuğuna yer
+        const zoom=Math.max(0.55, Math.min(1.9, (W/2-24)/xYari, bant/Math.max(1,yAlt-yUst)));   // solda dikey üstünlük çubuğuna yer
         camera.zoom=zoom; camera.updateProjectionMatrix(); _incZoom=zoom;
         const ustZ=H/2+(yUst-H/2)*zoom, altZ=H/2+(yAlt-H/2)*zoom;
         const kay=ustZ-ustSinir; _incKay=kay;
-        camera.setViewOffset(W, H, 0, kay, W, H);
+        camera.setViewOffset(W, H, -INC_SAG_KAY, kay, W, H);   // biraz sağa (soldaki çubuğa yer)
         tahtaAlt=altZ-kay;
       }
       const ust=Math.round(Math.min(H-panelMin, tahtaAlt+4));
@@ -14001,7 +14086,7 @@ function inceleAvantajYaz(idx){
         if(kap.parentNode===document.body){
           // Dikey çubuk: rozet çubuğun sağında, beyaz/siyah sınırının hizasında
           const y = kap.classList.contains('ters') ? cr.height*pay : cr.height*(1-pay);
-          r.style.left='18px'; r.style.top=Math.max(12, Math.min(cr.height-12, y))+'px';
+          r.style.left='24px'; r.style.top=Math.max(12, Math.min(cr.height-12, y))+'px';
         } else {
           const sinir=cr.left-kr.left + cr.width*pay;
           r.style.left=Math.max(28, Math.min(kr.width-28, sinir))+'px';
@@ -15323,10 +15408,14 @@ function ogrenAc(){
     });
     h+='</div></section>';
   });
+  /* 29 Kasım 2026: Kütüphane ana menüden Öğren'in içine taşındı */
+  h+='<button type="button" class="ogHero ogKutup" id="ogKutup"><span class="ogHalka ogKutupIkon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E8B64C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6v13.5"/></svg></span>'+
+     '<span class="ogHeroM"><small>KÜTÜPHANE</small><strong>Kurallar, varyantlar, efsane maçlar</strong><em>Oku ve tahtada izle</em></span><i>›</i></button>';
   z.innerHTML=h;
   z.classList.add('acik');
+  { const kb=document.getElementById('ogKutup'); if(kb) kb.onclick=()=>{ ogrenKapat(); if(typeof kutupAc==='function') kutupAc(); }; }
   document.getElementById('ogGeri').onclick=ogrenKapat;
-  z.querySelectorAll('.ogDers,.ogHero').forEach(b=>{ b.onclick=()=>ogrenDersBaslat(+b.dataset.i); });
+  z.querySelectorAll('.ogDers,.ogHero:not(.ogKutup)').forEach(b=>{ b.onclick=()=>ogrenDersBaslat(+b.dataset.i); });
 }
 function ogrenKapat(){ const z=document.getElementById('ogrenEkran'); if(z) z.classList.remove('acik'); }
 function ogrenDersBaslat(i){
@@ -21677,10 +21766,10 @@ const SOZLER=[
   const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
   const and=(typeof AndroidBildirim!=='undefined' && AndroidBildirim.qrTara), ios=!!(window.IOS_UYGULAMA && window.webkit && webkit.messageHandlers && webkit.messageHandlers.ios);
   const ib=document.getElementById('istBaslik'), cik=document.getElementById('istCikis');
-  if(!(and||ios) || !ib || document.getElementById('istQr')) return;
-  const b=document.createElement('button'); b.type='button'; b.id='istQr';
+  if(!(and||ios)) return;
+  const b={};   /* 29 Kasım 2026: Profilim'deki düğme kaldırıldı; aynı akış ana menüdeki "Bilgisayarda Oyna" kartından */
   b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M21 21h-4v-4M14 21v-.01"/></svg><span>'+c('Tarayıcı')+'</span>';
-  b.onclick=()=>{
+  window.bilgisayardaOyna = b.onclick = ()=>{
     if(!fbKullanici || misafirMod){ anlatimGoster(c('Önce hesabınla giriş yap.'),3000); return; }
     /* Oyuncu adresi buradan öğrenir: önce nereye gireceği söylenir, sonra kamera açılır */
     const p=document.createElement('div'); p.id='retPop';
@@ -21694,7 +21783,7 @@ const SOZLER=[
     btn[0].onclick=()=>{ p.remove(); if(and) AndroidBildirim.qrTara(); else webkit.messageHandlers.ios.postMessage({ad:'qrTara',deger:''}); };
     document.body.appendChild(p);
   };
-  ib.insertBefore(b, cik||null);
+  try{ const bk=document.getElementById('bilgisayarKart'); if(bk) bk.style.display=''; }catch(e){}
   async function onayla(id){
     try{
       const t=await fbKullanici.getIdToken();
