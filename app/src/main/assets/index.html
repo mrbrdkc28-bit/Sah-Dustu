@@ -926,6 +926,23 @@ body.azHareket #basla::after{display:none}
   justify-content:space-between;align-items:center;padding:10px 14px;
   background:linear-gradient(180deg,rgba(6,7,11,.85),transparent)}
 #hud.acik{display:flex}
+/* Oyun özeti kartı + yumuşak geçişler (29 Kasım 2026) */
+#inceleYorum .ozKart{padding:2px 2px 0}
+#inceleYorum .ozBas{font:700 21px/1.2 Cinzel,Georgia,serif;letter-spacing:.04em;color:#E8B64C}
+#inceleYorum .ozAlt{margin-top:4px;font:600 11.5px Manrope,sans-serif;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+#inceleYorum .ozMetin{margin-top:12px;font:500 15.5px/1.55 Manrope,sans-serif;color:#F2EBDC}
+#inceleYorum .ozIp{margin-top:14px;display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:12px;
+  background:rgba(232,182,76,.08);border:1px solid rgba(232,182,76,.22);font:500 13px/1.45 Manrope,sans-serif;color:#d9cfb9}
+#inceleYorum .ozIp b{color:#E8B64C;font-size:16px;line-height:1.2}
+#inceleYorum .iyOnAlt{margin-top:14px;display:flex;flex-direction:column;gap:7px;font:600 11.5px Manrope,sans-serif;color:var(--dim);letter-spacing:.03em}
+#inceleYorum .iyOnAlt u{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden;text-decoration:none}
+#inceleYorum .iyOnAlt i{display:block;height:100%;width:0;background:linear-gradient(90deg,#C9912A,#F2C765);transition:width .5s ease}
+.ozGir .ozKart>*,.krKocMetin.ozGir{animation:ozGir .55s cubic-bezier(.2,.8,.2,1) both}
+.ozGir .ozKart>*:nth-child(2){animation-delay:.06s}.ozGir .ozKart>*:nth-child(3){animation-delay:.12s}.ozGir .ozKart>*:nth-child(4){animation-delay:.2s}
+@keyframes ozGir{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+#sonIst .krKocMetin .ozKBas{color:#E8B64C;font-family:Cinzel,Georgia,serif;letter-spacing:.03em}
+#sonIst .krKocMetin .ozKIp{display:block;margin-top:6px;opacity:.8;font-size:.92em}
+body.azHareket .ozGir .ozKart>*,body.azHareket .krKocMetin.ozGir{animation:none}
 #ogrenEkran .ogKutup{margin-top:18px}
 #ogrenEkran .ogKutupIkon{background:none!important}
 #ogrenEkran .ogKutupIkon b{font-size:26px}
@@ -2444,6 +2461,13 @@ body.incelemede.dikeyAktif #hud .hud-sol{display:none!important}
 @keyframes iyGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #inceleYorum .iyAkis{display:flex;align-items:center;gap:10px;color:rgba(232,226,210,.55)}
 #inceleYorum .iyAkis .iyNot{font-size:18px;color:rgba(243,237,223,.75)}
+#inceleYorum .ihRozet{display:inline-flex;align-items:center;gap:4px;font-size:11px;padding:2px 8px;border-radius:10px;color:var(--rc);border:1px solid color-mix(in srgb,var(--rc) 45%,transparent);background:color-mix(in srgb,var(--rc) 12%,transparent)}
+#inceleYorum .ihRozet b{font-weight:700}
+#inceleYorum .ihCumle{margin-top:8px;font-size:14px;line-height:1.45;color:rgba(243,237,223,.82);animation:ihGir .28s ease-out both}
+#inceleYorum .ihSonraki{margin-top:8px;font-size:12px;color:rgba(232,226,210,.5)}
+#inceleYorum .ihSonraki b{color:rgba(232,182,76,.85);font-weight:600}
+@keyframes ihGir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+body.azHareket #inceleYorum .ihCumle{animation:none}
 #inceleYorum .iyAkis em{margin-left:auto;font-style:normal;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(232,182,76,.7)}
 
 #inceleKontrol{gap:10px;align-items:center;padding-top:1px}
@@ -8323,8 +8347,8 @@ function oyunSonu(d, terkKazanan){
             '<div class="kbCubuk"><i id="kbCubuk"></i></div></div>';
         kr+=bilgiHtml;
         kr+='<div class="krKoc"><span class="krKocIkon">♞</span>'+
-            '<span class="krKocMetin">Oyunu çözümlerken bir an bekle… '+
-            'İstersen kapatıp devam edebilirsin, çözümleme arka planda sürer.</span></div>';
+            '<span class="krKocMetin">Oyunu çözümlerken bir an bekle… İstersen kapatıp devam edebilirsin, çözümleme arka planda sürer.</span></div>';
+        setTimeout(()=>{ try{ onYorumTazele(); }catch(e){} }, 0);
       } else {
         kr+='<div class="krDog">'+halka('krDogBen','SEN',benimDog,false)+halka('krDogRakip','RAKİP',rakipDog,true)+'</div>';
         kr+=bilgiHtml;
@@ -8452,7 +8476,90 @@ async function analizBeklet(){
   let s=0;
   while(_analizSuruyor && s<240){ await new Promise(r=>setTimeout(r,300)); s++; }
 }
+/* OYUN ÖZETİ (29 Kasım 2026, sahibin isteği): Stockfish beklenirken koç kartı — başlık, açılış · hamle sayısı, oyunun
+   hikâyesi (kritik hamlenin adıyla) ve kısa öneri. Değerler önce taş dengesinden (konumSkor), analiz ilerledikçe
+   Stockfish'ten (_cpBeyaz) gelir; kart tazelenir. Oyunun çoğu değerlendirilince bir kez seslendirilir. */
+function oyunOzetiUret(dil, sesli){
+  try{
+    const K=(typeof oyunKaydi!=='undefined')?oyunKaydi:[]; const n=K.length; if(n<6) return null;
+    const en = (dil==='en');
+    const ben=(typeof inceleBenimRenk==='function' && inceleBenimRenk()) || (window._gecmisRenk) || 'w';
+    const isaret = ben==='w' ? 1 : -1;
+    let sfSay=0;
+    const oc=window._onCp||[];
+    const ham=K.map((k,i)=>{ if(k && typeof k._cpBeyaz==='number' && isFinite(k._cpBeyaz)) return k._cpBeyaz;
+      const v=oc[i+1]; return (typeof v==='number') ? v : null; });
+    ham.forEach(v=>{ if(v!==null) sfSay++; });
+    // Değerlendirilmemiş hamle: en yakın değerlendirilen hamlenin değeri; hiç yoksa taş dengesi
+    let enUzunBosluk=0, bosluk=0;
+    const D=ham.map((v,i)=>{
+      if(v===null){ bosluk++; enUzunBosluk=Math.max(enUzunBosluk,bosluk);
+        let yak=null; for(let d=1; d<n && yak===null; d++){ if(i-d>=0 && ham[i-d]!==null) yak=ham[i-d]; else if(i+d<n && ham[i+d]!==null) yak=ham[i+d]; }
+        if(yak===null) yak=(K[i] && typeof K[i].konumSkor==='number') ? K[i].konumSkor : 0;
+        v=yak;
+      } else bosluk=0;
+      return Math.max(-10, Math.min(10, isaret*v/100)); });
+    const sonuDegerli = ham[n-1]!==null;
+    const den=i=>D[Math.max(0,Math.min(i,n-1))];
+    const a1=den(19), a2=den(59), son=den(n-1);
+    const sonNot=(K[n-1]&&K[n-1].notasyon)||'';
+    let sonuc=null;
+    if(/#$/.test(sonNot)) sonuc=(K[n-1].renk===ben)?1:0; else if(son>=5) sonuc=1; else if(son<=-5) sonuc=0;
+    let enAz=99, enCok=-99; D.forEach(d=>{ if(d<enAz) enAz=d; if(d>enCok) enCok=d; });
+    // kritik anlar: kendi hamlelerinde en büyük kazanç ve en büyük kayıp
+    let iyiI=-1, iyiF=0, kotuI=-1, kotuF=0;
+    for(let i=1;i<n;i++){ if(!K[i] || K[i].renk!==ben) continue;
+      // Geri alma (rakibin az önce aldığı taşı aynı karede almak) kritik an sayılmaz — kazanç değil, denkleşme
+      const onc=K[i-1]; if(onc && /x/.test(onc.notasyon||'') && /x/.test(K[i].notasyon||'') && typeof K[i].to==='number' && K[i].to===onc.to) continue;
+      const f=D[i]-D[i-1];
+      if(f>iyiF){ iyiF=f; iyiI=i; } if(f<kotuF){ kotuF=f; kotuI=i; } }
+    const hm=i=> i<0 ? '' : (Math.floor(i/2)+1)+(K[i].renk==='w'?'.':'...')+K[i].notasyon;
+    /* sesli okumada hamle adı okunuşu cümleyi bozuyordu ("Fil g altıyı aldı, şah ile"): seste hamle adı yok */
+    const kIyi = (!sesli && iyiF>=1.5) ? hm(iyiI) : '', kKotu = (!sesli && kotuF<=-1.5) ? hm(kotuI) : '';
+    let acilis=''; try{ const a=acilisBul(); if(a && !/Bilinmeyen/.test(a)) acilis=a; }catch(e){}
+    const alt = (acilis ? acilis+' · ' : '') + Math.ceil(n/2) + (en?' moves':' hamle');
+    let b, m, ip;
+    const T=(tr,eng)=>en?eng:tr;
+    if(n<=24 && /#$/.test(sonNot) && sonuc===1){ b=T('Yıldırım zafer','Lightning win'); m=T('Rakibin açılıştaki zaafını hemen yakaladın ve oyunu erkenden bitirdin.','You spotted your opponent\'s early weakness and finished the game quickly.'); ip=T('Hızlı mat fırsatlarını görmek büyük bir beceri; aynı dikkati uzun oyunlarda da koru.','Spotting quick mates is a real skill; keep that focus in longer games too.'); }
+    else if(n<=24 && /#$/.test(sonNot) && sonuc===0){ b=T('Erken baskın','Early ambush'); m=T('Oyun daha kızışmadan şahın açıkta yakalandı.','Your king was caught in the open before the game really started.'); ip=T('Açılışta önce taşlarını geliştir ve rok yap; şahını erken açma.','Develop your pieces and castle first; don\'t expose your king early.'); }
+    else if(enAz<=-4 && sonuc===1){ b=T('Muhteşem dönüş!','What a comeback!'); m=T('Bir ara kaybetmek üzereydin ama pes etmedin'+(kIyi?' ve '+kIyi+' ile oyunu çevirdin.':' ve oyunu çevirdin.'),'At one point you were close to losing, but you kept fighting'+(kIyi?' and turned it around with '+kIyi+'.':' and turned it around.')); ip=T('Zor konumda rakibe soru sormaya devam etmek kazandırdı; o direnci oyunun başına da taşı.','Asking questions in a bad position paid off; bring that fight to the opening too.'); }
+    else if(enCok>=4 && sonuc===0){ b=T('Kaçan fırsat','A missed chance'); m=T('Oyunun büyük bölümünde öndeydin'+(kKotu?'; ancak '+kKotu+' sonrası kontrol rakibe geçti.':', ancak üstünlüğü sonuca çeviremedin.'),'You were ahead for much of the game'+(kKotu?', but after '+kKotu+' your opponent took over.':', but couldn\'t convert your advantage.')); ip=T('Öndeyken önce kendi şahını güvene al, sonra sadeleş; acele etme.','When ahead, secure your king and simplify; there\'s no rush.'); }
+    else if(a1>=1.5 && sonuc===0){ b=T('Yarım kalan hikâye','An unfinished story'); m=T('Açılıştan güçlü çıktın'+(kKotu?' ama '+kKotu+' gibi anlarda dengeyi kaybettin ve oyun sonunu getiremedin.':' ama oyun sonunu getiremedin.'),'You came out of the opening strong'+(kKotu?', but moments like '+kKotu+' cost you the ending.':', but couldn\'t finish the job.')); ip=T('Avantajlı konumlarda her hamlede rakibin tehditlerini kontrol et.','In good positions, check your opponent\'s threats every move.'); }
+    else if(a1<=-1.5 && sonuc===1){ b=T('Sabırlı zafer','A patient win'); m=T('Açılışta geride kaldın ama sabırla toparlandın'+(kIyi?'; '+kIyi+' ile üstünlüğü ele geçirdin.':' ve oyunu kazandın.'),'You fell behind early but recovered patiently'+(kIyi?' and took control with '+kIyi+'.':' and won.')); ip=T('İlk hamlelerde merkezi tutmak ve taşları hızlı geliştirmek işini kolaylaştırır.','Holding the centre and developing quickly early on will make things easier.'); }
+    else if(a1>=1.5 && sonuc===1){ b=T('Kontrollü zafer','A controlled win'); m=T('İnisiyatif baştan beri sendeydi'+(kIyi?'; '+kIyi+' ile farkı açtın ve avantajını sonuna kadar taşıdın.':' ve avantajını sonuna kadar taşıdın.'),'You had the initiative from the start'+(kIyi?', '+kIyi+' widened the gap, and you kept it to the end.':' and kept it to the end.')); ip=T('Böyle oyunlarda tekniğin belirleyici; temiz bir oyundu.','Technique decides games like this — a clean performance.'); }
+    else if(a1<=-1.5 && sonuc===0){ b=T('Zorlu açılış','A tough opening'); m=T('Erken geride kaldın ve rakip baskıyı bırakmadı.','You fell behind early and your opponent kept up the pressure.'); ip=T('Açılışta taşlarını tek tek geliştir, aynı taşla iki kez oynamaktan kaçın.','Develop each piece once in the opening and avoid moving the same piece twice.'); }
+    else if(n>40 && a2-a1<=-3 && sonuc!==1){ b=T('Kırılma noktası','The turning point'); m=T('Dengeli giden oyun orta oyunda koptu'+(kKotu?'; '+kKotu+' kritik andı.':'.'),'A balanced game broke in the middlegame'+(kKotu?'; '+kKotu+' was the critical moment.':'.')); ip=T('Taşlarını birbirini koruyacak şekilde yerleştir; korumasız taş en büyük risk.','Keep your pieces protecting each other; loose pieces are the biggest risk.'); }
+    else if(sonuc===1){ b=T('İnce işçilik','Fine craftsmanship'); m=T('Uzun süre dengede giden oyunda'+(kIyi?' '+kIyi+' ile farkı açtın ve sonucu aldın.':' sabırla farkı açtın ve sonucu aldın.'),'In a long, balanced game'+(kIyi?', '+kIyi+' made the difference.':' you patiently made the difference.')); ip=T('Dengeli konumlarda küçük avantajları biriktirmek kazandırır.','Collecting small advantages in balanced positions wins games.'); }
+    else if(sonuc===0){ b=T('İnce çizgi','A fine line'); m=T('Oyun uzun süre dengedeydi'+(kKotu?'; '+kKotu+' sonrası dengeyi geri getiremedin.':'; kritik bir anda dengeyi kaybettin.'),'The game was level for a long time'+(kKotu?', but after '+kKotu+' you couldn\'t get back.':', until one critical moment.')); ip=T('Kritik anlarda hamleden önce rakibin en iyi cevabını düşün.','At critical moments, think about your opponent\'s best reply first.'); }
+    else { b=T('Denk güçler','Evenly matched'); m=T('İki taraf da kolay teslim olmadı; dengeli bir mücadele oldu.','Neither side gave in easily — a balanced fight.'); ip=T('Ayrıntılı analizde kaçan fırsatları göreceksin.','The detailed analysis will show any missed chances.'); }
+    // Güvenilir: oyunun sonu değerlendirildi ve aradaki boşluklar en çok 6 yarım hamle
+    return {b, alt, m, ip, sfOran: sfSay/Math.max(1,n), guvenilir: sonuDegerli && enUzunBosluk<=6};
+  }catch(e){ return null; }
+}
+function oyunOnYorum(){ const o=oyunOzetiUret('tr'); return o ? o.m : ''; }   // geriye uyum
+function ozetHtml(o){
+  return '<div class="ozKart"><div class="ozBas">'+lobiKac(o.b)+'</div><div class="ozAlt">'+lobiKac(o.alt)+'</div>'+
+         '<div class="ozMetin">'+lobiKac(o.m)+'</div><div class="ozIp"><b>♞</b><span>'+lobiKac(o.ip)+'</span></div></div>';
+}
+let _ozetSoylendi=null;
+function onYorumTazele(){
+  try{
+    const dilI=(typeof yorumDil!=='undefined' && yorumDil==='en')?'en':'tr';
+    const dilK=(typeof uygDil!=='undefined' && uygDil!=='tr')?'en':'tr';
+    const a=document.querySelector('#inceleYorum .iyOzet');
+    if(a){ const o=oyunOzetiUret(dilI); if(o){ const h=ozetHtml(o); if(a.dataset.h!==h){ a.dataset.h=h; a.innerHTML=h; a.classList.remove('ozGir'); void a.offsetWidth; a.classList.add('ozGir'); }
+      // oyunun çoğu Stockfish ile değerlendirilince bir kez seslendir
+      const anahtar=(oyunKaydi.length)+':'+(oyunKaydi[0]&&oyunKaydi[0].notasyon);
+      if((o.guvenilir || o.sfOran>=0.6) && _ozetSoylendi!==anahtar && typeof Konus!=='undefined' && typeof Ses!=='undefined' && !Ses.sessizMi && (typeof inceleSesAcik==='undefined' || inceleSesAcik)){
+        _ozetSoylendi=anahtar;
+        try{ const os=oyunOzetiUret(dilI, true)||o; Konus.oku(os.b+'. '+os.m+' '+os.ip, dilI==='tr'?'tr-TR':'en-US', sesProfili.cinsiyet); }catch(e){}
+      } } }
+    const k=document.querySelector('#sonIst .krKocMetin');
+    if(k){ const o=oyunOzetiUret(dilK); if(o){ const t=o.b+' — '+o.m; if(k.dataset.onYorum!==t){ k.dataset.onYorum=t; k.innerHTML='<b class="ozKBas">'+lobiKac(o.b)+'</b> '+lobiKac(o.m)+'<span class="ozKIp">'+lobiKac(o.ip)+'</span>'; k.classList.remove('ozGir'); void k.offsetWidth; k.classList.add('ozGir'); } } }
+  }catch(e){}
+}
 function otoAnalizNotYaz(metin){
+  onYorumTazele();
   const nt=document.getElementById('krDogNot');
   if(nt) nt.textContent=metin;
   const m=/%(\d+)/.exec(metin||''), c=document.getElementById('kbCubuk');
@@ -8529,7 +8636,8 @@ async function otoAnalizBaslat(){
 }
 
 /* ---- Stockfish motoru (GPL-3.0, isteğe bağlı) ---- */
-const SF=(()=>{
+/* 29 Kasım 2026: modül fabrika oldu — inceleme analizi iki motora paylaştırılır (sfIkinci) */
+function sfYap(){
   let worker=null, hazir=false, mevcut=false;
   let bekleyen=null; // {fen, derinlik, cb}
   let toplam={}; // fen -> {skor, enIyi}
@@ -8631,7 +8739,10 @@ const SF=(()=>{
     get mevcut(){return mevcut}, get hazir(){return hazir},
     get durum(){return durum}, analiz, analizHamle
   };
-})();
+}
+const SF=sfYap();
+let _SF2=null;
+function sfIkinci(){ if(!_SF2){ try{ _SF2=sfYap(); }catch(e){ _SF2=null; } } return _SF2; }
 
 /* ---- BOT MOTORU (28 Kasım 2026, sahibin isteği): Zor / Usta / Büyükusta Stockfish ile oynar ----
    Analizdeki SF'den AYRI bir örnek: oyun içi analiz kuyruğu bot hamlesini bekletmesin, ayarlar
@@ -12995,6 +13106,8 @@ function oyuncuSeritleriYaz(){
 oyuncuSeritleriYaz._istendi={};
 function oyunaBasla(){
   document.body.classList.remove('bitmisTahta');
+  window._onCp=[];
+  setTimeout(()=>{ try{ sfIkinci(); }catch(e){} }, 6000);   // ikinci motor oyun sürerken hazırlansın: oyun sonu analizi ve özet sesi hızlı başlar
   _botAd=null;
   if(!_botDonus){ _botKayit=null; botKaliciSil(); }
   oyunAktif=true;
@@ -13498,7 +13611,8 @@ async function tahtadaIncelemeBaslat(gecmis){
   if(!inceleAnalizVar && oyunKaydi.some(k=>k._kSinif)) inceleAnalizVar=true;
   if(!inceleAnalizVar){
     if(SF.mevcut && SF.hazir){
-      yorum.textContent='Stockfish hamleleri analiz ediyor…';
+      yorum.innerHTML='<div class="iyOzet"></div><div class="iyOnAlt"><span>'+lobiKac(metniCevir('Stockfish hamleleri analiz ediyor…'))+'</span><u><i id="iyOnCubuk"></i></u></div>';
+      onYorumTazele();
       _analizSuruyor=true; _analizIptal=false;   // bu analiz MEŞRU: iptali kaldır
       /* catch eklendi: eskiden hata olursa ekran "analiz ediyor..." yazısında
          kalıcı olarak donuyor, kullanıcıya hiçbir şey bildirilmiyordu. */
@@ -13684,11 +13798,44 @@ async function inceleStockfishDoldur(ilerleCb){
   const sonFen=Motor.fen();
   Motor.reset();
   const DER=12, onbellek={};
+  const isler=fenler.concat([sonFen]);
   const degerAl=async(j)=>{
-    if(j in onbellek) return onbellek[j];
-    const fen = j<fenler.length ? fenler[j] : sonFen;
-    const r = await SF.analiz(fen, DER); onbellek[j]=r; return r;
+    if(!(j in onbellek)) onbellek[j]=SF.analiz(isler[j], DER);
+    const r=await onbellek[j]; try{ cpKaydet(j, r); }catch(e){} return r;
   };
+  /* İKİ MOTOR (29 Kasım 2026, "analiz çok uzun sürüyor"): konumlar iki Stockfish örneğine paylaştırılır; ana döngü
+     sonuçları önbellekten okur. İkinci motor hazır olmazsa (yavaş cihaz) tek motorla eskisi gibi sürer. */
+  /* _onCp[j]: j. konumun (j hamle sonrası) BEYAZ gözünden değeri — özet kartı oyunun kaba eğrisini buradan erken kurar */
+  window._onCp=[];
+  const cpKaydet=(j,r)=>{ if(!r) return; const v = r.mat ? (r.mat>0?1000:-1000) : (typeof r.cp==='number'?r.cp:null); if(v===null) return;
+    const beyazSirada = (isler[j]||'').split(' ')[1]!=='b'; window._onCp[j] = beyazSirada ? v : -v; };
+  { const yapildi={};
+    /* 1. motor baştan sona sırayla; 2. motor önce her 5 konumdan birini (kaba eğri birkaç saniyede çıkar), sonra sondan geriye */
+    const sira1=isler.map((_,j)=>j);
+    const ornek=[], kalan=[]; for(let j=isler.length-1;j>=0;j--){ (j%5===0 || j===isler.length-1 ? ornek : kalan).push(j); }
+    const sira2=ornek.slice().reverse().concat(kalan);
+    const isci=async(motor, sira)=>{
+      for(const j of sira){
+        if(typeof _analizIptal!=='undefined' && _analizIptal) return;
+        if(yapildi[j] || (j in onbellek)) continue;
+        yapildi[j]=1;
+        onbellek[j]=motor.analiz(isler[j], DER);
+        try{ cpKaydet(j, await onbellek[j]); }catch(e){}
+        if(typeof onYorumTazele==='function' && (j%5===0)) onYorumTazele();
+      }
+    };
+    isci(SF, sira1);
+    const sf2=sfIkinci();
+    if(sf2) (async()=>{ for(let t=0;t<60 && !sf2.hazir;t++){ if(sf2.durum==='hata') return; await new Promise(r=>setTimeout(r,250)); }
+      if(!sf2.hazir) return;
+      /* Önce sığ tarama (derinlik 8): özet kartının kaba eğrisi ~1-2 sn'de çıksın, seslendirme hemen başlasın.
+         Yalnız _onCp'ye yazılır; tam derinlikteki sonuçlar sonra bunların üstüne yazar. */
+      for(const j of ornek.slice().reverse()){ if((typeof _analizIptal!=='undefined' && _analizIptal)) return;
+        if(typeof window._onCp[j]==='number') continue;
+        try{ cpKaydet(j, await sf2.analiz(isler[j], 8)); }catch(e){} }
+      if(typeof onYorumTazele==='function') onYorumTazele();
+      isci(sf2, sira2); })();
+  }
   const dil=(typeof yorumDil!=='undefined'?yorumDil:'tr');
   for(let i=0;i<fenler.length;i++){
     /* await sırasında yeni oyun başlamış olabilir; aşağıdaki blok paylaşılan
@@ -13761,6 +13908,8 @@ async function inceleStockfishDoldur(ilerleCb){
     k._yorum=yorumUret(kSinif, sfNot, dil) + (ek ? ' '+ek : '');
     k._cp=sonuc.cp;
     if(typeof ilerleCb==='function'){ try{ ilerleCb((i+1)/fenler.length); }catch(e){} }
+    if(i%6===5 && typeof onYorumTazele==='function') onYorumTazele();   // ön değerlendirme motor değerleriyle güncellenir
+    { const c_=document.getElementById('iyOnCubuk'); if(c_) c_.style.width=Math.round((i+1)/fenler.length*100)+'%'; }
     /* Yeni oyun başladıysa DERHAL çık: bu döngü paylaşılan Motor'u reset'leyip
        eski hamleleri tekrar oynuyor; devam etmek canlı tahtayı bozar. */
     if(typeof _analizIptal!=='undefined' && _analizIptal) return;
@@ -13963,7 +14112,7 @@ function inceleGorunumAyarla(){
         const tanY=Math.tan(camera.fov/2*Math.PI/180), S=9;
         /* 28 Kasım 2026 (2): sahibin isteği tahtanın büyümesi — 2B artık genişliğin izin verdiği kadar (solda çubuğa pay);
            açıklama kutusu en az 118 px kalır (panelMin). 3B kendi açısıyla genişlikte sınırlı kalır. */
-        const boy=Math.min(W-50, bant);   // tahtanın (koordinatlarıyla) piksel boyu; solda kalın çubuğa yer
+        const boy=Math.min(W-40, bant);   // tahtanın (koordinatlarıyla) piksel boyu; solda kalın çubuğa yer
         const uzak=S*H/(boy*2*tanY), pxBirim=H/(2*uzak*tanY);
         window._duzIncKadraj={uzak, kay:-((ustSinir+boy/2)-H/2)/pxBirim};
         camera.setViewOffset(W, H, -INC_SAG_KAY, 0, W, H);   // biraz sağa (soldaki çubuğa yer)
@@ -13974,10 +14123,11 @@ function inceleGorunumAyarla(){
         let xYari=0, yUst=1e9, yAlt=-1e9;
         for(const x of [-4.9,4.9]) for(const z of [-4.9,4.9]) for(const y of [0,1.1]){
           const v=new THREE.Vector3(x,y,z).project(camera);
-          if(y===0){ xYari=Math.max(xYari, Math.abs(v.x)*W/2); }
           const py=(1-v.y)/2*H; yUst=Math.min(yUst,py); if(y===0) yAlt=Math.max(yAlt,py);
         }
-        const zoom=Math.max(0.55, Math.min(1.9, (W/2-24)/xYari, bant/Math.max(1,yAlt-yUst)));   // solda dikey üstünlük çubuğuna yer
+        /* Genişlik görünen çerçeveye göre (±4,45): ±4,9 kenar boşluğu sayılıyordu, 3B tahtanın iki yanında boşluk kalıyordu (29 Kasım 2026) */
+        for(const x of [-4.45,4.45]) for(const z of [-4.45,4.45]){ const v=new THREE.Vector3(x,0,z).project(camera); xYari=Math.max(xYari, Math.abs(v.x)*W/2); }
+        const zoom=Math.max(0.55, Math.min(1.9, (W/2-20)/xYari, bant/Math.max(1,yAlt-yUst)));   // solda dikey üstünlük çubuğuna yer
         camera.zoom=zoom; camera.updateProjectionMatrix(); _incZoom=zoom;
         const ustZ=H/2+(yUst-H/2)*zoom, altZ=H/2+(yAlt-H/2)*zoom;
         const kay=ustZ-ustSinir; _incKay=kay;
@@ -14184,6 +14334,12 @@ function inceleYorumGoster(otomatik){
   const el=document.getElementById('inceleYorum');
   if(inceleIdx<0){
     el.style.removeProperty('--sc'); el.style.removeProperty('--sca'); el.style.removeProperty('--scb');
+    /* Başlangıç konumunda oyun özeti kartı (29 Kasım 2026): analiz bittikten sonra da tekrar okunabilsin */
+    const oz=(typeof oyunOzetiUret==='function') ? oyunOzetiUret((typeof yorumDil!=='undefined' && yorumDil==='en')?'en':'tr') : null;
+    if(oz && oyunKaydi.length>=6){
+      el.innerHTML='<div class="iyOzet ozGir">'+ozetHtml(oz)+'</div><div class="iyBos" style="margin-top:12px">'+lobiKac(metniCevir('İleri tuşuyla ilk hamleye geç'))+'</div>';
+      return;
+    }
     el.innerHTML='<div class="iyBos">Başlangıç konumu — ileri tuşuyla ilk hamleye geç</div>';
     return;
   }
@@ -14326,7 +14482,16 @@ function inceleOtoAdim(){
     inceleSayacYaz(j);
     { const kk=oyunKaydi[j], no=Math.floor(j/2)+1, yz=document.getElementById('inceleYorum');
       yz.style.removeProperty('--sc'); yz.style.removeProperty('--sca'); yz.style.removeProperty('--scb'); yz.classList.remove('yeni');
-      yz.innerHTML='<div class="iyAkis"><span class="iyNo">'+(kk.renk==='w'?no+'.':no+'…')+'</span><span class="iyNot">'+kk.notasyon+'</span><em>'+(yorumDil==='en'?'Playing':'Oynatılıyor')+'</em></div>'; }
+      const en=(yorumDil==='en'), s=kk._kSinif, sb=s?sinifSembol(s):'';
+      const rozet = s ? '<span class="ihRozet" style="--rc:'+sinifRenk(s)+'">'+(sb?'<b>'+sb+'</b>':'')+sinifAd(s, en?'en':null)+'</span>' : '';
+      let cumle=''; try{ cumle=hamleCumlesi(j, yorumDil); }catch(e){}
+      let sonraki='';
+      if(hedef>j && oyunKaydi[hedef] && inceleKritikMi(oyunKaydi[hedef])){
+        const hk=oyunKaydi[hedef], hn=Math.floor(hedef/2)+1;
+        if(hk) sonraki='<div class="ihSonraki">'+(en?'Next key moment: ':'Sıradaki önemli an: ')+'<b>'+(hk.renk==='w'?hn+'.':hn+'…')+hk.notasyon+'</b>'+(hk._kSinif?' · '+sinifAd(hk._kSinif, en?'en':null):'')+'</div>';
+      }
+      yz.innerHTML='<div class="iyAkis"><span class="iyNo">'+(kk.renk==='w'?no+'.':no+'…')+'</span><span class="iyNot">'+kk.notasyon+'</span>'+rozet+'<em>'+(en?'Playing':'Oynatılıyor')+'</em></div>'
+        +(cumle?'<div class="ihCumle">'+cumle+'</div>':'')+sonraki; }
     setTimeout(()=>araOynat(j+1), 380); // sıradan hamleler hızlı akar, sessiz
   }
   // hedef = sonraki kritik hamle
@@ -17273,6 +17438,22 @@ const CEVM={
 'YAPAY ZEKÂ':{en:"AI",ru:"ИИ",ar:"ذكاء اصطناعي"},
 'Sen':{en:"You",ru:"Вы",ar:"أنت"},
 'TAHTAYA DÖN':{en:'BACK TO BOARD',ru:'К ДОСКЕ',ar:'العودة إلى الرقعة'},
+"Kısa ve keskin bir oyun oldu; fırsatı hemen değerlendirdin.":{en:"A short, sharp game — you seized your chance right away.",ru:"Короткая и острая партия — вы сразу воспользовались шансом.",ar:"مباراة قصيرة وحادة؛ استغللت الفرصة فورًا."},
+"Oyun çok çabuk bitti; açılışta şahının güvenliğine dikkat et.":{en:"The game ended very quickly; watch your king's safety in the opening.",ru:"Партия закончилась очень быстро; следите за безопасностью короля в дебюте.",ar:"انتهت المباراة بسرعة؛ انتبه لسلامة ملكك في الافتتاح."},
+"Güzel bir başlangıç yaptın ama oyun sonunu getiremedin.":{en:"You started well but couldn't finish the game.",ru:"Вы хорошо начали, но не смогли довести партию до конца.",ar:"بدأت جيدًا لكنك لم تتمكن من إنهاء المباراة."},
+"Zorlu bir açılıştan sonra oyunu çevirmeyi başardın, tebrikler.":{en:"After a tough opening you turned the game around — well done.",ru:"После тяжёлого дебюта вы переломили партию — отлично.",ar:"بعد افتتاح صعب نجحت في قلب المباراة، أحسنت."},
+"Oyuna güçlü başladın ve üstünlüğünü sonuna kadar korudun.":{en:"You started strong and kept your advantage to the end.",ru:"Вы сильно начали и удержали преимущество до конца.",ar:"بدأت بقوة وحافظت على تفوقك حتى النهاية."},
+"Açılışta geride kaldın; ilk hamlelerde taşlarını daha güvenli geliştirmeye odaklan.":{en:"You fell behind in the opening; focus on developing your pieces more safely.",ru:"Вы отстали в дебюте; развивайте фигуры безопаснее.",ar:"تأخرت في الافتتاح؛ ركّز على تطوير قطعك بأمان أكبر."},
+"Orta oyunda verdiğin taş, dengeli giden oyunun kırılma noktası oldu.":{en:"The piece you lost in the middlegame was the turning point.",ru:"Потеря фигуры в миттельшпиле стала переломным моментом.",ar:"القطعة التي خسرتها في وسط المباراة كانت نقطة التحول."},
+"Orta oyunda kazandığın taşla oyunu lehine çevirdin.":{en:"Winning material in the middlegame turned the game your way.",ru:"Выигрыш материала в миттельшпиле переломил партию в вашу пользу.",ar:"كسبك للقطع في وسط المباراة قلبها لصالحك."},
+"Uzun süre dengede giden oyunu sabırla kazandın.":{en:"You patiently won a game that was balanced for a long time.",ru:"Вы терпеливо выиграли долго равную партию.",ar:"فزت بصبر في مباراة كانت متوازنة طويلًا."},
+"Oyun uzun süre dengedeydi; kritik bir anda dengeyi kaybettin.":{en:"The game was balanced for a long time; you lost the balance at a critical moment.",ru:"Партия долго была равной; в критический момент вы потеряли равновесие.",ar:"كانت المباراة متوازنة طويلًا؛ فقدت التوازن في لحظة حاسمة."},
+"Dengeli bir mücadele oldu; iki taraf da kolay teslim olmadı.":{en:"A balanced fight — neither side gave in easily.",ru:"Равная борьба — никто не сдавался легко.",ar:"كانت معركة متوازنة؛ لم يستسلم أي طرف بسهولة."},
+"Stockfish hamleleri analiz ediyor…":{en:"Stockfish is analysing the moves…",ru:"Stockfish анализирует ходы…",ar:"Stockfish يحلل النقلات…"},
+"Kaybetmek üzereyken oyunu çevirmeyi başardın; harika bir dönüş!":{en:"You turned the game around when you were about to lose — a great comeback!",ru:"Вы переломили партию, когда были на грани поражения — отличный камбэк!",ar:"قلبت المباراة وأنت على وشك الخسارة؛ عودة رائعة!"},
+"Kazanılmış bir oyunu elden kaçırdın; üstünken daha dikkatli oynamalısın.":{en:"You let a won game slip away; play more carefully when you are ahead.",ru:"Вы упустили выигранную партию; будьте внимательнее, когда впереди.",ar:"أضعت مباراة كانت محسومة لك؛ العب بحذر أكبر عندما تكون متقدمًا."},
+"Ayrıntılı analiz hazırlanıyor; istersen kapatıp devam edebilirsin.":{en:"Detailed analysis is on its way; you can close this and carry on.",ru:"Подробный анализ готовится; можно закрыть и продолжить.",ar:"التحليل المفصل قيد الإعداد؛ يمكنك الإغلاق والمتابعة."},
+"İleri tuşuyla ilk hamleye geç":{en:"Tap forward to go to the first move",ru:"Нажмите «вперёд», чтобы перейти к первому ходу",ar:"اضغط للأمام للانتقال إلى النقلة الأولى"},
 'Rakip oyunu bıraktı — kazandın!':{en:'Opponent left the game — you win!',ru:'Соперник покинул игру — вы победили!',ar:'غادر الخصم اللعبة — لقد فزت!'},
 'Rakip dönmedi — kazandın!':{en:'Opponent did not return — you win!',ru:'Соперник не вернулся — победа!',ar:'لم يعد الخصم — فزت!'},
 'Rakip ayrıldı — oyun iptal edildi.':{en:'Opponent left — game cancelled.',ru:'Соперник вышел — игра отменена.',ar:'غادر الخصم — أُلغيت المباراة.'},
