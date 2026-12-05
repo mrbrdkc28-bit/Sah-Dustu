@@ -3397,6 +3397,9 @@ function gizlilikKapat(){ document.getElementById('gizlilikEkran').classList.add
     <p>"RhosGFX" 2B taş seti — <b>RhosGFX</b>, CC0 1.0<br><span style="color:#7d7868;font-size:11px">rhosgfx.itch.io</span></p>
     <p>"Papercut" 2B taş seti — <b>Nikolay Anzarov</b>, CC BY 4.0<br><span style="color:#7d7868;font-size:11px">nikoichu.itch.io · creativecommons.org/licenses/by/4.0</span></p>
     <p>"Totoy" 2B taş seti — <b>Kosal Sen</b>, CC BY 4.0<br><span style="color:#7d7868;font-size:11px">creativecommons.org/licenses/by/4.0</span></p>
+    <p>"Meridian", "Meridian Düz", "Livius" 2B taş setleri — <b>Martin Sedlák</b>, CC0 1.0<br><span style="color:#7d7868;font-size:11px">github.com/kmar/chess_svg_piece_sets</span></p>
+    <p>"Şahî" 2B taş seti (Ivory-Brown) — <b>Tamer Karatekin</b>, Şahî Chess &amp; Shatranj Font License v1.0 (değiştirilmeden kullanılmıştır)<br><span style="color:#7d7868;font-size:11px">github.com/TamerKaratekin/shahi-chess-shatranj-font</span></p>
+    <p>"Firi" 2B taş seti — <b>James Faure</b>, CC BY 4.0<br><span style="color:#7d7868;font-size:11px">github.com/jfaure/Firi-pieceset · creativecommons.org/licenses/by/4.0</span></p>
     <p style="color:#9a948a">Aşağıdaki 3B modeller ve dokular, sanatçıları tarafından Creative Commons Attribution 4.0 lisansıyla paylaşılmıştır (creativecommons.org/licenses/by/4.0):</p>
     <p>"RetroPC Chess ♟" — <b>dark_igorek</b><br><span style="color:#7d7868;font-size:11px">skfb.ly/pzHML</span></p>
     <p>"chess only" — <b>Yic73499</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/chess-only-21f4d76b34c64e1bb0f215b9bd8cae10</span></p>
@@ -10805,7 +10808,7 @@ function cburnettYukle(){
 /* 2B TAŞ SETİ + TAHTA RENGİ (5 Aralık 2026, sahibin isteği). 'klasik' = eski görünüm (yuvarlak plaka + cburnett).
    Diğer setler tas/<set>/<wK>.svg (lisanslar: araclar/tas-setleri/LISANSLAR.md ve Lisanslar ekranı), plakasız çizilir.
    Tahta rengi 'arena' dışında seçilirse 2B'de karelerin üstüne düz bir tahta katmanı serilir (vurgular üstünde kalır). */
-const DUZ_SETLER=['klasik','chessnut','fantasy','celtic','spatial','rhosgfx','papercut','totoy'];
+const DUZ_SETLER=['klasik','meridian','meridianduz','livius','sahi','firi','chessnut','fantasy','celtic','spatial','rhosgfx','papercut','totoy'];
 const DUZ_TEMALAR={arena:null, yesil:['#EEEED2','#769656'], ceviz:['#F0D9B5','#B58863'], mavi:['#DEE3E6','#8CA2AD'],
   gece:['#C9CFD9','#4B5A75'], mor:['#E6E1F0','#7D6E9C'], mercan:['#F2E6D8','#C08A6A'], mermer:['#E8E4DC','#9C9488']};
 function duzSet(){ let v='klasik'; try{ v=localStorage.getItem('duzSet')||'klasik'; }catch(e){} return DUZ_SETLER.includes(v)?v:'klasik'; }
@@ -10813,7 +10816,8 @@ function duzTema(){ let v='arena'; try{ v=localStorage.getItem('duzTema')||'aren
 const DUZ_SET_IMG={};
 function duzSetResim(set, k){ const a=set+'/'+k; if(!DUZ_SET_IMG[a]){ const im=new Image(); im.src='tas/'+set+'/'+k+'.svg'; DUZ_SET_IMG[a]=im; } return DUZ_SET_IMG[a]; }
 const DUZ_TEMA_AD={arena:'Arena', yesil:'Yeşil', ceviz:'Ceviz', mavi:'Mavi', gece:'Gece', mor:'Mor', mercan:'Mercan', mermer:'Mermer'};
-const DUZ_SET_AD=st=> st==='klasik' ? 'Klasik' : st==='rhosgfx' ? 'RhosGFX' : st.charAt(0).toUpperCase()+st.slice(1);
+const DUZ_SET_ADLAR={klasik:'Klasik', meridian:'Meridian', meridianduz:'Meridian Düz', livius:'Livius', sahi:'Şahî', firi:'Firi', rhosgfx:'RhosGFX'};
+const DUZ_SET_AD=st=> DUZ_SET_ADLAR[st] || (st.charAt(0).toUpperCase()+st.slice(1));
 /* 2B klasik mod seçimi (5 Aralık 2026, sahibin isteği): Oyun Kur ve Çevrimiçi'de ORDUN/ARENA kutucuklarının içinde.
    "Klasik satranç · 2B" kartı seçilince ordu kartları 2B taş setlerine, arena kartları 2B tahta renklerine döner;
    "3B ordular" kartı geri getirir. Tercih oyun içindeki 3B/2B düğmesiyle aynı (tahtaTercihi('duz')). */
@@ -10877,7 +10881,7 @@ function duzKartlariKur(){
       c('3B ordular'), c('Ordu ve arena seçimine dön'), ()=>duzModSec(false));
     l.insertBefore(cik, gir.nextSibling);
     let son=cik;
-    DUZ_SETLER.forEach(st=>{ const k=kart('duzSetK', duzMiniTahta(st, duzTema()), DUZ_SET_AD(st)==='Klasik'?c('Klasik'):DUZ_SET_AD(st), '', ()=>{
+    DUZ_SETLER.forEach(st=>{ const k=kart('duzSetK', duzMiniTahta(st, duzTema()), c(DUZ_SET_AD(st)), '', ()=>{
       try{ localStorage.setItem('duzSet', st); }catch(e){} duzGorunumYenile(); duzModYaz(); });
       k.dataset.set=st; l.insertBefore(k, son.nextSibling); son=k; });
   });
@@ -18115,6 +18119,7 @@ const CEVM={
 'Mercan':{en:'Coral',ru:'Коралл',ar:'مرجاني',fr:'Corail',de:'Koralle',it:'Corallo',zh:'珊瑚'},
 '2B tahta rengi':{en:'2D board colour',ru:'Цвет доски 2D',ar:'لون اللوحة ثنائية الأبعاد'},
 'Klasik':{en:'Classic',ru:'Классика',ar:'كلاسيكي'},
+'Meridian Düz':{en:'Meridian Flat',ru:'Меридиан плоский',ar:'ميريديان مسطح'},
 "Açılış animasyonu kapatıldı. Ayarlar'dan geri açabilirsin.":{en:'Intro animation turned off. You can turn it back on in Settings.',ru:'Заставка отключена. Включить снова можно в настройках.',ar:'تم إيقاف الرسوم الافتتاحية. يمكنك تشغيلها من الإعدادات.'},
 'İzle':{en:'Watch',ru:'Смотреть',ar:'شاهد'},
 'CANLI':{en:'LIVE',ru:'ПРЯМОЙ ЭФИР',ar:'مباشر'},
@@ -19127,7 +19132,7 @@ function davetSecimCiz(){
     dsir('2B TAŞLAR', ['3b'].concat(DUZ_SETLER), duzSet(),
       id=> id==='3b' ? '<img src="onizleme/ordu_'+((aktifOrdu||ORDULAR[0]).id)+'.webp" alt="">'
                      : '<div class="dsMini">'+['bQ','bK','wN','wP'].map((t,i)=>'<span style="background:'+(i%2?r()[1]:r()[0])+'">'+duzTasImg(id,t)+'</span>').join('')+'</div>',
-      id=> id==='3b' ? c('3B ordular') : (id==='klasik'?c('Klasik'):DUZ_SET_AD(id)),
+      id=> id==='3b' ? c('3B ordular') : c(DUZ_SET_AD(id)),
       id=>{ if(id==='3b'){ duzModSec(false); return; } try{ localStorage.setItem('duzSet', id); }catch(e){} duzGorunumYenile(); duzModYaz(); });
     dsir('2B TAHTA', Object.keys(DUZ_TEMALAR), duzTema(),
       id=>{ const t=DUZ_TEMALAR[id]; return t ? '<div class="dsMini t">'+[0,1,0,1,1,0,1,0].map(j=>'<span style="background:'+t[j]+'"></span>').join('')+'</div>'
