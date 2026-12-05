@@ -2468,6 +2468,9 @@ body.incelemede.dikeyAktif #hud .hud-sol{display:none!important}
 #inceleAvantaj .avBeyaz{position:absolute;left:0;top:0;bottom:0;width:50%;background:linear-gradient(180deg,#fbf8f1,#d9d1bf);
   transition:width .45s cubic-bezier(.2,.8,.2,1)}
 #inceleAvantaj .avCubuk::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:rgba(232,182,76,.6)}
+/* Sıvı çubuk (5 Aralık 2026, sahibin isteği): beyaz kısım tuvalde çizilir; seviye yaylanarak gider, yüzey dalgalanıp durulur */
+#inceleAvantaj .avSivi{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#inceleAvantaj.siviVar .avBeyaz{opacity:0}
 #inceleAvantaj .avDeger{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   font:800 10.5px Manrope,sans-serif;letter-spacing:.02em;color:#E8B64C;text-shadow:0 0 3px #000,0 0 6px #000;z-index:1}
 #inceleAvantaj{position:relative}
@@ -7797,11 +7800,7 @@ async function hamleOyna(h, ai=false, uzaktan=false){
   if(!duzGorunum && sald.position.distanceTo(hedefV)>.05){
     // 3D modda yumuşak kaydırma animasyonu
     Ses.hamle(saldTip);
-    const bas=sald.position.clone();
-    await tween(.35,(e)=>{
-      sald.position.lerpVectors(bas,hedefV,e);
-      sald.position.y=Math.sin(e*Math.PI)*.25;
-    });
+    await tasYuru(sald, hedefV);
   } else if(duzGorunum){
     // 2B modda: plaka kayar, yenen taş ezilip kaybolur (katman sonda duzKatmanKur ile kesinleşir)
     Ses.hamle(saldTip);
@@ -7819,7 +7818,7 @@ async function hamleOyna(h, ai=false, uzaktan=false){
     const kale=tasMesh[kaleEski];
     if(kale){
       const kb=kale.position.clone(), kv=kareKonum(kaleYeni);
-      if(!duzGorunum) await tween(.3,(e)=>{ kale.position.lerpVectors(kb,kv,e); });
+      if(!duzGorunum) await tasYuru(kale, kv, .85);
       else { kale.position.copy(kv); try{ await duzKaydir(kaleEski, kaleYeni, -1); }catch(e){} }
       tasMesh[kaleEski]=null; tasMesh[kaleYeni]=kale;
     }
@@ -11031,6 +11030,31 @@ function duzKatmanTemizle(){
   if(tasGrup) tasGrup.visible=true;
   cizimIste();
 }
+/* Taş hareketi stili (5 Aralık 2026, sahibin isteği): Ayarlar › Taş hareketi. Yalnız normal hamle ve rok kalesi;
+   yeme sahneleri ve inceleme değişmez. suzul = eski davranış (varsayılan). */
+const TAS_HAREKETLERI=['suzul','kay','zipla','kaldir','hizli'];
+function tasHareketi(){ let v='suzul'; try{ v=localStorage.getItem('tasHareket')||'suzul'; }catch(e){} return TAS_HAREKETLERI.includes(v)?v:'suzul'; }
+const _yumusatCik=k=>1-Math.pow(1-k,3), _yumusatGir=k=>k*k*k;
+async function tasYuru(m, hedefV, sureCarpan){
+  const bas=m.position.clone(), st=tasHareketi(), sc=sureCarpan||1;
+  const xz=(e)=>{ m.position.x=bas.x+(hedefV.x-bas.x)*e; m.position.z=bas.z+(hedefV.z-bas.z)*e; };
+  if(st==='kay'){ await tween(.30*sc,(e)=>{ xz(e); m.position.y=bas.y+(hedefV.y-bas.y)*e; }); }
+  else if(st==='hizli'){ await tween(.15*sc,(e,k)=>{ const f=_yumusatCik(k); xz(f); m.position.y=0; }); }
+  else if(st==='zipla'){
+    await tween(.40*sc,(e,k)=>{ xz(e); m.position.y=Math.sin(k*Math.PI)*.62; });
+    const s0=m.scale.clone();
+    await tween(.16,(e,k)=>{ const q=Math.sin(k*Math.PI)*.10; m.scale.set(s0.x*(1+q*.5), s0.y*(1-q), s0.z*(1+q*.5)); });
+    m.scale.copy(s0);
+  }
+  else if(st==='kaldir'){
+    const Y=.5;
+    await tween(.14*sc,(e,k)=>{ m.position.y=Y*_yumusatCik(k); });
+    await tween(.28*sc,(e)=>{ xz(e); m.position.y=Y; });
+    await tween(.18*sc,(e,k)=>{ m.position.y=Y*(1-_yumusatGir(k)); });
+  }
+  else { await tween(.35*sc,(e)=>{ xz(e); m.position.y=Math.sin(e*Math.PI)*.25; }); }
+  m.position.copy(hedefV);
+}
 /* 2B hamle animasyonu (8 Ekim 2026): eskiden 2B'de hiç hareket yoktu; katman hamle sonunda
    baştan kurulduğu için taş ışınlanıyor, yenen taş sessizce kayboluyordu (savaş animasyonu da
    kapalıysa yeme fark edilmiyordu). Şimdi plaka kayıp hafifçe kabararak oturur; yenen taş
@@ -11042,17 +11066,22 @@ async function duzKaydir(from, to, yenenKare){
   const kurb=(yenenKare!=null && yenenKare>=0 && yenenKare!==from) ? duzMesh[yenenKare] : null;
   if(kurb) duzYemeDalgasi(kurb.position.x, kurb.position.z);
   p.renderOrder=2.6; // kayarken diğer plakaların üstünden geçsin
-  const sure=Math.min(.30, .17+bas.distanceTo(hedef)*.02);
+  const st=tasHareketi();
+  let sure=Math.min(.30, .17+bas.distanceTo(hedef)*.02);
+  if(st==='hizli') sure=.12; else if(st==='zipla') sure+=.06; else if(st==='kaldir') sure+=.10;
+  const kabar = st==='kay'||st==='hizli' ? 0 : st==='zipla' ? .30 : .16;
   let vurdu=false;
   await tween(sure,(e,k)=>{
-    p.position.lerpVectors(bas,hedef,e);
-    const s=1+Math.sin(k*Math.PI)*.16; p.scale.set(s,s,1);
+    if(st==='hizli') p.position.lerpVectors(bas,hedef,_yumusatCik(k)); else p.position.lerpVectors(bas,hedef,e);
+    const s = st==='kaldir' ? 1+.2*Math.min(1,k*5)*Math.min(1,(1-k)*4) : 1+Math.sin(k*Math.PI)*kabar; p.scale.set(s,s,1);
     // Saldıran yaklaşınca yenen taş yerinden fırlayıp esir yığınına uçar
     if(kurb && !vurdu && k>.5){ vurdu=true; if(typeof sarsinti!=='undefined') sarsinti=Math.max(sarsinti,.05);
       esireGonder(kurb, kurb.userData.tas ? kurb.userData.tas.c : 'b'); }
     cizimIste();
   });
   p.position.copy(hedef); p.scale.set(1,1,1); p.renderOrder=2.5;
+  if(st==='zipla') await tween(.14,(e,k)=>{ const q=Math.sin(k*Math.PI)*.07; p.scale.set(1+q,1-q,1); cizimIste(); });
+  p.scale.set(1,1,1);
   if(kurb && !vurdu) esireGonder(kurb, kurb.userData.tas ? kurb.userData.tas.c : 'b');
   if(kurb) duzMesh[yenenKare]=null;
   duzMesh[from]=null; duzMesh[to]=p;
@@ -14485,6 +14514,64 @@ function inceleGorunumAyarla(){
   if(typeof ResizeObserver!=='undefined') new ResizeObserver(plan).observe(hud);
   addEventListener('resize', ()=>setTimeout(inceleGorunumAyarla, 500));
 })();
+/* Sıvı avantaj çubuğu: seviye yay-sönüm ile hedefe gider (hafif taşıp geri oturur), yüzeyde değişimin büyüklüğüyle
+   orantılı dalga çıkar ve ~1,5 sn'de durulur. Durgunken çizim döngüsü durur (pil). Az hareket modunda anında oturur. */
+const AvSivi=(function(){
+  let kap=null, cv=null, L=null, T=.5, v=0, E=0, faz=0, son=0, rafId=0;
+  function kur(k){
+    if(cv && kap===k) return true;
+    kap=k; const cub=k.querySelector('.avCubuk'); if(!cub) return false;
+    cv=cub.querySelector('.avSivi');
+    if(!cv){ cv=document.createElement('canvas'); cv.className='avSivi'; cub.insertBefore(cv, cub.firstChild); }
+    k.classList.add('siviVar'); return true;
+  }
+  function ciz(){
+    const cub=cv.parentNode, W=cub.clientWidth, H=cub.clientHeight; if(!W||!H) return;
+    const d=Math.min(2, devicePixelRatio||1);
+    if(cv.width!==Math.round(W*d) || cv.height!==Math.round(H*d)){ cv.width=Math.round(W*d); cv.height=Math.round(H*d); }
+    const x=cv.getContext('2d'); x.setTransform(d,0,0,d,0,0); x.clearRect(0,0,W,H);
+    const dikey=kap.parentNode===document.body, ters=dikey && kap.classList.contains('ters');
+    const uz=dikey?H:W, en=dikey?W:H;
+    const lv=Math.max(0, Math.min(1, L));
+    const genlik=Math.min(uz*.05, 5.5)*E;        // dalga yüksekliği (px)
+    const dk=Math.PI*1.3/Math.max(12,en);        // dar çubukta da tek yumuşak kavis görünsün
+    const dalga=s=> genlik*(Math.sin(s*dk+faz)*.75 + Math.sin(s*dk*1.8-faz*1.4)*.25);
+    // Seviye çizgisi boyunca sınır noktaları (eksen koordinatında: 0 = beyazın başladığı uç)
+    const nok=[]; for(let s=0; s<=en+0.5; s+=1) nok.push([s, Math.max(0, Math.min(uz, lv*uz + dalga(s)))]);
+    const P=(s,b)=> dikey ? [s, ters ? b : H-b] : [b, s];
+    x.beginPath();
+    const [x0,y0]=dikey ? [0, ters?0:H] : [0,0]; x.moveTo(x0,y0);
+    if(dikey){ nok.forEach(([s,b])=>{ const q=P(s,b); x.lineTo(q[0],q[1]); }); x.lineTo(W, ters?0:H); }
+    else { x.lineTo(0,0); nok.forEach(([s,b])=>{ const q=P(s,b); x.lineTo(q[0],q[1]); }); x.lineTo(0,H); }
+    x.closePath();
+    const g=dikey ? x.createLinearGradient(0,0,W,0) : x.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#fbf8f1'); g.addColorStop(1,'#d9d1bf');
+    x.fillStyle=g; x.fill();
+    // Yüzey: ince altın menisküs + hemen altında hafif parıltı
+    x.beginPath(); nok.forEach(([s,b],i)=>{ const q=P(s,b); i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]); });
+    x.strokeStyle='rgba(232,182,76,'+(.35+.45*Math.min(1,E*2))+')'; x.lineWidth=1.2; x.stroke();
+  }
+  function adim(t){
+    rafId=0;
+    const dt=Math.min(.05, son ? (t-son)/1000 : .016); son=t;
+    const a=170*(T-L) - 15*v; v+=a*dt; L+=v*dt;
+    E*=Math.exp(-2.4*dt); faz+=dt*7.5;
+    ciz();
+    if(Math.abs(T-L)>.0006 || Math.abs(v)>.0006 || E>.004) rafId=requestAnimationFrame(adim);
+    else { L=T; v=0; E=0; son=0; ciz(); }
+  }
+  function yaz(k, hedef){
+    if(!kur(k)) return;
+    hedef=Math.max(.03, Math.min(.97, hedef));
+    const az=document.body.classList.contains('azHareket');
+    if(L===null || az || !k.classList.contains('acik')){ T=L=hedef; v=0; E=0; ciz(); return; }
+    const fark=Math.abs(hedef-T); T=hedef;
+    E=Math.min(1, E + fark*3.2 + (fark>.004 ? .18 : 0));
+    if(!rafId){ son=0; rafId=requestAnimationFrame(adim); }
+  }
+  addEventListener('resize', ()=>{ if(cv) setTimeout(()=>{ try{ ciz(); }catch(e){} }, 120); });
+  return { yaz, ciz:()=>{ if(cv) ciz(); } };
+})();
 /* Avantaj çubuğu: idx hamlesinden SONRAKİ konum (idx<0 başlangıç). _cpBeyaz beyazın gözünden santipiyon (±1000 = mat/kesin). */
 let _avSonIdx=null;
 function inceleAvantajYaz(idx){
@@ -14498,6 +14585,7 @@ function inceleAvantajYaz(idx){
   kap.querySelector('.avBeyaz').style.width=Math.max(3, Math.min(97, yuzde)).toFixed(1)+'%';
   kap.style.setProperty('--avY', Math.max(3, Math.min(97, yuzde)).toFixed(1)+'%');
   try{ kap.classList.toggle('ters', typeof oyuncuSiyahMi==='function' && oyuncuSiyahMi()); }catch(e){}
+  try{ AvSivi.yaz(kap, yuzde/100); }catch(e){}
   const p=Math.abs(cp)/100;
   kap.querySelector('.avDeger').textContent = Math.abs(cp)>=1000 ? (cp>0?'1-0':'0-1') : ((cp>0?'+':cp<0?'−':'')+p.toFixed(1));
   const kim = cp>0 ? 'Beyaz' : 'Siyah';
@@ -18001,6 +18089,17 @@ const CEVM={
 'Profili gör':{en:'View profile',ru:'Профиль',ar:'عرض الملف'},
 'Uygulama doğrudan açılır':{en:'The app opens directly',ru:'Приложение открывается сразу',ar:'يفتح التطبيق مباشرة'},
 '2B taş seti':{en:'2D piece set',ru:'Набор фигур 2D',ar:'طقم القطع ثنائي الأبعاد'},
+'Taş hareketi':{en:'Piece movement',ru:'Движение фигур',ar:'حركة القطع',fr:'Mouvement des pièces',de:'Figurenbewegung',it:'Movimento dei pezzi',zh:'棋子移动'},
+'Süzülme':{en:'Glide',ru:'Скольжение',ar:'انزلاق',fr:'Glisse',de:'Gleiten',it:'Planata',zh:'滑翔'},
+'Kayma':{en:'Slide',ru:'Сдвиг',ar:'زحف',fr:'Coulisse',de:'Schieben',it:'Scorrimento',zh:'平移'},
+'Zıplama':{en:'Hop',ru:'Прыжок',ar:'قفزة',fr:'Saut',de:'Hüpfen',it:'Salto',zh:'跳跃'},
+'Kaldır-koy':{en:'Lift & place',ru:'Поднять и поставить',ar:'رفع ووضع',fr:'Lever et poser',de:'Heben & setzen',it:'Solleva e posa',zh:'提起放下'},
+'Hızlı':{en:'Fast',ru:'Быстро',ar:'سريع',fr:'Rapide',de:'Schnell',it:'Veloce',zh:'快速'},
+'Hafif kavisle süzülür (varsayılan)':{en:'Glides in a gentle arc (default)',ru:'Плавно по дуге (по умолчанию)',ar:'تنزلق بقوس خفيف (افتراضي)',fr:'Glisse en douce courbe (par défaut)',de:'Gleitet im sanften Bogen (Standard)',it:'Scivola con un leggero arco (predefinito)',zh:'轻柔弧线滑动（默认）'},
+'Kalkmadan tahtada düz kayar':{en:'Slides flat along the board',ru:'Скользит по доске, не поднимаясь',ar:'تنزلق على اللوحة دون أن ترتفع',fr:'Glisse à plat sur le plateau',de:'Gleitet flach über das Brett',it:'Scivola piatto sulla scacchiera',zh:'贴着棋盘平移'},
+'Yüksek kavis, yumuşak iniş':{en:'High arc, soft landing',ru:'Высокая дуга, мягкая посадка',ar:'قوس عالٍ وهبوط ناعم',fr:'Grande courbe, atterrissage doux',de:'Hoher Bogen, sanfte Landung',it:'Arco alto, atterraggio morbido',zh:'高弧线，轻落地'},
+'Elle alınıp bırakılmış gibi':{en:'As if lifted and set down by hand',ru:'Как будто подняли и поставили рукой',ar:'كأنها رُفعت ووُضعت باليد',fr:'Comme soulevée et posée à la main',de:'Wie von Hand gehoben und abgesetzt',it:'Come sollevato e posato a mano',zh:'仿佛用手拿起再放下'},
+'Çok kısa, hızlı oyunlar için':{en:'Very short, for fast games',ru:'Очень коротко, для быстрых партий',ar:'قصيرة جداً، للمباريات السريعة',fr:'Très court, pour les parties rapides',de:'Sehr kurz, für schnelle Partien',it:'Molto breve, per partite veloci',zh:'非常短，适合快棋'},
 'Klasik satranç':{en:'Classic chess',ru:'Классические шахматы',ar:'الشطرنج الكلاسيكي',fr:'Échecs classiques',de:'Klassisches Schach',it:'Scacchi classici',zh:'经典象棋'},
 'Düz 2B tahta, tepeden görünüm':{en:'Flat 2D board, top-down view',ru:'Плоская 2D-доска, вид сверху',ar:'لوحة مسطحة ثنائية الأبعاد من الأعلى',fr:'Plateau 2D plat, vue de dessus',de:'Flaches 2D-Brett, Draufsicht',it:'Scacchiera 2D piatta, vista dall\'alto',zh:'平面2D棋盘，俯视'},
 '3B ordular':{en:'3D armies',ru:'3D-армии',ar:'الجيوش ثلاثية الأبعاد',fr:'Armées 3D',de:'3D-Armeen',it:'Eserciti 3D',zh:'3D军团'},
@@ -21641,6 +21740,13 @@ function devPanelAc(){
       {id:'kapali',    ad:'Kapalı',    alt:c('Uygulama doğrudan açılır')}
     ], (()=>{ try{ return localStorage.getItem('acilisTur')||'sinematik'; }catch(e){ return 'sinematik'; } })(),
        v=>{ try{ localStorage.setItem('acilisTur', v); }catch(e){} });
+    grup('Taş hareketi', [
+      {id:'suzul',  ad:'Süzülme',   alt:c('Hafif kavisle süzülür (varsayılan)')},
+      {id:'kay',    ad:'Kayma',     alt:c('Kalkmadan tahtada düz kayar')},
+      {id:'zipla',  ad:'Zıplama',   alt:c('Yüksek kavis, yumuşak iniş')},
+      {id:'kaldir', ad:'Kaldır-koy', alt:c('Elle alınıp bırakılmış gibi')},
+      {id:'hizli',  ad:'Hızlı',     alt:c('Çok kısa, hızlı oyunlar için')}
+    ], tasHareketi(), v=>{ try{ localStorage.setItem('tasHareket', v); }catch(e){} });
     /* Hamle titreşimi ve şiddet, yalnız Titreşim açıkken görünür */
     let titKutu=null;
     const titKutuGoster=()=>{ if(titKutu) titKutu.style.display=titresimAcik?'':'none'; };
