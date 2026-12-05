@@ -2219,6 +2219,24 @@ html[data-tema="fildisi"] #girisForm input{background:#fffdf8;border-color:rgba(
 #secimSayfa .bsSaatSatir{display:flex;align-items:center;justify-content:center;gap:10px;margin:-2px 0 10px;font:600 13px Manrope,sans-serif;color:inherit}
 #secimSayfa .bsSaatSatir select{font:700 15px Manrope,sans-serif;padding:8px 10px;border-radius:10px;border:1px solid rgba(232,182,76,.55);background:#1b1e27;color:#f1ece0;opacity:1}
 html[data-tema="fildisi"] #secimSayfa .bsSaatSatir select{background:#fff;color:#2b261d}
+/* 2B klasik mod kartları (Oyun Kur, Çevrimiçi): 2B seçilince ordu/arena kartları yerine 2B set ve renkler görünür */
+html.duzSecim :is(#orduListe,#arenaListe,#cvOrdular,#cvArenalar)>.arena:not(.duzK),
+html.duzSecim :is(#orduListe,#cvOrdular)>.duzGir,
+html:not(.duzSecim) :is(#orduListe,#arenaListe,#cvOrdular,#cvArenalar)>.duzK:not(.duzGir){display:none}
+.arena.duzK{min-width:118px}
+.arena.duzGir,.arena.duzCik{min-width:150px}
+.duzPano{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr 1fr}
+.duzPano>span{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.duzPano img{width:86%;height:86%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+.duzPano i.kl{width:78%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#F3EEE2,#DDD3BC);border:2px solid #C9912A;display:flex;align-items:center;justify-content:center}
+.duzPano i.kl.s{background:radial-gradient(circle at 35% 30%,#3A424F,#1C212A);border-color:#5A6B7D}
+.duzPano i.kl img{width:80%;height:80%;filter:none}
+.duzPano.tema{grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(3,1fr)}
+.duzRozet{position:absolute;left:8px;top:8px;z-index:2;font:800 10px Manrope,sans-serif;letter-spacing:.14em;color:#1a1408;background:#E8B64C;border-radius:6px;padding:2px 6px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#davetSecim .dsKart .dsMini{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:1fr 1fr;height:58px}
+#davetSecim .dsKart .dsMini.t{grid-template-columns:repeat(4,1fr)}
+#davetSecim .dsKart .dsMini>span{display:flex;align-items:center;justify-content:center}
+#davetSecim .dsKart .dsMini img{width:88%;height:88%;object-fit:contain}
 #secimSayfa .ssDuzSira{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #secimSayfa .ssDuzSira::-webkit-scrollbar{display:none}
 #secimSayfa .ssDuz{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px;border-radius:12px;cursor:pointer;
@@ -10795,6 +10813,95 @@ function duzSet(){ let v='klasik'; try{ v=localStorage.getItem('duzSet')||'klasi
 function duzTema(){ let v='arena'; try{ v=localStorage.getItem('duzTema')||'arena'; }catch(e){} return (v in DUZ_TEMALAR)?v:'arena'; }
 const DUZ_SET_IMG={};
 function duzSetResim(set, k){ const a=set+'/'+k; if(!DUZ_SET_IMG[a]){ const im=new Image(); im.src='tas/'+set+'/'+k+'.svg'; DUZ_SET_IMG[a]=im; } return DUZ_SET_IMG[a]; }
+const DUZ_TEMA_AD={arena:'Arena', yesil:'Yeşil', ceviz:'Ceviz', mavi:'Mavi', gece:'Gece', mor:'Mor', mercan:'Mercan', mermer:'Mermer'};
+const DUZ_SET_AD=st=> st==='klasik' ? 'Klasik' : st==='rhosgfx' ? 'RhosGFX' : st.charAt(0).toUpperCase()+st.slice(1);
+/* 2B klasik mod seçimi (5 Aralık 2026, sahibin isteği): Oyun Kur ve Çevrimiçi'de ORDUN/ARENA kutucuklarının içinde.
+   "Klasik satranç · 2B" kartı seçilince ordu kartları 2B taş setlerine, arena kartları 2B tahta renklerine döner;
+   "3B ordular" kartı geri getirir. Tercih oyun içindeki 3B/2B düğmesiyle aynı (tahtaTercihi('duz')). */
+function duzSecimAcik(){ return tahtaTercihi('duz'); }
+function duzTasImg(set, k){
+  if(set==='klasik') return '<i class="kl'+(k[0]==='b'?' s':'')+'"><img src="data:image/svg+xml;utf8,'+encodeURIComponent(CBURNETT[k])+'" alt=""></i>';
+  return '<img src="tas/'+set+'/'+k+'.svg" alt="" loading="lazy">';
+}
+function duzMiniTahta(set, tema){
+  const r=DUZ_TEMALAR[tema]||['#E8DCC2','#A9825A'];
+  return '<div class="pano duzPano">'+['bR','bQ','bK','bN','wP','wB','wN','wP'].map((k,i)=>
+    '<span style="background:'+(((i>>2)+(i&3))%2?r[1]:r[0])+'">'+duzTasImg(set,k)+'</span>').join('')+'</div>';
+}
+function duzTemaPano(tema){
+  const r=DUZ_TEMALAR[tema];
+  if(!r){ const a=(typeof aktifArena!=='undefined'&&aktifArena)||ARENALAR[0];
+    return '<div class="pano" style="background:'+a.grad+'"><img src="onizleme/arena_'+a.id+'.webp" style="width:100%;height:100%;object-fit:cover" loading="lazy" onerror="this.style.display=\'none\'"></div>'; }
+  let h=''; for(let i=0;i<18;i++){ const x=i%6, y=(i/6)|0; h+='<span style="background:'+((x+y)%2?r[1]:r[0])+'"></span>'; }
+  return '<div class="pano duzPano tema">'+h+'</div>';
+}
+function duzModYaz(){
+  document.documentElement.classList.toggle('duzSecim', duzSecimAcik());
+  document.querySelectorAll('.arena.duzSetK').forEach(x=>x.classList.toggle('secili', x.dataset.set===duzSet()));
+  document.querySelectorAll('.arena.duzTemaK').forEach(x=>x.classList.toggle('secili', x.dataset.tema===duzTema()));
+  document.querySelectorAll('.arena.duzSetK .pano, .arena.duzGir .pano').forEach(pn=>{
+    const k=pn.closest('.arena'); const yeni=document.createElement('div');
+    yeni.innerHTML=duzMiniTahta(k.dataset.set||duzSet(), duzTema()); const pz=yeni.firstChild;
+    if(k.classList.contains('duzGir')) pz.insertAdjacentHTML('beforeend','<b class="duzRozet">2B</b>');
+    pn.replaceWith(pz); });
+  const ar=document.querySelectorAll('.arena.duzTemaK[data-tema="arena"] .pano');
+  ar.forEach(pn=>{ const y=document.createElement('div'); y.innerHTML=duzTemaPano('arena'); pn.replaceWith(y.firstChild); });
+  document.querySelectorAll('.arena.duzCik .pano img').forEach(im=>{ const o=(typeof aktifOrdu!=='undefined'&&aktifOrdu)||ORDULAR[0]; im.src='onizleme/ordu_'+o.id+'.webp'; });
+  try{ if(window.cvSekmeYaz) cvSekmeYaz(); if(window.kurTekYaz) kurTekYaz(); }catch(e){}
+}
+function duzSeciliOrtala(){
+  document.querySelectorAll('#orduListe,#arenaListe,#cvOrdular,#cvArenalar').forEach(l=>{ try{
+    const sl=[...l.querySelectorAll('.arena.secili')].find(x=>x.offsetParent);
+    l.scrollLeft = sl ? Math.max(0, sl.offsetLeft-l.clientWidth/2+sl.offsetWidth/2) : 0; }catch(e){} });
+}
+function duzModSec(acik){
+  tahtaTercihi('duz', !!acik);
+  duzModYaz();
+  // Kart satırını başa kaydır: yeni görünen kartlar görünsün
+  document.querySelectorAll('#orduListe,#arenaListe,#cvOrdular,#cvArenalar').forEach(l=>{ try{
+    const sl=[...l.querySelectorAll('.arena.secili')].find(x=>x.offsetParent);
+    l.scrollLeft = (acik && sl) ? Math.max(0, sl.offsetLeft-l.clientWidth/2+sl.offsetWidth/2) : 0; }catch(e){} });
+}
+function duzKartlariKur(){
+  const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
+  const kart=(sinif, pano, ad, desc, tik)=>{ const el=document.createElement('div'); el.className='arena duzK '+sinif;
+    el.innerHTML=pano+'<div class="ad"></div>'+(desc?'<div class="desc"></div>':'');
+    el.querySelector('.ad').textContent=ad; if(desc) el.querySelector('.desc').textContent=desc;
+    el.onclick=tik; return el; };
+  ['orduListe','cvOrdular'].forEach(id=>{
+    const l=document.getElementById(id); if(!l || l.querySelector('.duzGir')) return;
+    const gir=kart('duzGir', duzMiniTahta(duzSet(), duzTema()), c('Klasik satranç'), c('Düz 2B tahta, tepeden görünüm'), ()=>duzModSec(true));
+    gir.querySelector('.pano').insertAdjacentHTML('beforeend','<b class="duzRozet">2B</b>');
+    l.insertBefore(gir, l.firstChild);
+    const o=(typeof aktifOrdu!=='undefined'&&aktifOrdu)||ORDULAR[0];
+    const cik=kart('duzCik', '<div class="pano" style="background:radial-gradient(120% 100% at 50% 30%,#20263A,#0A0C12 72%)"><img src="onizleme/ordu_'+o.id+'.webp" style="width:100%;height:100%;object-fit:cover" loading="lazy"><b class="duzRozet">3B</b></div>',
+      c('3B ordular'), c('Ordu ve arena seçimine dön'), ()=>duzModSec(false));
+    l.insertBefore(cik, gir.nextSibling);
+    let son=cik;
+    DUZ_SETLER.forEach(st=>{ const k=kart('duzSetK', duzMiniTahta(st, duzTema()), DUZ_SET_AD(st)==='Klasik'?c('Klasik'):DUZ_SET_AD(st), '', ()=>{
+      try{ localStorage.setItem('duzSet', st); }catch(e){} duzGorunumYenile(); duzModYaz(); });
+      k.dataset.set=st; l.insertBefore(k, son.nextSibling); son=k; });
+  });
+  ['arenaListe','cvArenalar'].forEach(id=>{
+    const l=document.getElementById(id); if(!l || l.querySelector('.duzTemaK')) return;
+    let son=null;
+    Object.keys(DUZ_TEMALAR).forEach(tm=>{ const k=kart('duzTemaK', duzTemaPano(tm), c(DUZ_TEMA_AD[tm]), '', ()=>{
+      try{ localStorage.setItem('duzTema', tm); }catch(e){} duzGorunumYenile(); duzModYaz(); });
+      k.dataset.tema=tm; l.insertBefore(k, son?son.nextSibling:l.firstChild); son=k; });
+  });
+  duzModYaz();
+  if(duzSecimAcik()) setTimeout(duzSeciliOrtala, 80);
+}
+/* Sekme kutucuklarının yazısı: 3B'de ORDUN/ARENA, 2B'de 2B TAŞLAR/2B TAHTA */
+function secimSekmeYaz(b1, b2, c, so, sa){
+  if(duzSecimAcik()){
+    b1.innerHTML='<span>'+c('2B TAŞLAR')+'</span><b>'+c(DUZ_SET_AD(duzSet()))+'</b>';
+    b2.innerHTML='<span>'+c('2B TAHTA')+'</span><b>'+c(DUZ_TEMA_AD[duzTema()])+'</b>';
+  } else {
+    b1.innerHTML='<span>'+c('ORDUN')+'</span><b>'+c(so)+'</b>';
+    b2.innerHTML='<span>'+c('ARENA')+'</span><b>'+c(sa)+'</b>';
+  }
+}
 function duzGorunumYenile(){
   for(const k in DUZ_MAT_CACHE){ try{ const m=DUZ_MAT_CACHE[k]; if(m.map) m.map.dispose(); m.dispose(); }catch(e){} delete DUZ_MAT_CACHE[k]; }
   for(const k in DUZ_TEX_CACHE) delete DUZ_TEX_CACHE[k];
@@ -12096,6 +12203,7 @@ function lobiBaslat(){
   }, 90000);
 }
 function cevrimiciAc(){
+  try{ duzKartlariKur(); }catch(e){}
   // Arka planda süren çevrimiçi oyun varken yeni eşleşme açılmaz: oyuna dönülür (28 Kasım 2026)
   if(cevrimiciAktif && oyunAktif && !oyunBitti && cevrimiciArkaplanda){ oyunaGeriDon(); return; }
   cvAnimNotYaz();
@@ -13040,6 +13148,7 @@ function cvBeklemeGoster(metin, kod, ayar){
   }
 }
 function kurulumAc(){
+  try{ duzKartlariKur(); }catch(e){}
   try{ if(window.kurTekYaz) setTimeout(kurTekYaz,0); }catch(e){}
   mod='ai';   // Oyun Kur her açılışta yapay zekâ ile başlar (4 Kasım 2026, sahibin isteği)
   kurulumSecimEsitle();
@@ -13076,7 +13185,7 @@ function kurulumSecimEsitle(){
     if(zb) zb.style.display=(mod==='ai')?'block':'none';
     if(rb) rb.style.display=(mod==='ai')?'block':'none';
   }catch(e){}
-  document.querySelectorAll('#orduListe .arena, #arenaListe .arena').forEach(el=>{
+  document.querySelectorAll('#orduListe .arena:not(.duzK), #arenaListe .arena:not(.duzK)').forEach(el=>{
     const secili = el.dataset.kTur==='ordu' ? (aktifOrdu&&aktifOrdu.id) : (aktifArena&&aktifArena.id);
     el.classList.toggle('secili', el.dataset.kId===secili);
   });
@@ -17892,6 +18001,19 @@ const CEVM={
 'Profili gör':{en:'View profile',ru:'Профиль',ar:'عرض الملف'},
 'Uygulama doğrudan açılır':{en:'The app opens directly',ru:'Приложение открывается сразу',ar:'يفتح التطبيق مباشرة'},
 '2B taş seti':{en:'2D piece set',ru:'Набор фигур 2D',ar:'طقم القطع ثنائي الأبعاد'},
+'Klasik satranç':{en:'Classic chess',ru:'Классические шахматы',ar:'الشطرنج الكلاسيكي',fr:'Échecs classiques',de:'Klassisches Schach',it:'Scacchi classici',zh:'经典象棋'},
+'Düz 2B tahta, tepeden görünüm':{en:'Flat 2D board, top-down view',ru:'Плоская 2D-доска, вид сверху',ar:'لوحة مسطحة ثنائية الأبعاد من الأعلى',fr:'Plateau 2D plat, vue de dessus',de:'Flaches 2D-Brett, Draufsicht',it:'Scacchiera 2D piatta, vista dall\'alto',zh:'平面2D棋盘，俯视'},
+'3B ordular':{en:'3D armies',ru:'3D-армии',ar:'الجيوش ثلاثية الأبعاد',fr:'Armées 3D',de:'3D-Armeen',it:'Eserciti 3D',zh:'3D军团'},
+'Ordu ve arena seçimine dön':{en:'Back to armies and arenas',ru:'Вернуться к армиям и аренам',ar:'العودة إلى الجيوش والساحات',fr:'Retour aux armées et arènes',de:'Zurück zu Armeen und Arenen',it:'Torna a eserciti e arene',zh:'返回军团和竞技场'},
+'2B TAŞLAR':{en:'2D PIECES',ru:'ФИГУРЫ 2D',ar:'قطع ثنائية الأبعاد',fr:'PIÈCES 2D',de:'2D-FIGUREN',it:'PEZZI 2D',zh:'2D棋子'},
+'2B TAHTA':{en:'2D BOARD',ru:'ДОСКА 2D',ar:'لوحة ثنائية الأبعاد',fr:'PLATEAU 2D',de:'2D-BRETT',it:'SCACCHIERA 2D',zh:'2D棋盘'},
+'Klasik 2B':{en:'Classic 2D',ru:'Классика 2D',ar:'كلاسيكي 2D',fr:'Classique 2D',de:'Klassisch 2D',it:'Classico 2D',zh:'经典2D'},
+'Yeşil':{en:'Green',ru:'Зелёная',ar:'أخضر',fr:'Vert',de:'Grün',it:'Verde',zh:'绿色'},
+'Ceviz':{en:'Walnut',ru:'Орех',ar:'جوز',fr:'Noyer',de:'Nussbaum',it:'Noce',zh:'胡桃木'},
+'Mavi':{en:'Blue',ru:'Синяя',ar:'أزرق',fr:'Bleu',de:'Blau',it:'Blu',zh:'蓝色'},
+'Gece':{en:'Night',ru:'Ночь',ar:'ليل',fr:'Nuit',de:'Nacht',it:'Notte',zh:'夜色'},
+'Mor':{en:'Purple',ru:'Фиолетовая',ar:'بنفسجي',fr:'Violet',de:'Lila',it:'Viola',zh:'紫色'},
+'Mercan':{en:'Coral',ru:'Коралл',ar:'مرجاني',fr:'Corail',de:'Koralle',it:'Corallo',zh:'珊瑚'},
 '2B tahta rengi':{en:'2D board colour',ru:'Цвет доски 2D',ar:'لون اللوحة ثنائية الأبعاد'},
 'Klasik':{en:'Classic',ru:'Классика',ar:'كلاسيكي'},
 "Açılış animasyonu kapatıldı. Ayarlar'dan geri açabilirsin.":{en:'Intro animation turned off. You can turn it back on in Settings.',ru:'Заставка отключена. Включить снова можно в настройках.',ar:'تم إيقاف الرسوم الافتتاحية. يمكنك تشغيلها من الإعدادات.'},
@@ -18892,15 +19014,44 @@ function davetSecimCiz(){
     k.appendChild(s);
     const sl=s.querySelector('.secili'); if(sl) setTimeout(()=>{ s.scrollLeft=Math.max(0, sl.offsetLeft-s.clientWidth/2+sl.offsetWidth/2); },0);
   };
+  if(duzSecimAcik()){
+    const dsir=(baslik, liste, secId, html, ad, sec)=>{
+      const b=document.createElement('div'); b.className='dsBaslik'; b.textContent=c(baslik); k.appendChild(b);
+      const s=document.createElement('div'); s.className='dsSatir';
+      liste.forEach(id=>{ const el=document.createElement('button'); el.type='button'; el.className='dsKart'+(id===secId?' secili':'');
+        el.innerHTML=html(id)+'<span></span>'; el.querySelector(':scope>span').textContent=ad(id);
+        el.onclick=()=>{ sec(id); davetSecimCiz(); }; s.appendChild(el); });
+      k.appendChild(s);
+      const sl=s.querySelector('.secili'); if(sl) setTimeout(()=>{ s.scrollLeft=Math.max(0, sl.offsetLeft-s.clientWidth/2+sl.offsetWidth/2); },0);
+    };
+    const r=()=>DUZ_TEMALAR[duzTema()]||['#E8DCC2','#A9825A'];
+    dsir('2B TAŞLAR', ['3b'].concat(DUZ_SETLER), duzSet(),
+      id=> id==='3b' ? '<img src="onizleme/ordu_'+((aktifOrdu||ORDULAR[0]).id)+'.webp" alt="">'
+                     : '<div class="dsMini">'+['bQ','bK','wN','wP'].map((t,i)=>'<span style="background:'+(i%2?r()[1]:r()[0])+'">'+duzTasImg(id,t)+'</span>').join('')+'</div>',
+      id=> id==='3b' ? c('3B ordular') : (id==='klasik'?c('Klasik'):DUZ_SET_AD(id)),
+      id=>{ if(id==='3b'){ duzModSec(false); return; } try{ localStorage.setItem('duzSet', id); }catch(e){} duzGorunumYenile(); duzModYaz(); });
+    dsir('2B TAHTA', Object.keys(DUZ_TEMALAR), duzTema(),
+      id=>{ const t=DUZ_TEMALAR[id]; return t ? '<div class="dsMini t">'+[0,1,0,1,1,0,1,0].map(j=>'<span style="background:'+t[j]+'"></span>').join('')+'</div>'
+                                            : '<img src="onizleme/arena_'+((aktifArena||ARENALAR[0]).id)+'.webp" alt="">'; },
+      id=>c(DUZ_TEMA_AD[id]),
+      id=>{ try{ localStorage.setItem('duzTema', id); }catch(e){} duzGorunumYenile(); duzModYaz(); });
+  } else {
   satir('ORDUN', ORDULAR, aktifOrdu&&aktifOrdu.id, 'ordu', o=>'onizleme/ordu_'+o.id+'.webp', o=>{ aktifOrdu=o; });
   satir('ARENA', ARENALAR, aktifArena&&aktifArena.id, 'arena', a=>'onizleme/arena_'+a.id+'.webp', a=>{ aktifArena=a; });
+  // 2B'ye geçiş kartı ordu sırasının başında
+  try{ const os=k.querySelector('.dsSatir'); const g=document.createElement('button'); g.type='button'; g.className='dsKart';
+    const r=DUZ_TEMALAR[duzTema()]||['#E8DCC2','#A9825A'];
+    g.innerHTML='<div class="dsMini">'+['bQ','bK','wN','wP'].map((t,i)=>'<span style="background:'+(i%2?r[1]:r[0])+'">'+duzTasImg(duzSet(),t)+'</span>').join('')+'</div><span></span>';
+    g.querySelector(':scope>span').textContent=c('Klasik 2B'); g.onclick=()=>{ duzModSec(true); davetSecimCiz(); };
+    os.insertBefore(g, os.firstChild); }catch(e){}
+  }
   try{ rozetGuncelle(); }catch(e){}
 }
 /* Çevrimiçi ekranındaki ordu/arena kartlarını o anki seçime göre işaretle */
 function cvSecimEsitle(){
   [['cvOrdular',aktifOrdu],['cvArenalar',aktifArena]].forEach(([id,o])=>{
     const l=document.getElementById(id); if(!l || !o) return;
-    l.querySelectorAll('.arena').forEach(x=>x.classList.toggle('secili', x.dataset.kId===o.id));
+    l.querySelectorAll('.arena:not(.duzK)').forEach(x=>x.classList.toggle('secili', x.dataset.kId===o.id));
   });
 }
 /* Gönderdiğimiz oyun isteği reddedildi: bekleme ekranını kapat, odayı sil, aynı kişiye hemen yeniden istek gönderilebilsin */
@@ -21490,29 +21641,6 @@ function devPanelAc(){
       {id:'kapali',    ad:'Kapalı',    alt:c('Uygulama doğrudan açılır')}
     ], (()=>{ try{ return localStorage.getItem('acilisTur')||'sinematik'; }catch(e){ return 'sinematik'; } })(),
        v=>{ try{ localStorage.setItem('acilisTur', v); }catch(e){} });
-    /* 2B görünüm: taş seti ve tahta rengi, küçük tahta önizlemeli kutucuklar */
-    { const h=document.createElement('div'); h.className='ssGrup'; h.textContent=c('2B taş seti'); l.appendChild(h);
-      const sr=document.createElement('div'); sr.className='ssDuzSira'; l.appendChild(sr);
-      const tema=DUZ_TEMALAR[duzTema()]||['#E8DCC2','#A9825A'];
-      const tasImg=(set,k)=> set==='klasik'
-        ? '<i class="kl"><img src="data:image/svg+xml;utf8,'+encodeURIComponent(CBURNETT[k])+'" alt=""></i>'
-        : '<img src="tas/'+set+'/'+k+'.svg" alt="">';
-      const setCiz=()=>{ const sec=duzSet(), t2=DUZ_TEMALAR[duzTema()]||['#E8DCC2','#A9825A'];
-        sr.innerHTML=DUZ_SETLER.map(st=>'<button type="button" class="ssDuz'+(st===sec?' secili':'')+'" data-set="'+st+'"><span class="dzMini">'+
-          ['wN','bQ','bK','wP'].map((k,i)=>'<span style="background:'+(((i>>1)+(i&1))%2?t2[1]:t2[0])+'">'+tasImg(st,k)+'</span>').join('')+
-          '</span><small>'+(st==='klasik'?c('Klasik'):st.charAt(0).toUpperCase()+st.slice(1))+'</small></button>').join(''); };
-      setCiz();
-      sr.onclick=e=>{ const b=e.target.closest('[data-set]'); if(!b) return; try{ localStorage.setItem('duzSet', b.dataset.set); }catch(x){} setCiz(); duzGorunumYenile(); };
-      const h2=document.createElement('div'); h2.className='ssGrup'; h2.textContent=c('2B tahta rengi'); l.appendChild(h2);
-      const tr=document.createElement('div'); tr.className='ssDuzSira'; l.appendChild(tr);
-      const temaCiz=()=>{ const sec=duzTema();
-        tr.innerHTML=Object.keys(DUZ_TEMALAR).map(id=>{ const r=DUZ_TEMALAR[id];
-          const ic = r ? '<span class="dzMini">'+[0,1,1,0].map(j=>'<span style="background:'+r[j]+'"></span>').join('')+'</span>'
-                       : '<span class="dzMini dzArena"><span></span><span></span><span></span><span></span></span>';
-          return '<button type="button" class="ssDuz'+(id===sec?' secili':'')+'" data-tema="'+id+'">'+ic+'<small>'+c(id==='arena'?'Arena':'')+'</small></button>'; }).join(''); };
-      temaCiz();
-      tr.onclick=e=>{ const b=e.target.closest('[data-tema]'); if(!b) return; try{ localStorage.setItem('duzTema', b.dataset.tema); }catch(x){} temaCiz(); setCiz(); duzGorunumYenile(); };
-    }
     /* Hamle titreşimi ve şiddet, yalnız Titreşim açıkken görünür */
     let titKutu=null;
     const titKutuGoster=()=>{ if(titKutu) titKutu.style.display=titresimAcik?'':'none'; };
@@ -22004,7 +22132,7 @@ const SOZLER=[
 
   /* Kartlara göz düğmesi: kart listesi değişince (kurulum, çevrimiçi) eklenir */
   function dugmeleriEkle(){
-    document.querySelectorAll('#arenaListe .arena, #orduListe .arena, #cvArenalar .arena, #cvOrdular .arena').forEach(kart=>{
+    document.querySelectorAll('#arenaListe .arena:not(.duzK), #orduListe .arena:not(.duzK), #cvArenalar .arena:not(.duzK), #cvOrdular .arena:not(.duzK)').forEach(kart=>{
       if(kart.querySelector('.onzGoz')) return;
       const pano=kart.querySelector('.pano'); if(!pano) return;
       const b=document.createElement('button'); b.type='button'; b.className='onzGoz'; b.innerHTML=GOZ;
@@ -22218,7 +22346,7 @@ const SOZLER=[
   function sekmeYaz(){
     const so=(typeof aktifOrdu!=='undefined'&&aktifOrdu)?aktifOrdu.ad:'', sa=(typeof aktifArena!=='undefined'&&aktifArena)?aktifArena.ad:'';
     const [b1,b2]=sek.querySelectorAll('button');
-    b1.innerHTML='<span>'+c('ORDUN')+'</span><b>'+c(so)+'</b>'; b2.innerHTML='<span>'+c('ARENA')+'</span><b>'+c(sa)+'</b>';
+    secimSekmeYaz(b1, b2, c, so, sa);
   }
   sek.onclick=e=>{
     const b=e.target.closest('button'); if(!b) return;
@@ -22363,7 +22491,7 @@ const SOZLER=[
   function sekmeYaz(){
     const so=(typeof aktifOrdu!=='undefined'&&aktifOrdu)?aktifOrdu.ad:'', sa=(typeof aktifArena!=='undefined'&&aktifArena)?aktifArena.ad:'';
     const [b1,b2]=sek.querySelectorAll('button');
-    b1.innerHTML='<span>'+c('ORDUN')+'</span><b>'+c(so)+'</b>'; b2.innerHTML='<span>'+c('ARENA')+'</span><b>'+c(sa)+'</b>';
+    secimSekmeYaz(b1, b2, c, so, sa);
   }
   sek.onclick=e=>{
     const b=e.target.closest('button'); if(!b) return;
