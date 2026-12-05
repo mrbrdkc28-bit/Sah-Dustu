@@ -34,7 +34,7 @@ service cloud.firestore {
               'beyazOyun', 'beyazGalibiyet', 'beyazBeraberlik', 'beyazMaglubiyet',
               'siyahOyun', 'siyahGalibiyet', 'siyahBeraberlik', 'siyahMaglubiyet',
               'enIyiSeri', 'anlikSeri', 'sonOyunlar',
-              'haftaId', 'haftaBasPuan', 'haftaAlan', 'sayilanOda', 'acikOda'];
+              'haftaId', 'haftaBasPuan', 'haftaAlan', 'sayilanOda', 'acikOda', 'izlenebilir'];
     }
 
     // PUAN: yalnızca bitmiş bir çevrimiçi oyunun sonucu olarak, oyun başına bir kez,
@@ -154,6 +154,15 @@ service cloud.firestore {
                       resource.data.siyah == request.auth.uid
                     );
 
+      // İZLEYİCİLER (5 Aralık 2026): maçı izleyen kişi kendini yazar/tazeler/siler. Oynayanlar okur.
+      match /izleyiciler/{uid} {
+        allow read: if request.auth != null;
+        allow create, update: if request.auth != null && request.auth.uid == uid
+                      && request.resource.data.keys().hasOnly(['ad', 'ts'])
+                      && request.resource.data.ad is string && request.resource.data.ad.size() <= 40
+                      && request.resource.data.ts is int;
+        allow delete: if request.auth != null && request.auth.uid == uid;
+      }
       // KATILIM: "bu oyunda oynadım" kaydı. Yalnız odadaki oyuncu, kendi adına, bir kez.
       match /katilim/{uid} {
         allow read: if request.auth != null;
@@ -204,8 +213,10 @@ service cloud.firestore {
     match /cevrimici/{uid} {
       allow read: if request.auth != null;
       allow create, update: if request.auth != null && request.auth.uid == uid
-                    && request.resource.data.keys().hasOnly(['ts', 'oyunda'])
+                    && request.resource.data.keys().hasOnly(['ts', 'oyunda', 'oda'])
                     && (!('oyunda' in request.resource.data) || request.resource.data.oyunda is bool)
+                    && (!('oda' in request.resource.data) || request.resource.data.oda == null
+                        || (request.resource.data.oda is string && request.resource.data.oda.size() <= 10))
                     && request.resource.data.ts == request.time;
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
