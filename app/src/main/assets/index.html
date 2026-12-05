@@ -2252,6 +2252,13 @@ html:not(.duzSecim) :is(#orduListe,#arenaListe,#cvOrdular,#cvArenalar)>.duzK:not
 #secimSayfa .dzArena>span:nth-child(2),#secimSayfa .dzArena>span:nth-child(3){background:linear-gradient(135deg,#6e5236,#4a3522)}
 #secimSayfa .ssGrup{font:700 10.5px Manrope,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#9a937f;margin:16px 4px 8px}
 #secimSayfa .ssGrup:first-child{margin-top:0}
+#secimSayfa .tsSatir .tsOk{margin-inline-start:auto}
+#secimSayfa .ssKat .ssOk{margin-inline-start:auto;font-size:22px;line-height:1;color:#E8B64C;transition:transform .2s}
+#secimSayfa .ssKat.acik{border-color:rgba(232,182,76,.45)}
+#secimSayfa .ssKat.acik .ssOk{transform:rotate(90deg)}
+html[dir="rtl"] #secimSayfa .ssKat:not(.acik) .ssOk{transform:scaleX(-1)}
+#secimSayfa .ssKatIc{margin:-2px 0 10px 8px;padding-inline-start:10px;border-inline-start:2px solid rgba(232,182,76,.28)}
+html[data-tema="fildisi"] #secimSayfa .ssKat .ssOk{color:#B07E22}
 #secimSayfa .ssSec .ssAd{display:flex;flex-direction:column;gap:2px}
 #secimSayfa .ssSec .ssAd small{font-size:11.5px;opacity:.62;font-weight:500}
 #secimSayfa .ssTamam{display:block;width:100%;margin-top:12px;padding:12px;border-radius:13px;border:1px solid #E8B64C;
@@ -11038,6 +11045,34 @@ function duzKatmanTemizle(){
    yeme sahneleri ve inceleme değişmez. suzul = eski davranış (varsayılan). */
 const TAS_HAREKETLERI=['suzul','kay','zipla','kaldir','hizli'];
 function tasHareketi(){ let v='suzul'; try{ v=localStorage.getItem('tasHareket')||'suzul'; }catch(e){} return TAS_HAREKETLERI.includes(v)?v:'suzul'; }
+/* TAŞ HAREKETİ SATIRI (6 Aralık 2026, sahibin isteği): Oyun Kur ve Çevrimiçi'de Taş sesleri satırının altında
+   (Ayarlar'dan kaldırıldı). Çipe dokun: seçilir, yandaki iki karelik önizlemede at o tarzla karşıya geçer. */
+const HAREKET_AD={suzul:'Süzülme', kay:'Kayma', zipla:'Zıplama', kaldir:'Kaldır-koy', hizli:'Hızlı'};
+const HAREKET_ONIZ={suzul:{ms:520,e:'ease-in-out',k:[[0,0],[.5,-5],[1,0]]}, kay:{ms:460,e:'ease-in-out',k:[[0,0],[1,0]]},
+  zipla:{ms:640,e:'ease-in-out',k:[[0,0],[.5,-15],[1,0]]}, kaldir:{ms:820,e:'ease-in-out',k:[[0,0,0],[0,-9,.25],[1,-9,.75],[1,0,1]]},
+  hizli:{ms:200,e:'ease-out',k:[[0,0],[1,0]]}};
+function hareketSatiriKur(id){
+  const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
+  const s=document.createElement('div'); s.id=id; s.className='hrkSatir';
+  const at=(typeof CBURNETT!=='undefined'&&CBURNETT.wN)?'data:image/svg+xml;utf8,'+encodeURIComponent(CBURNETT.wN):'';
+  s.innerHTML='<span class="hrkEt"><span>↝</span><em></em></span><div class="hrkCipler"></div>'+
+    '<div class="hrkOn" aria-hidden="true"><i></i><i></i>'+(at?'<img class="hrkTas" alt="" src="'+at+'">':'')+'</div>';
+  const cip=s.querySelector('.hrkCipler'), on=s.querySelector('.hrkOn');
+  let sag=false;
+  const oynat=()=>{ const t=s.querySelector('.hrkTas'); if(!t||!t.animate) return;
+    const d=on.clientWidth-t.offsetWidth, x0=sag?d:0, x1=sag?0:d; sag=!sag;
+    const K=HAREKET_ONIZ[tasHareketi()]||HAREKET_ONIZ.suzul;
+    t.animate(K.k.map(([f,y,o],i)=>{ const fr={transform:'translate('+(x0+(x1-x0)*f)+'px,'+y+'px)'}; fr.offset=(o!=null)?o:i/(K.k.length-1); return fr; }),
+      {duration:K.ms, easing:K.e, fill:'forwards'}); };
+  s.yaz=()=>{ const v=tasHareketi(), sx=cip.scrollLeft;
+    s.querySelector('.hrkEt em').textContent=c('Taş hareketi');
+    cip.innerHTML=TAS_HAREKETLERI.map(k=>'<button type="button" data-h="'+k+'" class="'+(v===k?'secili':'')+'">'+c(HAREKET_AD[k])+'</button>').join('');
+    cip.scrollLeft=sx; };
+  s.onclick=e=>{ const b=e.target.closest('button[data-h]');
+    if(b){ try{ localStorage.setItem('tasHareket', b.dataset.h); }catch(x){} s.yaz(); oynat(); return; }
+    if(e.target.closest('.hrkOn')) oynat(); };
+  s.yaz(); return s;
+}
 const _yumusatCik=k=>1-Math.pow(1-k,3), _yumusatGir=k=>k*k*k;
 async function tasYuru(m, hedefV, sureCarpan){
   const bas=m.position.clone(), st=tasHareketi(), sc=sureCarpan||1;
@@ -18119,7 +18154,7 @@ const CEVM={
 'Mercan':{en:'Coral',ru:'Коралл',ar:'مرجاني',fr:'Corail',de:'Koralle',it:'Corallo',zh:'珊瑚'},
 '2B tahta rengi':{en:'2D board colour',ru:'Цвет доски 2D',ar:'لون اللوحة ثنائية الأبعاد'},
 'Klasik':{en:'Classic',ru:'Классика',ar:'كلاسيكي'},
-'Meridian Düz':{en:'Meridian Flat',ru:'Меридиан плоский',ar:'ميريديان مسطح'},
+'Meridian Düz':{en:'Meridian Flat',ru:'Меридиан плоский',ar:'ميريديان مسطح',fr:'Meridian plat',de:'Meridian flach',it:'Meridian piatto',zh:'Meridian 平面'},
 "Açılış animasyonu kapatıldı. Ayarlar'dan geri açabilirsin.":{en:'Intro animation turned off. You can turn it back on in Settings.',ru:'Заставка отключена. Включить снова можно в настройках.',ar:'تم إيقاف الرسوم الافتتاحية. يمكنك تشغيلها من الإعدادات.'},
 'İzle':{en:'Watch',ru:'Смотреть',ar:'شاهد'},
 'CANLI':{en:'LIVE',ru:'ПРЯМОЙ ЭФИР',ar:'مباشر'},
@@ -19503,6 +19538,21 @@ html[data-tema="fildisi"] #cvSureAc,html[data-tema="fildisi"] #cvSecimSekme butt
 #cvEylem{padding-top:6px!important}
 #cvEylem .cvBtn.cvAna{padding-top:9px!important;padding-bottom:9px!important}
 #cvSesSatir{display:flex;align-items:center;gap:8px;width:100%;margin-top:2px}
+/* Taş hareketi satırı (6 Aralık 2026) — Taş sesleri satırıyla aynı görünüm + iki karelik önizleme */
+.hrkSatir{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;margin-top:6px}
+.hrkSatir .hrkEt{flex:none;display:flex;align-items:center;gap:5px;padding:0 2px;font:600 10.5px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.hrkSatir .hrkEt em{font-style:normal}
+.hrkSatir .hrkEt span{font:400 16px sans-serif;letter-spacing:0;color:var(--brass,#E8B64C)}
+.hrkSatir .hrkCipler{flex:1;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+.hrkSatir .hrkCipler::-webkit-scrollbar{display:none}
+.hrkSatir .hrkCipler button{flex:none;padding:7px 12px;border-radius:999px;cursor:pointer;background:var(--panel,rgba(255,255,255,.04));
+  border:1px solid var(--line,rgba(232,182,76,.22));color:var(--bone);font:600 12.5px Manrope,sans-serif}
+.hrkSatir .hrkCipler button.secili{border-color:var(--brass,#E8B64C);background:rgba(232,182,76,.14);color:var(--brass,#E8B64C)}
+html[data-tema="fildisi"] .hrkSatir .hrkCipler button:not(.secili){background:#fffdf8;border-color:rgba(120,95,50,.16)}
+.hrkSatir .hrkOn{flex:none;position:relative;display:flex;width:64px;height:32px;cursor:pointer;direction:ltr}
+.hrkSatir .hrkOn i{flex:1;background:#E8DCC2;border-radius:6px 0 0 6px}
+.hrkSatir .hrkOn i+i{background:#A9825A;border-radius:0 6px 6px 0}
+.hrkSatir .hrkTas{position:absolute;left:0;top:0;width:32px;height:32px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 #cvSesSatir .cvSesEt{flex:none;display:flex;align-items:center;gap:5px;padding:0 2px;background:none;border:none;cursor:pointer;
   font:600 10.5px Manrope,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
 #cvSesSatir .cvSesEt span{font:400 16px sans-serif;letter-spacing:0;color:var(--brass,#E8B64C)}
@@ -21695,17 +21745,27 @@ function devPanelAc(){
     const c=(typeof metniCevir==='function')?metniCevir:(x=>x);
     sayfa.querySelector('.ssBaslik').textContent=c('Oyun Ayarları');
     const l=sayfa.querySelector('.ssListe'); l.innerHTML='';
+    /* Katlanır gruplar (6 Aralık 2026, sahibin isteği): başlık satırı seçili değeri özetler, › ile açılır; başta kapalı. */
     const grup=(baslik, secenekler, secili, sec)=>{
-      const h=document.createElement('div'); h.className='ssGrup'; h.textContent=c(baslik); l.appendChild(h);
+      const h=document.createElement('button'); h.type='button'; h.className='ssSec ssKat';
+      h.innerHTML='<span class="ssAd"><span></span><small></small></span><span class="ssOk">›</span>';
+      h.querySelector('.ssAd span').textContent=c(baslik);
+      const ozet=h.querySelector('.ssAd small'), ozetYaz=id=>{ const o=secenekler.find(x=>x.id===id); ozet.textContent=o?c(o.ad):''; };
+      ozetYaz(secili);
+      const ic=document.createElement('div'); ic.className='ssKatIc'; ic.hidden=true;
+      h.setAttribute('aria-expanded','false');
+      h.onclick=()=>{ ic.hidden=!ic.hidden; h.classList.toggle('acik',!ic.hidden); h.setAttribute('aria-expanded',String(!ic.hidden)); };
+      l.appendChild(h); l.appendChild(ic);
       const dugmeler=[];
       secenekler.forEach(o=>{
         const b=document.createElement('button'); b.type='button'; b.className='ssSec'+(o.id===secili?' secili':'');
         b.innerHTML='<span class="ssAd"><span></span><small></small>'+(o.uyari?'<em class="ssUyari"></em>':'')+'</span><span class="ssTik">✓</span>';
         b.querySelector('.ssAd span').textContent=c(o.ad); b.querySelector('.ssAd small').textContent=o.alt;
         if(o.uyari) b.querySelector('.ssUyari').textContent=o.uyari;
-        b.onclick=()=>{ dugmeler.forEach(x=>x.classList.toggle('secili', x===b)); sec(o.id); };
-        dugmeler.push(b); l.appendChild(b);
+        b.onclick=()=>{ dugmeler.forEach(x=>x.classList.toggle('secili', x===b)); ozetYaz(o.id); sec(o.id); };
+        dugmeler.push(b); ic.appendChild(b);
       });
+      return ic;
     };
     const hz=maksHz();
     grup('Savaş animasyonu', [
@@ -21745,17 +21805,10 @@ function devPanelAc(){
       {id:'kapali',    ad:'Kapalı',    alt:c('Uygulama doğrudan açılır')}
     ], (()=>{ try{ return localStorage.getItem('acilisTur')||'sinematik'; }catch(e){ return 'sinematik'; } })(),
        v=>{ try{ localStorage.setItem('acilisTur', v); }catch(e){} });
-    grup('Taş hareketi', [
-      {id:'suzul',  ad:'Süzülme',   alt:c('Hafif kavisle süzülür (varsayılan)')},
-      {id:'kay',    ad:'Kayma',     alt:c('Kalkmadan tahtada düz kayar')},
-      {id:'zipla',  ad:'Zıplama',   alt:c('Yüksek kavis, yumuşak iniş')},
-      {id:'kaldir', ad:'Kaldır-koy', alt:c('Elle alınıp bırakılmış gibi')},
-      {id:'hizli',  ad:'Hızlı',     alt:c('Çok kısa, hızlı oyunlar için')}
-    ], tasHareketi(), v=>{ try{ localStorage.setItem('tasHareket', v); }catch(e){} });
     /* Hamle titreşimi ve şiddet, yalnız Titreşim açıkken görünür */
     let titKutu=null;
     const titKutuGoster=()=>{ if(titKutu) titKutu.style.display=titresimAcik?'':'none'; };
-    grup('Titreşim', [
+    const titIc=grup('Titreşim', [
       {id:1, ad:'Açık',   alt:c('Süre uyarısı, teklif ve bildirimlerde')},
       {id:0, ad:'Kapalı', alt:c('Hiç titreşmez')}
     ], titresimAcik?1:0, v=>{ titresimAyarla(v===1); titKutuGoster(); });
@@ -21772,11 +21825,11 @@ function devPanelAc(){
       ], titresimGuc, v=>titresimGucAyarla(v));
       titKutu=document.createElement('div'); titKutu.className='ssAltGrup';
       while(l.children.length>n0) titKutu.appendChild(l.children[n0]);
-      l.appendChild(titKutu); titKutuGoster(); }
+      titIc.appendChild(titKutu); titKutuGoster(); }
     /* Yüksek'in yenileme hızı alt seçeneği yalnız Yüksek seçiliyken ve ekran 60 Hz'ten hızlıysa görünür */
     let hzKutu=null;
     const hzKutuGoster=()=>{ if(hzKutu) hzKutu.style.display=(grafikKademe==='yuksek')?'':'none'; };
-    grup('Grafik', [
+    const grIc=grup('Grafik', [
       {id:'yuksek', ad:'Yüksek', alt:c('En iyi görüntü')},
       {id:'orta',   ad:'Orta',   alt:c('Dengeli')+' · 60 Hz'},
       {id:'dusuk',  ad:'Düşük',  alt:c('Efektler kapalı, en az ısınma')+' · 60 Hz'}
@@ -21789,7 +21842,7 @@ function devPanelAc(){
       ], yuksekHz, v=>yuksekHzAyarla(v));
       hzKutu=document.createElement('div'); hzKutu.className='ssAltGrup';
       while(l.children.length>n0) hzKutu.appendChild(l.children[n0]);
-      l.appendChild(hzKutu); hzKutuGoster();
+      grIc.appendChild(hzKutu); hzKutuGoster();
     }
     const t=document.createElement('button'); t.type='button'; t.className='ssTamam'; t.textContent=c('Tamam');
     t.onclick=()=>sayfa.classList.remove('acik'); l.appendChild(t);
@@ -22470,6 +22523,7 @@ const SOZLER=[
   const PK=['klasik','ahsap','ordu','gercek','savas','destan'], PAD={klasik:'Klasik',ahsap:'Ahşap',ordu:'Ordu',gercek:'Gerçek',savas:'Savaş',destan:'Destan'};
   const satir=document.createElement('div'); satir.id='cvSesSatir';
   ic.appendChild(satir);
+  const hrk=hareketSatiriKur('cvHrkSatir'); ic.appendChild(hrk);
   function sesCiz(){
     const ts=(typeof Ses!=='undefined' && Ses.tasSesAyar) ? Ses.tasSesAyar : {paket:'klasik',ozel:{}};
     satir.innerHTML='<button type="button" class="cvSesEt" aria-label="'+c('Taş sesleri')+'"><span>♪</span>'+c('Taş sesleri')+'</button>'+
@@ -22485,7 +22539,7 @@ const SOZLER=[
     const sx=satir.querySelector('.cvSesCipler').scrollLeft; sesCiz(); satir.querySelector('.cvSesCipler').scrollLeft=sx;
   };
   sesCiz();
-  window.cvSekmeYaz=()=>{ sekmeYaz(); sesCiz(); };
+  window.cvSekmeYaz=()=>{ sekmeYaz(); sesCiz(); hrk.yaz(); };
 })();
 </script>
 <script>
@@ -22615,6 +22669,7 @@ const SOZLER=[
   const PK=['klasik','ahsap','ordu','gercek','savas','destan'], PAD={klasik:'Klasik',ahsap:'Ahşap',ordu:'Ordu',gercek:'Gerçek',savas:'Savaş',destan:'Destan'};
   const satir=document.createElement('div'); satir.id='kurSesSatir'; satir.className='sesSatir';
   ic.insertBefore(satir, arenaB.nextSibling);
+  const hrk=hareketSatiriKur('kurHrkSatir'); ic.insertBefore(hrk, satir.nextSibling);
   function sesCiz(){
     const ts=(typeof Ses!=='undefined' && Ses.tasSesAyar) ? Ses.tasSesAyar : {paket:'klasik',ozel:{}};
     satir.innerHTML='<button type="button" class="cvSesEt" aria-label="'+c('Taş sesleri')+'"><span>♪</span>'+c('Taş sesleri')+'</button>'+
@@ -22630,7 +22685,7 @@ const SOZLER=[
     const sx=satir.querySelector('.cvSesCipler').scrollLeft; sesCiz(); satir.querySelector('.cvSesCipler').scrollLeft=sx;
   };
   sesCiz();
-  window.kurTekYaz=()=>{ sureYaz(); sekmeYaz(); sesCiz(); };
+  window.kurTekYaz=()=>{ sureYaz(); sekmeYaz(); sesCiz(); hrk.yaz(); };
 })();
 </script>
 <script>
