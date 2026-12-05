@@ -9,7 +9,13 @@ service cloud.firestore {
       return u in ['gKby1KpvP1cllle2yyqOTjuaU343', 'EC2bvpCyBSZx59W32Z0ooxaSk2jI', '5wIJiebWGs6TronqXK45uEb0rWtr',
                    'SGP67meK3aDejqAPrOvFI05dOAmX', '1dv4rVR8vM8SDhPkLlcQrjKcT6lE', '08W65AfcqyGv35zJTrvuz5Avc2ef',
                    'KDIdhweMXKkAP0HJVn9XOwgTEeyM', '10g8KGZxxvgCwimpvopKVGQ5q70c', 'umAJGzNzkfKLW1bRVJG7m6ZpMKzR',
-                   'AuASIQXz8SubhMxLBeMDB7O0c8pf'];
+                   'AuASIQXz8SubhMxLBeMDB7O0c8pf', 'hUljJig0bF5CRHzGw0xjzTBR0dJs', 'bHCc4emaXKBZRVX1s0zFOZmBHk3U',
+                   '0mBBNNiawVaSSrPJJ4UwWUyvTqSn', 'ev5W9EEl7WwGO2RM8veOXHbN7pno', 'sjyELSIUKgO8ph64nEULD68tKSO9',
+                   'rAwWdZ3c0kiIDDmo6nPvjFT1eqRU', 'oE99NZeUurpwXU9c350kLLGjY0SD', 'NctnBdFxRiQsNWgYMGUfTflZz9D8',
+                   'NiEJyIPNhQakFEDVOqOSikyjH1Kc', 'LLMjjg8A4IU7dJJ7U2HJCqZdH9sA', 'UFVZQdJnwGnBm0ssWNE95sppcmsd',
+                   'Al1lQP82ZgXyegsfuKUfRC3VTgep', 'tS7nWhMezuGxOTWjGyqJDnqCzdZy', 'bfjLtHRacUwAPqVQd6hYRNMnaGBX',
+                   'KPkRFWTYtZeHlCmdF4TrixHwjouW', 'xCToeGPp2TLYqEYkqesZ0KYgV7Bs', 'wUQ08fL1PPhJ1V2O9vHarNGWrpVg',
+                   'CsSW2aOjGMxApmZxKvk6c1zN3bQ9', 'Xct96L2dTUJDJNrqaDCUPIdFJX6j', '0m8A7ScKWWx6bE7ocCWkpzdkAnZP'];
     }
 
     // Profil fotoğrafı: 256x256 JPEG ~10-25 KB (eski kayıtlar 64x64). 40.000 karakterden büyüğü reddedilir.

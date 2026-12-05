@@ -285,20 +285,42 @@ exports.qrAl = onCall({ region: 'europe-west1', maxInstances: 10, serviceAccount
    botun yerine oynatır; maç bitince istemci botSonuc/{oda} yazar, botSonucIsle botun puanını gerçek oyuncu gibi
    işler (oyun başına bir kez: oyunlar/{oda}/sayim/{botUid}). botNabiz 2 saatte bir kayıtları kurar ve botların
    başkalarıyla da oynuyormuş gibi görünmesi için puanlarını hedef güçlerine doğru küçük adımlarla kaydırır.
-   Hepsini kaldırmak: BOTLAR listesini boşalt, iki işlevi sil, oyuncular'daki bu 10 kaydı sil (bot:true). */
+   Hepsini kaldırmak: BOTLAR listesini boşalt, iki işlevi sil, oyuncular'daki bu kayıtları sil (bot:true). */
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const BOTLAR = [
-  { uid: 'gKby1KpvP1cllle2yyqOTjuaU343', ad: 'qaraambar',   ulke: 'TR', avatar: '♜', guc: 1250 },
-  { uid: 'EC2bvpCyBSZx59W32Z0ooxaSk2jI', ad: 'darkknight',  ulke: 'TR', avatar: '♞', guc: 1550 },
-  { uid: '5wIJiebWGs6TronqXK45uEb0rWtr', ad: 'foxxmulder',  ulke: 'TR', avatar: '♝', guc: 1100 },
-  { uid: 'SGP67meK3aDejqAPrOvFI05dOAmX', ad: 'Heisennberg', ulke: 'DE', avatar: '♚', guc: 1800 },
-  { uid: '1dv4rVR8vM8SDhPkLlcQrjKcT6lE', ad: 'trueelove',   ulke: 'US', avatar: '♛', guc: 950 },
-  { uid: '08W65AfcqyGv35zJTrvuz5Avc2ef', ad: 'realcastle',  ulke: 'ES', avatar: '♜', guc: 1650 },
-  { uid: 'KDIdhweMXKkAP0HJVn9XOwgTEeyM', ad: 'leooomate',   ulke: 'BR', avatar: '♟', guc: 1350 },
-  { uid: '10g8KGZxxvgCwimpvopKVGQ5q70c', ad: 'icecream',    ulke: 'IT', avatar: '♕', guc: 1000 },
-  { uid: 'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad: 'malatyalıı',  ulke: 'TR', avatar: '⚔', guc: 1450 },
-  { uid: 'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad: 'statics',     ulke: 'GB', avatar: '♗', guc: 2000 },
+  { uid: 'gKby1KpvP1cllle2yyqOTjuaU343', ad: "qaraambar", ulke: 'TR', avatar: '♜', guc: 1250 },
+  { uid: 'EC2bvpCyBSZx59W32Z0ooxaSk2jI', ad: "darkknight", ulke: 'TR', avatar: '♞', guc: 1550 },
+  { uid: '5wIJiebWGs6TronqXK45uEb0rWtr', ad: "foxxmulder", ulke: 'TR', avatar: '♝', guc: 1100 },
+  { uid: 'SGP67meK3aDejqAPrOvFI05dOAmX', ad: "Heisennberg", ulke: 'DE', avatar: '♚', guc: 1800 },
+  { uid: '1dv4rVR8vM8SDhPkLlcQrjKcT6lE', ad: "trueelove", ulke: 'US', avatar: '♛', guc: 950 },
+  { uid: '08W65AfcqyGv35zJTrvuz5Avc2ef', ad: "realcastle", ulke: 'ES', avatar: '♜', guc: 1650 },
+  { uid: 'KDIdhweMXKkAP0HJVn9XOwgTEeyM', ad: "leooomate", ulke: 'BR', avatar: '♟', guc: 1350 },
+  { uid: '10g8KGZxxvgCwimpvopKVGQ5q70c', ad: "icecream", ulke: 'IT', avatar: '♕', guc: 1000 },
+  { uid: 'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad: "malatyalıı", ulke: 'TR', avatar: '⚔', guc: 1450 },
+  { uid: 'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad: "statics", ulke: 'GB', avatar: '♗', guc: 2000 },
+  { uid: 'hUljJig0bF5CRHzGw0xjzTBR0dJs', ad: "kocabeyy", ulke: 'TR', avatar: '♜', guc: 1200 },
+  { uid: 'bHCc4emaXKBZRVX1s0zFOZmBHk3U', ad: "mrtcn34", ulke: 'TR', avatar: '♞', guc: 1500 },
+  { uid: '0mBBNNiawVaSSrPJJ4UwWUyvTqSn', ad: "zeyno.d4", ulke: 'TR', avatar: '♛', guc: 1050 },
+  { uid: 'ev5W9EEl7WwGO2RM8veOXHbN7pno', ad: "umutpiyon", ulke: 'TR', avatar: '♟', guc: 1300 },
+  { uid: 'sjyELSIUKgO8ph64nEULD68tKSO9', ad: "srhtkale", ulke: 'TR', avatar: '♜', guc: 1700 },
+  { uid: 'rAwWdZ3c0kiIDDmo6nPvjFT1eqRU', ad: "efsanefil", ulke: 'TR', avatar: '♝', guc: 900 },
+  { uid: 'oE99NZeUurpwXU9c350kLLGjY0SD', ad: "elif_e4", ulke: 'TR', avatar: '♕', guc: 1150 },
+  { uid: 'NctnBdFxRiQsNWgYMGUfTflZz9D8', ad: "lena_rook", ulke: 'DE', avatar: '♜', guc: 1600 },
+  { uid: 'NiEJyIPNhQakFEDVOqOSikyjH1Kc', ad: "pawnstorm88", ulke: 'US', avatar: '♟', guc: 1400 },
+  { uid: 'LLMjjg8A4IU7dJJ7U2HJCqZdH9sA', ad: "sasha_v", ulke: 'RU', avatar: '♚', guc: 1900 },
+  { uid: 'UFVZQdJnwGnBm0ssWNE95sppcmsd', ad: "ilkinn", ulke: 'AZ', avatar: '♞', guc: 1350 },
+  { uid: 'Al1lQP82ZgXyegsfuKUfRC3VTgep', ad: "rafa_e5", ulke: 'BR', avatar: '♟', guc: 1250 },
+  { uid: 'tS7nWhMezuGxOTWjGyqJDnqCzdZy', ad: "elalfil", ulke: 'ES', avatar: '♝', guc: 1550 },
+  { uid: 'bfjLtHRacUwAPqVQd6hYRNMnaGBX', ad: "mathiss", ulke: 'FR', avatar: '♞', guc: 1100 },
+  { uid: 'KPkRFWTYtZeHlCmdF4TrixHwjouW', ad: "arjun_k7", ulke: 'IN', avatar: '♚', guc: 2100 },
+  { uid: 'xCToeGPp2TLYqEYkqesZ0KYgV7Bs', ad: "budi_catur", ulke: 'ID', avatar: '♟', guc: 980 },
+  { uid: 'wUQ08fL1PPhJ1V2O9vHarNGWrpVg', ad: "omarnasr_", ulke: 'EG', avatar: '♜', guc: 1450 },
+  { uid: 'CsSW2aOjGMxApmZxKvk6c1zN3bQ9', ad: "rezaaa", ulke: 'IR', avatar: '♝', guc: 1750 },
+  { uid: 'Xct96L2dTUJDJNrqaDCUPIdFJX6j', ad: "kacper_h", ulke: 'PL', avatar: '♞', guc: 1320 },
+  { uid: '0m8A7ScKWWx6bE7ocCWkpzdkAnZP', ad: "jeroenv", ulke: 'NL', avatar: '♗', guc: 1600 },
 ];
+/* Bot fotoğrafları (5 Aralık 2026): Unsplash lisanslı, yüzsüz görseller; 256×256 JPEG, gerçek oyuncu yüklemesiyle aynı biçim */
+const BOT_FOTO = require('./bot-foto.json');
 const botBul = uid => BOTLAR.find(b => b.uid === uid);
 
 /* İstemcideki haftaId ile birebir aynı: hafta pazar 00:00'da (Türkiye saati) başlar */
@@ -381,12 +403,14 @@ exports.botNabiz = onSchedule({ schedule: 'every 120 minutes', region: 'europe-w
   for (const b of BOTLAR) {
     const ref = db.collection('oyuncular').doc(b.uid);
     const snap = await ref.get();
+    let p;
     if (!snap.exists) {
-      await ref.set({ kullaniciAdi: b.ad, ulke: b.ulke, avatar: b.avatar, puan: 800, oyun: 0, galibiyet: 0, beraberlik: 0,
-        maglubiyet: 0, lobiGizli: false, bot: true, olusturma: Date.now() });
-      continue;
-    }
-    const p = snap.data() || {};
+      // Yeni bot: kaydı kur ve aynı turda başlangıç geçmişine geç (lobide 0 maçla görünmesin)
+      p = { kullaniciAdi: b.ad, ulke: b.ulke, avatar: b.avatar, puan: 800, oyun: 0, galibiyet: 0, beraberlik: 0,
+        maglubiyet: 0, lobiGizli: false, bot: true, olusturma: Date.now(), avatarFoto: BOT_FOTO[b.uid] || null };
+      await ref.set(p);
+    } else p = snap.data() || {};
+    if (!p.avatarFoto && BOT_FOTO[b.uid]) await ref.set({ avatarFoto: BOT_FOTO[b.uid] }, { merge: true });
     // Geçmişi hiç olmayan bota bir kez geçmiş: son birkaç güne yayılmış, puanı değiştirmeyen dengeli maçlar
     if (!Array.isArray(p.sonOyunlar) || p.sonOyunlar.length < 3) {
       const n = 8 + Math.floor(Math.random() * 8);

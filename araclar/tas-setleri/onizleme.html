@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;background:#14161c;font:600 15px Manrope,Arial,sans-serif;color:#eee;padding:16px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.k b{display:block;margin:0 0 6px}
+.t{display:grid;grid-template-columns:repeat(6,1fr);width:300px;border-radius:6px;overflow:hidden}
+.t div{aspect-ratio:1;display:flex;align-items:center;justify-content:center}
+.t img{width:88%;height:88%}
+</style><body><div class="g" id="g"></div><script>
+const setler=['chessnut','fantasy','celtic','spatial','rhosgfx','papercut','totoy'];
+const temalar=[['#EEEED2','#769656'],['#F0D9B5','#B58863'],['#DEE3E6','#8CA2AD'],['#E8E0C8','#9A7B5B'],['#D9E4E8','#5B7A8C'],['#F2E6D8','#C08A6A'],['#E6E1F0','#7D6E9C']];
+const sira=['wK','wQ','wR','wB','wN','wP','bK','bQ','bR','bB','bN','bP'];
+setler.forEach((s,i)=>{ const [a,b]=temalar[i]; let h='<div class="k"><b>'+s+'</b><div class="t">';
+  sira.forEach((p,j)=>{ const r=Math.floor(j/6), c=j%6; h+='<div style="background:'+((r+c)%2?b:a)+'"><img src="'+s+'/'+p+'.svg"></div>'; });
+  document.getElementById('g').innerHTML+=h+'</div></div>'; });
+</script>

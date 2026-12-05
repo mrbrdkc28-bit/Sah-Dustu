@@ -1853,6 +1853,12 @@ html[data-tema="fildisi"] #cevrimiciEkran #cvGirisBtn[style]{background:linear-g
 /* Uzun adda satır daralınca fotoğraf ince bir çizgiye sıkışıp görünmez oluyordu (4 Kasım 2026): boyutu sabit,
    ad kendi alanında kısalır, dar ekranda Arkadaşlar düğmesi yalnız simge olur. */
 #istProfilBilgi{flex:1 1 auto;min-width:0}
+#istAvKutu{position:relative;flex:0 0 66px;width:66px;height:66px}
+#istAvDuzenle{position:absolute;right:-4px;bottom:-4px;width:28px;height:28px;border-radius:50%;padding:0;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F2C765,#C9912A);color:#1a1408;
+  border:2px solid var(--ink,#0E1118);box-shadow:0 2px 6px rgba(0,0,0,.35)}
+#istAvDuzenle svg{width:14px;height:14px}
+#istAvDuzenle::before{content:'';position:absolute;inset:-8px}
 #istArkadas{flex:none}
 @media (max-width:440px){ #istArkadas{font-size:0;gap:0;width:40px;padding:0;justify-content:center} }
 #istAvatar{flex:0 0 66px;padding:0;overflow:hidden;width:66px;height:66px;font-size:34px;border-width:2px;
@@ -3108,7 +3114,7 @@ function perdeBittiginde(fn){
     <span>PROFİLİM</span>
   </div>
   <div id="istProfil">
-    <button id="istAvatar" title="Avatar değiştir">♞</button>
+    <div id="istAvKutu"><button id="istAvatar" type="button" aria-label="Profil fotoğrafı">♞</button><button id="istAvDuzenle" type="button" aria-label="Fotoğrafı veya simgeyi değiştir" title="Değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></button></div>
     <div id="istProfilBilgi">
       <div id="istAdSatir"><div id="istAd">Oyuncu</div><button id="istAdDuzenle" type="button" aria-label="Kullanıcı adını değiştir" title="Kullanıcı adını değiştir">✎</button></div>
       <div id="istPuan">800 puan</div>
@@ -10112,7 +10118,10 @@ function menuKur(){
   };
   console.log('menuKur: kartlar bağlandı v2');
   const iav=document.getElementById('istAvatar');
-  if(iav) iav.onclick=()=>document.getElementById('avatarSecici').classList.toggle('acik');
+  /* Profil fotoğrafı (5 Aralık 2026, sahibin isteği): fotoğrafa basınca büyür; değiştirme kalem simgesinde */
+  if(iav) iav.onclick=()=>kendiFotoBuyut();
+  const iavd=document.getElementById('istAvDuzenle');
+  if(iavd) iavd.onclick=(e)=>{ e.stopPropagation(); document.getElementById('avatarSecici').classList.toggle('acik'); };
   const ig=document.getElementById('istGeri'); if(ig) ig.onclick=istEkraniKapat;
   document.querySelectorAll('#istSekme .istS').forEach(b=>{
     b.onclick=()=>{
@@ -12102,7 +12111,7 @@ function beraberBekleGoster(goster){
 }
 let sonIslenenBeraberRet=0;
 /* ===================== ÇEVRİMİÇİ BOT OYUNCULAR (28 Kasım 2026, sahibin kararı) =====================
-   10 bot gerçek oyuncu gibi davranır: lobide görünür (2'si 2 saatlik vardiyalarla hep çevrimiçi), oyun isteğini kabul
+   30 bot gerçek oyuncu gibi davranır: lobide görünür (günün saatine göre değişen sayıda çevrimiçi), oyun isteğini kabul
    eder, rakip aramada 15–20 sn içinde kimse çıkmazsa eşleşir. Oyunu oyuncunun telefonu botun yerine oynatır
    (Stockfish / yerleşik motor, insan gibi düşünme süresi). Puanı sunucu işler (functions: botSonucIsle, botNabiz).
    Liste functions/index.js ve firestore.rules (botMu) ile AYNI olmalı. Kaldırmak: CV_BOTLAR'ı boşalt. */
@@ -12111,20 +12120,48 @@ const CV_BOTLAR=[
   {uid:'5wIJiebWGs6TronqXK45uEb0rWtr', ad:'foxxmulder', guc:1100}, {uid:'SGP67meK3aDejqAPrOvFI05dOAmX', ad:'Heisennberg', guc:1800},
   {uid:'1dv4rVR8vM8SDhPkLlcQrjKcT6lE', ad:'trueelove', guc:950}, {uid:'08W65AfcqyGv35zJTrvuz5Avc2ef', ad:'realcastle', guc:1650},
   {uid:'KDIdhweMXKkAP0HJVn9XOwgTEeyM', ad:'leooomate', guc:1350}, {uid:'10g8KGZxxvgCwimpvopKVGQ5q70c', ad:'icecream', guc:1000},
-  {uid:'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad:'malatyalıı', guc:1450}, {uid:'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad:'statics', guc:2000}
+  {uid:'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad:'malatyalıı', guc:1450}, {uid:'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad:'statics', guc:2000},
+  {uid:'hUljJig0bF5CRHzGw0xjzTBR0dJs', ad:'kocabeyy', guc:1200}, {uid:'bHCc4emaXKBZRVX1s0zFOZmBHk3U', ad:'mrtcn34', guc:1500},
+  {uid:'0mBBNNiawVaSSrPJJ4UwWUyvTqSn', ad:'zeyno.d4', guc:1050}, {uid:'ev5W9EEl7WwGO2RM8veOXHbN7pno', ad:'umutpiyon', guc:1300},
+  {uid:'sjyELSIUKgO8ph64nEULD68tKSO9', ad:'srhtkale', guc:1700}, {uid:'rAwWdZ3c0kiIDDmo6nPvjFT1eqRU', ad:'efsanefil', guc:900},
+  {uid:'oE99NZeUurpwXU9c350kLLGjY0SD', ad:'elif_e4', guc:1150}, {uid:'NctnBdFxRiQsNWgYMGUfTflZz9D8', ad:'lena_rook', guc:1600},
+  {uid:'NiEJyIPNhQakFEDVOqOSikyjH1Kc', ad:'pawnstorm88', guc:1400}, {uid:'LLMjjg8A4IU7dJJ7U2HJCqZdH9sA', ad:'sasha_v', guc:1900},
+  {uid:'UFVZQdJnwGnBm0ssWNE95sppcmsd', ad:'ilkinn', guc:1350}, {uid:'Al1lQP82ZgXyegsfuKUfRC3VTgep', ad:'rafa_e5', guc:1250},
+  {uid:'tS7nWhMezuGxOTWjGyqJDnqCzdZy', ad:'elalfil', guc:1550}, {uid:'bfjLtHRacUwAPqVQd6hYRNMnaGBX', ad:'mathiss', guc:1100},
+  {uid:'KPkRFWTYtZeHlCmdF4TrixHwjouW', ad:'arjun_k7', guc:2100}, {uid:'xCToeGPp2TLYqEYkqesZ0KYgV7Bs', ad:'budi_catur', guc:980},
+  {uid:'wUQ08fL1PPhJ1V2O9vHarNGWrpVg', ad:'omarnasr_', guc:1450}, {uid:'CsSW2aOjGMxApmZxKvk6c1zN3bQ9', ad:'rezaaa', guc:1750},
+  {uid:'Xct96L2dTUJDJNrqaDCUPIdFJX6j', ad:'kacper_h', guc:1320}, {uid:'0m8A7ScKWWx6bE7ocCWkpzdkAnZP', ad:'jeroenv', guc:1600}
 ];
 const CvBot=(()=>{
   const botMu=u=>!!u && CV_BOTLAR.some(b=>b.uid===u);
-  const SLOT=2*3600000;
-  const slotNo=t=>Math.floor((t+3*3600000)/SLOT);
-  const vardiya=(t)=>{ const n=CV_BOTLAR.length; if(!n) return []; const k=slotNo(t||Date.now()); return [CV_BOTLAR[(k*2)%n], CV_BOTLAR[(k*2+1)%n]]; };
-  const cevrimiciMi=u=>vardiya().some(b=>b && b.uid===u);
-  // Vardiyada değilse son görülme: en son vardiyasının bittiği an (en çok ~10 saat önce)
+  /* Dinamik çevrimiçi (5 Aralık 2026, sahibin isteği): sabit 2'li vardiya yerine günün saatine göre değişen kalabalık.
+     Zaman 15 dakikalık dilimlere bölünür; her botun kendine özgü oturum uzunluğu (45 dk – 2 sa) ve kaydırması var.
+     Bir bot, o oturumun zarı saatin yoğunluğundan küçükse çevrimiçidir. Hesap her cihazda aynı sonucu verir
+     (rastgelelik bot kimliği + oturum numarasından türetilir), sunucuya ek okuma yoktur.
+     30 botla beklenen: akşam ~15–19, gece ~3–5, gündüz ~8–11. */
+  const DILIM=15*60000;
+  const zar=(str)=>{ let h=2166136261; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return ((h>>>0)%100000)/100000; };
+  // İstanbul saatine göre yoğunluk (0–1)
+  const YOGUN=[0.40,0.28,0.18,0.12,0.10,0.10,0.12,0.18,0.24,0.28,0.30,0.32,0.36,0.36,0.34,0.34,0.38,0.44,0.52,0.58,0.62,0.62,0.56,0.48];
+  function yogunluk(t){ const d=new Date(t+3*3600000); const sa=d.getUTCHours(), dk=d.getUTCMinutes();
+    const a=YOGUN[sa], b=YOGUN[(sa+1)%24]; const k=Math.floor(t/DILIM);
+    return a+(b-a)*(dk/60) + (zar('y'+k)-0.5)*0.08; }
+  function cevrimiciAn(u, t){
+    const k=Math.floor(t/DILIM), uz=3+Math.floor(zar('u'+u)*6), ka=Math.floor(zar('k'+u)*uz);
+    const oturum=Math.floor((k+ka)/uz);
+    return zar(u+':'+oturum) < yogunluk(t);
+  }
+  const vardiya=(t)=>{ t=t||Date.now(); return CV_BOTLAR.filter(b=>cevrimiciAn(b.uid, t)); };
+  const cevrimiciMi=u=>cevrimiciAn(u, Date.now());
+  // Çevrimiçi botların yaklaşık dörtte biri bir dilim boyunca "oyunda" görünür; o sırada davet ve eşleşme almaz
+  const mesgulMu=u=>cevrimiciMi(u) && zar('m'+u+Math.floor(Date.now()/(DILIM/1.5)))<0.25;
+  // Çevrimiçi değilse son görülme: en son çevrimiçi olduğu dilimin sonu (en çok 1 gün geriye bakılır)
   function sonGorulme(u){
-    if(cevrimiciMi(u)) return Date.now()-Math.floor(Math.random()*40000);
-    const k=slotNo(Date.now());
-    for(let i=1;i<12;i++){ const v=vardiya((k-i)*SLOT-3*3600000+1); if(v.some(b=>b.uid===u)) return (k-i+1)*SLOT-3*3600000-60000*(3+((u.charCodeAt(0)+i)%25)); }
-    return Date.now()-86400000;
+    const t=Date.now();
+    if(cevrimiciAn(u, t)) return t-Math.floor(Math.random()*40000);
+    const k=Math.floor(t/DILIM);
+    for(let i=1;i<=96;i++){ const ti=(k-i)*DILIM+1; if(cevrimiciAn(u, ti)) return (k-i+1)*DILIM-60000*(1+Math.floor(zar('s'+u+i)*9)); }
+    return t-86400000-Math.floor(zar('g'+u)*86400000);
   }
   // Bot profilleri (sunucudaki kayıt): puan, ülke, avatar — 2 dk önbellek
   let prof={}, profT=0;
@@ -12132,8 +12169,12 @@ const CvBot=(()=>{
     if(!CV_BOTLAR.length || typeof fbDb==='undefined' || !fbDb) return prof;
     if(Date.now()-profT<120000) return prof;
     try{
-      const q=await fbDb.collection('oyuncular').where(firebase.firestore.FieldPath.documentId(),'in',CV_BOTLAR.map(b=>b.uid)).get();
-      const y={}; q.forEach(d=>{ y[d.id]=d.data()||{}; }); prof=y; profT=Date.now();
+      const y={}, ids=CV_BOTLAR.map(b=>b.uid);
+      for(let i=0;i<ids.length;i+=30){
+        const q=await fbDb.collection('oyuncular').where(firebase.firestore.FieldPath.documentId(),'in',ids.slice(i,i+30)).get();
+        q.forEach(d=>{ y[d.id]=d.data()||{}; });
+      }
+      prof=y; profT=Date.now();
     }catch(e){}
     return prof;
   }
@@ -12144,7 +12185,7 @@ const CvBot=(()=>{
       const v=p[b.uid]; if(!v) return;
       const son=sonGorulme(b.uid), cv=cevrimiciMi(b.uid);
       l.push({uid:b.uid, ad:v.kullaniciAdi||b.ad, puan:v.puan||800, ulke:v.ulke||'', foto:v.avatarFoto||'', avatar:v.avatar||'',
-        son, cevrimici:cv, oyunda:!!(oyundakiBot===b.uid)});
+        son, cevrimici:cv, oyunda:!!(oyundakiBot===b.uid) || mesgulMu(b.uid)});
     });
     return l.sort((a,b)=>(b.cevrimici-a.cevrimici)||(b.son-a.son));
   }
@@ -12158,7 +12199,7 @@ const CvBot=(()=>{
   let sonOynanan=null;
   async function davetKabul(hedef, kod){
     const rovans = sonOynanan===hedef;
-    if(!cevrimiciMi(hedef) && !rovans) return;           // çevrimdışı bot yanıt vermez (davet süresi dolar)
+    if((!cevrimiciMi(hedef) || mesgulMu(hedef)) && !rovans) return;   // çevrimdışı ya da oyundaki bot yanıt vermez (davet süresi dolar)
     if(rovans && Math.random()>0.65){ await bekle_(rastgele(4000,9000)); try{ await fbDb.collection('davetler').doc(hedef+'_'+fbKullanici.uid).delete(); }catch(e){} return; }
     await bekle_(rastgele(2500,7000));
     const p=(await profiller())[hedef]||{}; const b=CV_BOTLAR.find(x=>x.uid===hedef)||{};
@@ -12175,7 +12216,7 @@ const CvBot=(()=>{
     if(Cevrimici.durum!=='araniyor' || !CV_BOTLAR.length) return false;
     const p=await profiller();
     const benP=(typeof bulutIst!=='undefined' && bulutIst.puan)||800;
-    const adaylar=vardiya().filter(b=>p[b.uid]);
+    const adaylar=vardiya().filter(b=>p[b.uid] && !mesgulMu(b.uid));
     if(!adaylar.length) return false;
     adaylar.sort((a,b)=>Math.abs((p[a.uid].puan||800)-benP)-Math.abs((p[b.uid].puan||800)-benP));
     const bot=adaylar[0], bp=p[bot.uid];
@@ -12203,8 +12244,13 @@ const CvBot=(()=>{
   }
 
   // ---- Oyun içi: botun yerine oynayan denetleyici ----
-  let oda_=null, botRenk=null, botUid=null, kalp=null, dusunulen=-1, cevaplananTeklif=0, raporlandi={}, selam=false, oyundakiBot=null;
-  function sifirla(){ if(kalp){ clearInterval(kalp); kalp=null; } oda_=null; botRenk=null; botUid=null; dusunulen=-1; selam=false; oyundakiBot=null; }
+  let oda_=null, botRenk=null, botUid=null, kalp=null, dusunulen=-1, cevaplananTeklif=0, raporlandi={}, selam=false, oyundakiBot=null, tepki=0, sonMal=null;
+  function sifirla(){ if(kalp){ clearInterval(kalp); kalp=null; } oda_=null; botRenk=null; botUid=null; dusunulen=-1; selam=false; oyundakiBot=null; tepki=0; sonMal=null; }
+  /* Sohbet kişiliği (5 Aralık 2026): her botun sabit bir konuşkanlığı var; kimi hiç yazmaz, kimi ara sıra.
+     Gerçek oyuncular gibi yalnız hazır mesajları kullanır (karşı tarafa kendi dilinde görünür). */
+  function konuskan(u){ let h=0; for(const ch of String(u||'')) h=(h*31+ch.charCodeAt(0))>>>0; return [0,0,0.35,0.6,0.85,1][h%6]; }
+  const sec=a=>a[Math.floor(Math.random()*a.length)];
+  function belki(olas, liste, a, b){ if(Math.random()<olas*konuskan(botUid)) setTimeout(()=>sohbet(sec(liste)), rastgele(a,b)); }
   const ref=()=>fbDb.collection('oyunlar').doc(oda_);
   function sohbet(metin){ try{ ref().update({ sohbet: firebase.firestore.FieldValue.arrayUnion({kim:botRenk, metin, ts:Date.now(), hazir:true}) }); }catch(e){} }
   function malzeme(){ try{ const s_=Motor.skorla(); return botRenk==='w'?s_:-s_; }catch(e){ return 0; } }
@@ -12220,7 +12266,10 @@ const CvBot=(()=>{
       if(v.durum==='bitti' && !raporlandi[oda]){
         raporlandi[oda]=1;
         setTimeout(()=>{ try{ fbDb.collection('botSonuc').doc(oda).set({oda, t:Date.now()}).catch(()=>{}); }catch(e){} }, 2500);
-        if(Math.random()<0.5) setTimeout(()=>sohbet('İyi oyundu 🤝'), rastgele(1500,4000));
+        { const kazandi = v.kazanan===botRenk, berabere = !v.kazanan;
+          if(berabere) belki(0.5, ['İyi oyundu 🤝','İyi oyundu 🤝','👍','Yakındı! 😅'], 1500, 4500);
+          else if(kazandi) belki(0.45, ['İyi oyundu 🤝','İyi oyundu 🤝','👍','Yakındı! 😅','😄'], 1800, 5000);
+          else belki(0.6, ['İyi oyundu 🤝','İyi oyundu 🤝','👍','İyi hamle! 👏','😢','😅'], 1500, 4500); }
       }
       return;
     }
@@ -12229,7 +12278,19 @@ const CvBot=(()=>{
       const yaz=()=>{ if(oda_) try{ ref().update({['sonGorulme_'+botRenk]:Date.now()}); }catch(e){} };
       yaz(); kalp=setInterval(yaz, 8000);
     }
-    if(!selam && (v.hamleSayi||0)<2){ selam=true; if(Math.random()<0.3) setTimeout(()=>sohbet(Math.random()<0.5?'Merhaba! 👋':'İyi şanslar! 🍀'), rastgele(2500,6000)); }
+    if(!selam && (v.hamleSayi||0)<2){ selam=true; belki(0.4, ['Merhaba! 👋','Merhaba! 👋','İyi şanslar! 🍀','👍'], 2500, 7000); }
+    // Oyun içinde en çok bir tepki: rakip büyük taş alınca şaşırma ya da takdir, bot büyük kazanınca bazen sevinç
+    // Değişimle geri alınan taş sayılmasın: iki yarım hamle önceki dengeye bakılır
+    { const m=malzeme(), h=v.hamleSayi||0;
+      if(!sonMal || sonMal.h!==h){
+        const once = sonMal && sonMal.gecmis ? sonMal.gecmis : null;
+        if(once!==null && tepki<1 && h>5 && v.sira===botRenk){
+          const fark=m-once;
+          if(fark<=-280){ tepki++; belki(0.3, ['Vay canına! 😮','😮','İyi hamle! 👏','😅'], 1500, 4000); }
+          else if(fark>=450){ tepki++; belki(0.15, ['😄','🔥'], 1500, 4000); }
+        }
+        sonMal={h, m, gecmis: sonMal ? sonMal.m : null};
+      } }
     // Beraberlik teklifi
     if(v.beraberTeklif && v.beraberTeklif.kim!==botRenk && v.beraberTeklif.ts!==cevaplananTeklif){
       cevaplananTeklif=v.beraberTeklif.ts;
@@ -12762,7 +12823,7 @@ let _oyundaSon=false;
 setInterval(()=>{ const o=oyundaMi(); if(o!==_oyundaSon){ _oyundaSon=o; varlikYaz(); } }, 3000);
 setInterval(varlikYaz, 120000);
 document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) varlikYaz(); });
-/* Ana menüdeki Çevrimiçi kartı: yeşil nokta + sayı (gerçek oyuncular + vardiyadaki iki bot) */
+/* Ana menüdeki Çevrimiçi kartı: yeşil nokta + sayı (gerçek oyuncular + o an çevrimiçi botlar) */
 async function cvKartSayacYaz(){
   try{
     const el=document.getElementById('cvKartSayac'); if(!el) return;
@@ -16158,6 +16219,24 @@ function adDegistirAc(){
   document.body.appendChild(m);
   setTimeout(()=>{ try{ inp.focus(); inp.select(); }catch(e){} },50);
 }
+function kendiFotoBuyut(){
+  let m=document.getElementById('fotoBuyut'); if(m) m.remove();
+  const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
+  const ad=bulutIst.kullaniciAdi || (fbKullanici&&fbKullanici.email?fbKullanici.email.split('@')[0]:'');
+  m=document.createElement('div'); m.id='fotoBuyut';
+  m.innerHTML='<div class="fbIc">'+oyAvatarHtml({foto:avatarFotoAl(), avatar:bulutIst.avatar||'♞'})+'</div>'+
+    (ad?'<div class="fbAd">'+lobiKac(ad)+'</div>':'')+
+    '<div class="fbEylem"><button type="button" class="oyBtn fbDegis">'+lobiKac(c('Değiştir'))+'</button></div>';
+  m.onclick=e=>{
+    if(e.target.closest('.fbDegis')){ m.remove(); document.getElementById('avatarSecici').classList.add('acik'); return; }
+    if(e.target.closest('.fbEylem')) return;
+    m.remove();
+  };
+  document.body.appendChild(m);
+  const im=m.querySelector('.fbIc img');
+  if(im){ const ayar=()=>{ if(im.naturalWidth && im.naturalWidth<128) m.querySelector('.fbIc').classList.add('kucuk'); };
+    if(im.complete) ayar(); else im.onload=ayar; }
+}
 function istEkraniKapat(){ document.getElementById('istEkran').classList.remove('acik'); }
 function istProfilDoldur(){
   const ad=bulutIst.kullaniciAdi || (fbKullanici&&fbKullanici.email?fbKullanici.email.split('@')[0]:'Oyuncu');
@@ -17597,6 +17676,7 @@ const CEVM={
 'Rakip':{en:'Opponent',ru:'Соперник',ar:'الخصم',fr:'Adversaire',de:'Gegner',it:'Avversario',zh:'对手'},
 'oyun isteğini reddetti. İstersen yeniden gönderebilirsin.':{en:'declined your game request. You can send it again.',ru:'отклонил(а) приглашение. Можно отправить снова.',ar:'رفض طلب اللعب. يمكنك إرساله مجددًا.',fr:'a refusé votre invitation. Vous pouvez la renvoyer.',de:'hat deine Spielanfrage abgelehnt. Du kannst sie erneut senden.',it:'ha rifiutato la richiesta di gioco. Puoi inviarla di nuovo.',zh:'拒绝了对局邀请，你可以再次发送。'},
 'Profili gör':{en:'View profile',ru:'Профиль',ar:'عرض الملف'},
+'Değiştir':{en:'Change',ru:'Изменить',ar:'تغيير'},
 '+ Arkadaş ekle':{en:'+ Add friend',ru:'+ В друзья',ar:'+ إضافة صديق'},
 '✓ Arkadaşsınız':{en:'✓ Friends',ru:'✓ Вы друзья',ar:'✓ أصدقاء'},
 '✓ İstek gönderildi':{en:'✓ Request sent',ru:'✓ Запрос отправлен',ar:'✓ تم إرسال الطلب'},
