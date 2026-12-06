@@ -7714,59 +7714,62 @@ async function hamleOyna(h, ai=false, uzaktan=false){
   const saldRenk=Motor.tasAl(h.from).c;
   const kurbTip=kurb?Motor.tasAl(alinanKare).t:null;
 
-  // --- Kayıt + kaba analiz (hamle yapılmadan) ---
+  // --- Kayıt + kaba analiz ---
+  /* 7 Aralık 2026: en iyi hamle araması (telefonda ~150-200 ms) eskiden taş KIPIRDAMADAN önce yapılıyordu;
+     taş bekleyip sonra aniden gidiyordu (2B'de "gecikmeli/kasarak" hissi). Artık hamle hemen oynar,
+     kalite notu taş yerine oturduktan sonra _analizTamamla ile hesaplanıp kayda yazılır. */
   const _renk=Motor.turn;
   const _not=Motor.notasyon(h);
-  let _oyuncuSkor=0,_enIyiSkor=0,_enIyiNot='',_kalite='';
-  try{
-    if(!ai && analizAcik){
-      const enIyi=Motor.enIyiHamle();
-      if(enIyi){
-        _enIyiNot=Motor.notasyon(enIyi);
-        const k1=Motor.yap(enIyi); _enIyiSkor=Motor.skorla(); Motor.gerial(k1);
-      }
-    }
-  }catch(e){ _enIyiNot=''; }
-  const _fedaOnce=(!ai && analizAcik && !uzaktan) ? fedaHesapla(h) : null;
-  Motor.yap(h); ist.hamle++;
+  const _analizVar = !ai && analizAcik;
+  const _hamleK = Motor.yap(h); ist.hamle++;
+  let _sonrakiFen=''; try{ _sonrakiFen=Motor.fen(); }catch(e){}
   // ÇEVRİMİÇİ: hamleyi ANINDA gönder (kill-cam animasyonunu bekleme)
   if(cevrimiciAktif && !uzaktan){
     if(!ilkHamleYapildi){ ilkHamleYapildi=true; }
     Cevrimici.hamleGonder({from:h.from, to:h.to, terfi:h.terfi||null, sahne:(sahneAcik()?1:0),
       kalan:(sureSecim>0 ? Math.max(0,Math.round(saatler[_renk]*1000)/1000) : null)});
   }
-  if(!ai && analizAcik){
-    _oyuncuSkor=Motor.skorla();
-    // beyaz için yüksek iyi, siyah için düşük iyi; kayıp = en iyiye göre fark
-    const isaret=_renk==='w'?1:-1;
-    const kayip=(_enIyiSkor - _oyuncuSkor)*isaret; // pozitif = kötüleşme (santipiyon)
-    // Gerçekçi eşikler (chess.com/lichess standardına yakın, santipiyon):
-    //   0-15   : iyi
-    //   15-50  : yanlışlık (şüpheli)
-    //   50-150 : hata
-    //   150+   : ciddi hata (blunder)
-    _kalite = kayip<=15 ? 'iyi'
-            : kayip<=50 ? 'subheli'
-            : 'hatali';
-    if(_enIyiNot===_not) _kalite='enIyi';
-    // GÖZ ALICI (brilliant): en iyi hamle + değerli taş fedası
-    // Saldıran taş, aldığından değerliyse (ya da bedavaya veriyorsa) ve hamle hâlâ en iyiyse
-    if(_kalite==='enIyi'){
-      const deger={p:1,n:3,b:3,r:5,q:9,k:0};
-      const verilen=deger[saldTip]||0;
-      const alinan=kurbTip?(deger[kurbTip]||0):0;
-      // Değerli taşı (≥3) daha azına/hiçe feda ediyorsa ve sonuç en iyiyse → göz alıcı
-      /* Eskiden "değerli taşla daha ucuzunu almak" göz alıcı sayılıyordu (korunmayan taşı almak
-         bile). Artık gerçek feda: rakip taşı kârlı alabiliyor mu (fedaHesapla). */
-      if(verilen>=3 && _fedaOnce && _fedaOnce.feda){ _kalite='gozAlici'; }
-    }
-  }
+  const _oyuncuSkor = _analizVar ? Motor.skorla() : 0;
+  let _kayit=null;
+  const _analizTamamla=()=>{
+    if(!_analizVar || !_kayit) return;
+    try{
+      if(_sonrakiFen && Motor.fen()!==_sonrakiFen) return;   // araya başka hamle girdiyse not verme
+      let _enIyiSkor=0, _enIyiNot='', _kalite='', _fedaOnce=null;
+      Motor.gerial(_hamleK);
+      try{
+        try{
+          const enIyi=Motor.enIyiHamle();
+          if(enIyi){
+            _enIyiNot=Motor.notasyon(enIyi);
+            const k1=Motor.yap(enIyi); _enIyiSkor=Motor.skorla(); Motor.gerial(k1);
+          }
+        }catch(e){ _enIyiNot=''; }
+        _fedaOnce = !uzaktan ? fedaHesapla(h) : null;
+      }finally{ Motor.yap(h); }
+      // beyaz için yüksek iyi, siyah için düşük iyi; kayıp = en iyiye göre fark
+      const isaret=_renk==='w'?1:-1;
+      const kayip=(_enIyiSkor - _oyuncuSkor)*isaret; // pozitif = kötüleşme (santipiyon)
+      // Gerçekçi eşikler (chess.com/lichess standardına yakın, santipiyon):
+      //   0-15 iyi · 15-50 yanlışlık (şüpheli) · 50+ hata
+      _kalite = kayip<=15 ? 'iyi' : kayip<=50 ? 'subheli' : 'hatali';
+      if(_enIyiNot===_not) _kalite='enIyi';
+      // GÖZ ALICI (brilliant): en iyi hamle + gerçek feda (rakip taşı kârlı alabiliyor: fedaHesapla)
+      if(_kalite==='enIyi'){
+        const deger={p:1,n:3,b:3,r:5,q:9,k:0};
+        if((deger[saldTip]||0)>=3 && _fedaOnce && _fedaOnce.feda){ _kalite='gozAlici'; }
+      }
+      _kayit.kalite=_kalite; _kayit.enIyiNot=_enIyiNot; _kayit.enIyiSkor=_enIyiSkor;
+      try{ notasyonPaneliYaz(); botKaliciKaydet(); }catch(e){}
+    }catch(e){}
+  };
   try{
     let _konumSkor=0;
-    try{ _konumSkor=Motor.skorla(); }catch(e){}
-    oyunKaydi.push({no:oyunKaydi.length+1, renk:_renk, from:h.from, to:h.to,
-      notasyon:_not, kalite:_kalite, enIyiNot:_enIyiNot,
-      oyuncuSkor:_oyuncuSkor, enIyiSkor:_enIyiSkor, konumSkor:_konumSkor});
+    try{ _konumSkor=_analizVar ? _oyuncuSkor : Motor.skorla(); }catch(e){}
+    _kayit={no:oyunKaydi.length+1, renk:_renk, from:h.from, to:h.to,
+      notasyon:_not, kalite:'', enIyiNot:'',
+      oyuncuSkor:_oyuncuSkor, enIyiSkor:0, konumSkor:_konumSkor};
+    oyunKaydi.push(_kayit);
     sonHamleGoster(h.from, h.to);
     konumKaydet();
     try{ Motor.tekrarKaydet(); }catch(e){}   // üç tekrar tespiti için
@@ -7854,6 +7857,7 @@ async function hamleOyna(h, ai=false, uzaktan=false){
     anlatimGoster('Piyon vezir oldu.');
   }
 
+  _analizTamamla();
   try{ hamleTitret(Motor.sahTehdit(Motor.turn) ? 'sah' : (kurb ? 'yeme' : 'hamle'),
                    !ai && !uzaktan && (mod==='ai' || cevrimiciAktif)); }catch(e){}
   hudGuncelle();
@@ -11231,6 +11235,19 @@ async function tasYuru(m, hedefV, sureCarpan){
    baştan kurulduğu için taş ışınlanıyor, yenen taş sessizce kayboluyordu (savaş animasyonu da
    kapalıysa yeme fark edilmiyordu). Şimdi plaka kayıp hafifçe kabararak oturur; yenen taş
    kırmızı bir dalgayla ezilip kaybolur. Tahta yine hamle sonunda duzKatmanKur ile kesinleşir. */
+/* 2B kaldırma gölgesi: tek, paylaşılan yumuşak disk (hareket sırasında plakanın altında) */
+let _duzGolge=null;
+function duzGolge(){
+  if(_duzGolge) return _duzGolge;
+  const N=128, c=document.createElement('canvas'); c.width=c.height=N; const x=c.getContext('2d');
+  const g=x.createRadialGradient(N/2,N/2,0,N/2,N/2,N/2);
+  g.addColorStop(0,'rgba(0,0,0,.85)'); g.addColorStop(.62,'rgba(0,0,0,.6)'); g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g; x.fillRect(0,0,N,N);
+  const tex=new THREE.CanvasTexture(c);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(1.0,1.0), new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,opacity:0}));
+  m.rotation.x=-Math.PI/2; m.renderOrder=2.45; m.userData.paylasilanGeo=true; // duran taşların altında, tahtanın üstünde
+  return _duzGolge=m;
+}
 async function duzKaydir(from, to, yenenKare){
   const p=duzMesh[from]; if(!p || !duzGrup) return;
   const v=kareKonum(to);
@@ -11238,22 +11255,38 @@ async function duzKaydir(from, to, yenenKare){
   const kurb=(yenenKare!=null && yenenKare>=0 && yenenKare!==from) ? duzMesh[yenenKare] : null;
   if(kurb) duzYemeDalgasi(kurb.position.x, kurb.position.z);
   p.renderOrder=2.6; // kayarken diğer plakaların üstünden geçsin
+  /* 7 Aralık 2026: 2B'de tarzlar birbirinden ayırt edilmiyordu (en fazla %16-30 kabarma, 0,2 sn).
+     Artık süreler 3B'dekiyle aynı; "yükseklik" tepeden bakışta büyüme + tahtaya düşen gölgeyle gösterilir. */
   const st=tasHareketi();
-  let sure=Math.min(.30, .17+bas.distanceTo(hedef)*.02);
-  if(st==='hizli') sure=.12; else if(st==='zipla') sure+=.06; else if(st==='kaldir') sure+=.10;
-  const kabar = st==='kay'||st==='hizli' ? 0 : st==='zipla' ? .30 : .16;
+  const gol=duzGolge(); gol.position.set(bas.x, .058, bas.z); gol.material.opacity=0; gol.scale.set(1,1,1);
+  if(duzGrup && gol.parent!==duzGrup) duzGrup.add(gol);
   let vurdu=false;
-  await tween(sure,(e,k)=>{
-    if(st==='hizli') p.position.lerpVectors(bas,hedef,_yumusatCik(k)); else p.position.lerpVectors(bas,hedef,e);
-    const s = st==='kaldir' ? 1+.2*Math.min(1,k*5)*Math.min(1,(1-k)*4) : 1+Math.sin(k*Math.PI)*kabar; p.scale.set(s,s,1);
-    // Saldıran yaklaşınca yenen taş yerinden fırlayıp esir yığınına uçar
+  const xz=(f)=>{ p.position.x=bas.x+(hedef.x-bas.x)*f; p.position.z=bas.z+(hedef.z-bas.z)*f; };
+  const kaldir=(y)=>{ // y: 0 (tahtada) … 1 (en yüksek)
+    const s=1+.34*y; p.scale.set(s,s,1);
+    const yon=oyuncuSiyahMi()?-1:1;
+    gol.position.set(p.position.x+.20*y*yon, .058, p.position.z+.34*y*yon);
+    const gs=.92+.10*y; gol.scale.set(gs,gs,1); gol.material.opacity=.65*Math.min(1,y*2.2); };
+  const yeme=(k)=>{ // Saldıran yaklaşınca yenen taş yerinden fırlayıp esir yığınına uçar
     if(kurb && !vurdu && k>.5){ vurdu=true; if(typeof sarsinti!=='undefined') sarsinti=Math.max(sarsinti,.05);
       esireGonder(kurb, kurb.userData.tas ? kurb.userData.tas.c : 'b'); }
-    cizimIste();
-  });
+    cizimIste(); };
+  const tus=async (q)=>{ await tween(.16,(e,k)=>{ const v=Math.sin(k*Math.PI)*q; p.scale.set(1+v,1+v,1); gol.material.opacity=0; cizimIste(); }); };
+  if(st==='kay'){ await tween(.30,(e,k)=>{ xz(e); yeme(k); }); }
+  else if(st==='hizli'){ await tween(.15,(e,k)=>{ xz(_yumusatCik(k)); yeme(k); }); }
+  else if(st==='zipla'){
+    await tween(.40,(e,k)=>{ xz(e); kaldir(Math.sin(k*Math.PI)); yeme(k); });
+    kaldir(0); await tus(-.07);
+  }
+  else if(st==='kaldir'){
+    await tween(.14,(e,k)=>{ kaldir(.75*_yumusatCik(k)); cizimIste(); });
+    await tween(.28,(e,k)=>{ xz(e); kaldir(.75); yeme(k); });
+    await tween(.18,(e,k)=>{ kaldir(.75*(1-_yumusatGir(k))); cizimIste(); });
+    kaldir(0); await tus(-.04);
+  }
+  else { await tween(.35,(e,k)=>{ xz(e); kaldir(.42*Math.sin(e*Math.PI)); yeme(k); }); }
   p.position.copy(hedef); p.scale.set(1,1,1); p.renderOrder=2.5;
-  if(st==='zipla') await tween(.14,(e,k)=>{ const q=Math.sin(k*Math.PI)*.07; p.scale.set(1+q,1-q,1); cizimIste(); });
-  p.scale.set(1,1,1);
+  gol.material.opacity=0; if(gol.parent) gol.parent.remove(gol); cizimIste();
   if(kurb && !vurdu) esireGonder(kurb, kurb.userData.tas ? kurb.userData.tas.c : 'b');
   if(kurb) duzMesh[yenenKare]=null;
   duzMesh[from]=null; duzMesh[to]=p;
