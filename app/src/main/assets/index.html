@@ -10973,7 +10973,8 @@ function duzOnizleAc(sekme){
     const cp=ic.querySelector('.doCipler'); if(cp) cp.scrollLeft=sx; };
   o.querySelector('.doSekme').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; st.sekme=b.dataset.s; icCiz();
     const s2=ic.querySelector('.doCip.secili'); if(s2) s2.scrollIntoView({inline:'center',block:'nearest'}); };
-  const kapat=()=>{ kapali=true; clearTimeout(zaman); o.remove(); _duzOniz=null; };
+  const kapat=()=>{ if(kapali) return; kapali=true; clearTimeout(zaman); _duzOniz=null;
+    if(!(window.duzOnizDaralt && window.duzOnizDaralt(o, ()=>o.remove()))) o.remove(); };
   o.querySelector('.doKapat').onclick=kapat;
   o.onclick=e=>{ if(e.target===o) kapat(); };
   o.querySelector('.doSec').onclick=()=>{
@@ -18746,6 +18747,10 @@ Object.assign(CEVM,{
 'İnce işçilikli klasik set.':{en:'A finely crafted classic set.',ru:'Классический набор тонкой работы.',ar:'طقم كلاسيكي دقيق الصنع.',fr:'Un jeu classique finement travaillé.',de:'Ein fein gearbeitetes klassisches Set.',it:'Un set classico finemente lavorato.',zh:'做工精细的经典棋子。'},
 'Parlak porselen: beyaz ve siyah klasik taşlar.':{en:'Glossy porcelain: classic white and black pieces.',ru:'Блестящий фарфор: классические белые и чёрные фигуры.',ar:'خزف لامع: قطع كلاسيكية بيضاء وسوداء.',fr:'Porcelaine brillante : pièces classiques blanches et noires.',de:'Glänzendes Porzellan: klassische weiße und schwarze Figuren.',it:'Porcellana lucida: classici pezzi bianchi e neri.',zh:'亮面瓷器：经典黑白棋子。'},
 'Mermer taşlar — beyaz ve siyah mermer.':{en:'Marble pieces in white and black.',ru:'Мраморные фигуры: белый и чёрный мрамор.',ar:'قطع رخامية: رخام أبيض وأسود.',fr:'Pièces en marbre blanc et noir.',de:'Marmorfiguren in Weiß und Schwarz.',it:'Pezzi in marmo bianco e nero.',zh:'黑白大理石棋子。'},
+'3B Satranç':{en:'3D Chess',ru:'3D-шахматы',ar:'شطرنج ثلاثي الأبعاد',fr:'Échecs 3D',de:'3D-Schach',it:'Scacchi 3D',zh:'3D 国际象棋'},
+'2B Klasik Satranç':{en:'2D Classic Chess',ru:'Классические 2D-шахматы',ar:'شطرنج كلاسيكي ثنائي الأبعاد',fr:'Échecs classiques 2D',de:'Klassisches 2D-Schach',it:'Scacchi classici 2D',zh:'2D 经典国际象棋'},
+'3B ile oyna':{en:'Play in 3D',ru:'Играть в 3D',ar:'العب بالأبعاد الثلاثة',fr:'Jouer en 3D',de:'In 3D spielen',it:'Gioca in 3D',zh:'以 3D 对弈'},
+'2B ile oyna':{en:'Play in 2D',ru:'Играть в 2D',ar:'العب بالبعدين',fr:'Jouer en 2D',de:'In 2D spielen',it:'Gioca in 2D',zh:'以 2D 对弈'},
 'Yeşim Mermer':{en:'Jade & Marble',ru:'Нефрит и мрамор',ar:'يشم ورخام',fr:'Jade et marbre',de:'Jade & Marmor',it:'Giada e marmo',zh:'翡翠与大理石'},
 'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.':{en:'Green jade against white marble; a realistic set with brass rings.',ru:'Зелёный нефрит против белого мрамора; реалистичный набор с латунными кольцами.',ar:'يشم أخضر مقابل رخام أبيض؛ طقم واقعي بحلقات نحاسية.',fr:'Jade vert contre marbre blanc ; un jeu réaliste cerclé de laiton.',de:'Grüne Jade gegen weißen Marmor; realistisches Set mit Messingringen.',it:'Giada verde contro marmo bianco; set realistico con anelli in ottone.',zh:'绿翡翠对白大理石；带黄铜环的写实棋子。'},
 'Akçaağaç & Ceviz':{en:'Maple & Walnut',ru:'Клён и орех',ar:'قيقب وجوز',fr:'Érable et noyer',de:'Ahorn & Nussbaum',it:'Acero e noce',zh:'枫木与胡桃木'},
@@ -22912,6 +22917,279 @@ const SOZLER=[
   };
   sesCiz();
   window.kurTekYaz=()=>{ sureYaz(); sekmeYaz(); sesCiz(); hrk.yaz(); };
+})();
+</script>
+<style>
+/* ===== İKİ MENÜ: 3B SATRANÇ / 2B KLASİK SATRANÇ (7 Aralık 2026, sahibin isteği) =====
+   Oyun Kur ve Çevrimiçi'de ordu/arena sekmeleri yerine iki vitrin kutusu. 3B kutusu tam ekran bir seçim sayfası
+   açar (ordu + arena; mevcut kart listeleri buraya taşınır, kapanınca yerine döner); 2B kutusu 2B önizlemeyi
+   tam ekran açar. İkisi de kutudan genişleyerek açılır, kutuya küçülerek kapanır. */
+@property --mkA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.modKutular{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 14px;width:100%;align-self:stretch;box-sizing:border-box}
+.mkVar :is(#kurSecimSekme,#kurOrduBlok,#kurArenaBlok,#cvSecimSekme,#cvOrduBlok,#cvArenaBlok){display:none!important}
+.modKutu{position:relative;display:block;width:100%;min-width:0;height:158px;border-radius:18px;overflow:hidden;cursor:pointer;background:#0C0E14;isolation:isolate;
+  border:1px solid rgba(232,182,76,.18);box-shadow:0 10px 26px rgba(10,8,4,.28);transition:transform .16s ease,box-shadow .3s;
+  -webkit-tap-highlight-color:transparent;text-align:left;padding:0;font:inherit;color:#E9E2D0}
+.modKutu:active{transform:scale(.97)}
+.modKutu .mkGorsel{position:absolute;inset:0;z-index:0;transition:filter .5s,transform 1.2s cubic-bezier(.2,.8,.2,1)}
+.modKutu .mkGorsel img{width:100%;height:100%;object-fit:cover;display:block}
+.modKutu .mkGorsel .pano{height:100%!important;border-radius:0}
+.modKutu:not(.aktif) .mkGorsel{filter:saturate(.45) brightness(.62)}
+.modKutu.aktif .mkGorsel{transform:scale(1.04)}
+.modKutu .mkKarart{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(6,7,11,0) 30%,rgba(6,7,11,.55) 58%,rgba(6,7,11,.94))}
+.modKutu .mkYazi{position:absolute;left:12px;right:10px;bottom:11px;z-index:2}
+.modKutu .mkEt{display:inline-block;font:800 9.5px Manrope,sans-serif;letter-spacing:.22em;color:#0C0E14;background:linear-gradient(135deg,#F6D98A,#C9912A);
+  border-radius:999px;padding:3px 8px 2px;margin-bottom:6px}
+.modKutu:not(.aktif) .mkEt{background:rgba(233,226,208,.18);color:#E9E2D0}
+.modKutu b{display:block;font:700 14.5px 'Cinzel',Georgia,serif;letter-spacing:.06em;color:#F3EBD6;line-height:1.15}
+.modKutu.aktif b{color:#F6D98A}
+.modKutu small{display:block;font:500 11px Manrope,sans-serif;color:#B9B19C;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modKutu .mkOk{position:absolute;right:10px;bottom:12px;z-index:2;width:22px;height:22px;border-radius:50%;border:1px solid rgba(233,226,208,.28);
+  display:flex;align-items:center;justify-content:center;color:#E9E2D0;font-size:13px}
+.modKutu .mkTik{position:absolute;top:9px;right:9px;z-index:2;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,#F6D98A,#C9912A);
+  color:#0C0E14;font:900 13px Manrope,sans-serif;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,.45);
+  transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
+.modKutu.aktif .mkTik{transform:scale(1)}
+.modKutu.aktif{box-shadow:0 14px 34px rgba(201,145,42,.30)}
+/* Seçili kutu: çevresinde dönen altın ışık + arada bir geçen parıltı */
+.modKutu.aktif::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;z-index:3;pointer-events:none;
+  background:conic-gradient(from var(--mkA),#8a6420,#E8B64C 12%,#FFF1C2 18%,#E8B64C 24%,#8a6420 40%,#8a6420 58%,#E8B64C 70%,#FFF1C2 76%,#E8B64C 82%,#8a6420);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mkDon 7s linear infinite}
+.modKutu.aktif::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:42%;z-index:2;pointer-events:none;
+  background:linear-gradient(105deg,transparent,rgba(255,240,200,.20),transparent);transform:skewX(-18deg);animation:mkParla 5.5s ease-in-out infinite}
+@keyframes mkDon{to{--mkA:360deg}}
+@keyframes mkParla{0%,62%{left:-60%}100%{left:140%}}
+
+/* --- 3B seçim sayfası --- */
+#mod3B{position:fixed;inset:0;z-index:36;display:none;flex-direction:column;background:#07080C;color:#E9E2D0;
+  --panel:#11141D;--card:#11141D;--line:#262B3A;--bone:#E9E2D0;--dim:#8d8878;--brass:#E8B64C;--ink:#06070B;
+  will-change:clip-path;transition:clip-path .52s cubic-bezier(.2,.8,.2,1)}
+#mod3B.acik{display:flex}
+body.onizlemede #mod3B{visibility:hidden!important}
+#mod3B .m3Kahraman{position:relative;height:min(44vh,330px);flex:none;overflow:hidden}
+#mod3B .m3Kahraman img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.22);
+  transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .35s}
+#mod3B.gorunur .m3Kahraman img{transform:scale(1.0)}
+#mod3B .m3Kahraman img.solgun{opacity:0}
+#mod3B .m3Kahraman::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,8,12,.55),rgba(7,8,12,0) 28%,rgba(7,8,12,0) 52%,#07080C 98%)}
+/* açılışta kahraman resminin üstünden bir kez geçen altın ışık */
+#mod3B .m3Isik{position:absolute;top:0;bottom:0;left:-70%;width:55%;z-index:1;background:linear-gradient(105deg,transparent,rgba(255,226,150,.28),transparent);transform:skewX(-16deg)}
+#mod3B.gorunur .m3Isik{animation:m3Isik 1.5s .25s cubic-bezier(.3,.6,.3,1) both}
+@keyframes m3Isik{from{left:-70%}to{left:150%}}
+#mod3B .m3Ust{position:absolute;top:calc(12px + env(safe-area-inset-top));left:14px;right:14px;z-index:2;display:flex;align-items:center;justify-content:space-between}
+#mod3B .m3Kapat{width:42px;height:42px;border-radius:50%;border:1px solid rgba(232,182,76,.35);background:rgba(7,8,12,.45);color:#E9E2D0;font-size:22px;
+  display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#mod3B .m3Rozet{font:800 10px Manrope,sans-serif;letter-spacing:.24em;color:#0C0E14;background:linear-gradient(135deg,#F6D98A,#C9912A);border-radius:999px;padding:5px 11px 4px}
+#mod3B .m3Baslik{position:absolute;left:20px;right:20px;bottom:14px;z-index:2}
+#mod3B .m3Baslik h2{margin:0;font:700 24px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#F6D98A;text-shadow:0 2px 14px rgba(0,0,0,.6)}
+#mod3B .m3Baslik p{margin:5px 0 0;font:500 12.5px Manrope,sans-serif;color:#CFC8B4;letter-spacing:.02em}
+#mod3B .m3Sekme{position:relative;display:flex;margin:4px 20px 12px;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(232,182,76,.18);flex:none}
+#mod3B .m3Sekme button{position:relative;z-index:1;flex:1;padding:10px 0;border:none;background:none;color:#B9B19C;font:700 12.5px Manrope,sans-serif;letter-spacing:.16em;cursor:pointer;transition:color .3s}
+#mod3B .m3Sekme button.secili{color:#0C0E14}
+#mod3B .m3Sekme i{position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:999px;background:linear-gradient(135deg,#F6D98A,#C9912A);
+  box-shadow:0 4px 14px rgba(201,145,42,.35);transition:transform .38s cubic-bezier(.3,1.25,.5,1)}
+#mod3B .m3Sekme.sagda i{transform:translateX(100%)}
+#mod3B .m3Liste{flex:1;overflow-y:auto;padding:4px 16px calc(96px + env(safe-area-inset-bottom));-webkit-overflow-scrolling:touch}
+#mod3B .m3Liste .arenalar{display:grid!important;grid-template-columns:1fr 1fr;gap:12px;margin:0!important;padding:4px 2px!important;width:auto!important;overflow:visible!important}
+#mod3B .m3Liste .arenalar>.arena:not(.duzK){display:flex!important;min-width:0!important}
+#mod3B .m3Liste .arenalar>.duzK{display:none!important}
+#mod3B .m3Liste .arena .pano{height:104px}
+#mod3B .m3Liste .arena .desc{display:block}
+#mod3B .m3Liste .arena.secili{transform:none}
+#mod3B .m3Liste[data-s="ordu"] .m3A, #mod3B .m3Liste[data-s="arena"] .m3O{display:none}
+#mod3B.gorunur .m3Liste .arena{animation:m3Kart .5s cubic-bezier(.2,.8,.2,1) both}
+#mod3B .m3Liste .arena:nth-child(1){animation-delay:.18s}#mod3B .m3Liste .arena:nth-child(2){animation-delay:.22s}
+#mod3B .m3Liste .arena:nth-child(3){animation-delay:.26s}#mod3B .m3Liste .arena:nth-child(4){animation-delay:.30s}
+#mod3B .m3Liste .arena:nth-child(5){animation-delay:.34s}#mod3B .m3Liste .arena:nth-child(6){animation-delay:.38s}
+#mod3B .m3Liste .arena:nth-child(7){animation-delay:.42s}#mod3B .m3Liste .arena:nth-child(8){animation-delay:.46s}
+#mod3B .m3Liste .arena:nth-child(n+9){animation-delay:.5s}
+@keyframes m3Kart{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+#mod3B .m3Parca{opacity:0;transform:translateY(14px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+#mod3B.gorunur .m3Parca{opacity:1;transform:none}
+#mod3B.gorunur .m3Parca.g1{transition-delay:.12s}#mod3B.gorunur .m3Parca.g2{transition-delay:.2s}
+#mod3B .m3Alt{position:absolute;left:0;right:0;bottom:0;padding:14px 20px calc(16px + env(safe-area-inset-bottom));z-index:3;
+  background:linear-gradient(180deg,rgba(7,8,12,0),#07080C 42%)}
+#mod3B .m3Tamam{display:block;width:100%;padding:15px;border-radius:14px;border:none;cursor:pointer;color:#0C0E14;
+  font:700 14px 'Cinzel',Georgia,serif;letter-spacing:.16em;background:linear-gradient(135deg,#F6D98A,#C9912A);box-shadow:0 10px 28px rgba(201,145,42,.32)}
+#mod3B .m3Tamam:active{transform:scale(.98)}
+/* --- 2B önizleme, kutudan tam ekran açıldığında --- */
+#duzOniz.mkTam{align-items:stretch;background:#07080C;transition:opacity .2s,clip-path .52s cubic-bezier(.2,.8,.2,1);will-change:clip-path}
+#duzOniz.mkTam .doKutu{max-width:none;max-height:none;height:100%;border-radius:0;transform:none!important;border:none;
+  padding-top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;
+  background:radial-gradient(120% 60% at 50% 0%,#1A1E2B,#07080C 70%)}
+#duzOniz.mkTam .doUst b{font-size:16px;color:#F6D98A}
+#duzOniz.mkTam .doTahta{max-width:min(400px,calc(100vh - 380px));box-shadow:0 18px 44px rgba(0,0,0,.6),0 0 0 1px rgba(232,182,76,.25)}
+#duzOniz.mkTam .doIcerik{flex:1}
+#duzOniz.mkTam :is(.doUst,.doTahta,.doAd,.doSekme,.doIcerik,.doSec){opacity:0;transform:translateY(14px);transition:opacity .45s,transform .55s cubic-bezier(.2,.8,.2,1)}
+#duzOniz.mkTam.gorunur :is(.doUst,.doTahta,.doAd,.doSekme,.doIcerik,.doSec){opacity:1;transform:none}
+#duzOniz.mkTam.gorunur .doTahta{transition-delay:.1s}#duzOniz.mkTam.gorunur .doAd{transition-delay:.16s}
+#duzOniz.mkTam.gorunur .doSekme{transition-delay:.2s}#duzOniz.mkTam.gorunur .doIcerik{transition-delay:.24s}#duzOniz.mkTam.gorunur .doSec{transition-delay:.28s}
+#duzOniz.mkTam .doSec{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#0C0E14;border:none;font-family:'Cinzel',Georgia,serif;letter-spacing:.14em;
+  box-shadow:0 10px 28px rgba(201,145,42,.32)}
+@media (prefers-reduced-motion:reduce){
+  .modKutu.aktif::before,.modKutu.aktif::after,#mod3B.gorunur .m3Isik,#mod3B.gorunur .m3Liste .arena{animation:none}
+}
+body.azHareket .modKutu.aktif::before,body.azHareket .modKutu.aktif::after{animation:none}
+</style>
+<script>
+(function(){
+  const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
+  const EKRAN=[
+    {ic:'kurulumIcerik', sek:'kurSecimSekme', ob:'kurOrduBlok', ab:'kurArenaBlok', ol:'orduListe', al:'arenaListe'},
+    {ic:'cevrimiciIcerik', sek:'cvSecimSekme', ob:'cvOrduBlok', ab:'cvArenaBlok', ol:'cvOrdular', al:'cvArenalar'}];
+  const $=id=>document.getElementById(id);
+  const ordu=()=>(typeof aktifOrdu!=='undefined'&&aktifOrdu)||ORDULAR[0];
+  const arena=()=>(typeof aktifArena!=='undefined'&&aktifArena)||null;
+  const duzMu=()=>{ try{ return duzSecimAcik(); }catch(e){ return false; } };
+  const kutular=[];
+  function kur(E){
+    const ic=$(E.ic), sek=$(E.sek); if(!ic || !sek || ic.querySelector('.modKutular')) return;
+    const w=document.createElement('div'); w.className='modKutular';
+    w.innerHTML='<button type="button" class="modKutu" data-m="3b"><div class="mkGorsel"><img alt="" src=""></div><div class="mkKarart"></div>'+
+      '<div class="mkYazi"><span class="mkEt">3B</span><b></b><small></small></div><i class="mkTik">✓</i></button>'+
+      '<button type="button" class="modKutu" data-m="2b"><div class="mkGorsel"></div><div class="mkKarart"></div>'+
+      '<div class="mkYazi"><span class="mkEt">2B</span><b></b><small></small></div><i class="mkTik">✓</i></button>';
+    ic.insertBefore(w, sek); ic.classList.add('mkVar');
+    const [k3,k2]=w.querySelectorAll('.modKutu');
+    k3.onclick=()=>ac3B(E, k3);
+    k2.onclick=()=>ac2B(k2);
+    kutular.push({E,k3,k2});
+  }
+  let _son2B='';
+  function yaz(){
+    const d=duzMu(), o=ordu(), a=arena();
+    for(const {k3,k2} of kutular){
+      k3.classList.toggle('aktif', !d); k2.classList.toggle('aktif', d);
+      k3.querySelector('b').textContent=c('3B Satranç');
+      k3.querySelector('small').textContent=c(o.ad)+(a?' · '+c(a.ad):'');
+      const im=k3.querySelector('img'), src='onizleme/ordu_'+o.id+'.webp'; if(im.getAttribute('src')!==src) im.setAttribute('src', src);
+      k2.querySelector('b').textContent=c('2B Klasik Satranç');
+      let ad2=''; try{ ad2=c(DUZ_SET_AD(duzSet()))+' · '+c(DUZ_TEMA_AD[duzTema()]); }catch(e){}
+      k2.querySelector('small').textContent=ad2;
+      let anah=''; try{ anah=duzSet()+'|'+duzTema()+'|'+duzRenk('w')+'|'+duzRenk('b'); }catch(e){}
+      const g=k2.querySelector('.mkGorsel');
+      if(g.dataset.a!==anah){ try{ g.innerHTML=duzMiniTahta(duzSet(), duzTema()); g.dataset.a=anah; }catch(e){} }
+    }
+  }
+  window.modKutulariYaz=yaz;
+  // Kutu yazıları, sekme yazısının güncellendiği her yerde tazelenir (ordu/arena/2B seti değişince)
+  if(typeof secimSekmeYaz==='function'){
+    const eski=secimSekmeYaz;
+    secimSekmeYaz=function(){ const r=eski.apply(this, arguments); try{ yaz(); }catch(e){} return r; };
+  }
+  /* Kutudan genişleme: öğe tam ekranken kırpma kutunun yerinden başlar */
+  function kutuKirp(el, kutu){
+    const r=kutu.getBoundingClientRect(), W=innerWidth, H=innerHeight;
+    return 'inset('+Math.max(0,r.top)+'px '+Math.max(0,W-r.right)+'px '+Math.max(0,H-r.bottom)+'px '+Math.max(0,r.left)+'px round 18px)';
+  }
+  function genislet(el, kutu, bitti){
+    el.style.transition='none'; el.style.clipPath=kutuKirp(el, kutu);
+    el.getBoundingClientRect();
+    el.style.transition='';
+    requestAnimationFrame(()=>{ el.style.clipPath='inset(0px 0px 0px 0px round 0px)'; el.classList.add('gorunur'); if(bitti) setTimeout(bitti, 540); });
+  }
+  function daralt(el, kutu, bitti){
+    el.classList.remove('gorunur');
+    if(kutu && kutu.offsetParent){ el.style.clipPath=kutuKirp(el, kutu); setTimeout(bitti, 470); }
+    else bitti();
+  }
+
+  // ---------- 3B ----------
+  let p3=null, acikE=null, acikKutu=null;
+  function panelKur(){
+    if(p3) return p3;
+    p3=document.createElement('div'); p3.id='mod3B'; p3.setAttribute('role','dialog'); p3.setAttribute('aria-modal','true');
+    p3.innerHTML='<div class="m3Kahraman"><img alt="" src=""><div class="m3Isik"></div>'+
+      '<div class="m3Ust"><button type="button" class="m3Kapat">×</button><span class="m3Rozet">3B</span></div>'+
+      '<div class="m3Baslik"><h2></h2><p></p></div></div>'+
+      '<div class="m3Sekme m3Parca g1"><i></i><button type="button" data-s="ordu" class="secili"></button><button type="button" data-s="arena"></button></div>'+
+      '<div class="m3Liste m3Parca g2" data-s="ordu"><div class="m3O"></div><div class="m3A"></div></div>'+
+      '<div class="m3Alt"><button type="button" class="m3Tamam"></button></div>';
+    document.body.appendChild(p3);
+    p3.querySelector('.m3Kapat').onclick=kapat3B;
+    p3.querySelector('.m3Tamam').onclick=()=>{ if(duzMu()) try{ duzModSec(false); }catch(e){} kapat3B(); };
+    p3.querySelector('.m3Sekme').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; sekme(b.dataset.s); };
+    // Karta dokununca: kartın kendi işi biter, seçildiyse oyun 3B'ye geçer ve başlık tazelenir
+    p3.querySelector('.m3Liste').addEventListener('click', e=>{
+      const k=e.target.closest('.arena'); if(!k || e.target.closest('.onzGoz')) return;
+      setTimeout(()=>{ if(k.classList.contains('secili') && duzMu()) try{ duzModSec(false); }catch(x){} panelYaz(); yaz(); }, 80);
+    });
+    return p3;
+  }
+  function sekme(s){
+    const sk=p3.querySelector('.m3Sekme'); sk.classList.toggle('sagda', s==='arena');
+    sk.querySelectorAll('button').forEach(b=>b.classList.toggle('secili', b.dataset.s===s));
+    const l=p3.querySelector('.m3Liste'); l.dataset.s=s; l.scrollTop=0;
+    l.querySelectorAll('.arena').forEach(x=>{ x.style.animation='none'; x.offsetWidth; x.style.animation=''; });
+    panelYaz();
+  }
+  function panelYaz(){
+    if(!p3) return;
+    const s=p3.querySelector('.m3Liste').dataset.s, o=ordu(), a=arena();
+    p3.querySelector('.m3Baslik h2').textContent=c('3B Satranç');
+    p3.querySelector('.m3Baslik p').textContent=c(o.ad)+(a?' · '+c(a.ad):'');
+    p3.querySelector('.m3Kapat').setAttribute('aria-label', c('Kapat'));
+    const [b1,b2]=p3.querySelectorAll('.m3Sekme button'); b1.textContent=c('Ordu').toLocaleUpperCase(); b2.textContent=c('Arena').toLocaleUpperCase();
+    p3.querySelector('.m3Tamam').textContent=c('3B ile oyna');
+    const im=p3.querySelector('.m3Kahraman img');
+    const src = (s==='arena' && a) ? 'onizleme/arena_'+a.id+'.webp' : 'onizleme/ordu_'+o.id+'.webp';
+    if(im.getAttribute('src')!==src){
+      if(!im.getAttribute('src')) im.setAttribute('src', src);
+      else { im.classList.add('solgun'); setTimeout(()=>{ im.onload=()=>im.classList.remove('solgun'); im.onerror=()=>im.classList.remove('solgun'); im.setAttribute('src', src); }, 180); }
+    }
+  }
+  function ac3B(E, kutu){
+    if(acikE) return;
+    panelKur();
+    const ol=$(E.ol), al=$(E.al); if(!ol || !al) return;
+    acikE=E; acikKutu=kutu;
+    p3.querySelector('.m3O').appendChild(ol); p3.querySelector('.m3A').appendChild(al);
+    try{ if(window.onizlemeDugmeleriEkle) window.onizlemeDugmeleriEkle(); }catch(e){}
+    p3.querySelector('.m3Liste').dataset.s='ordu'; sekme('ordu');
+    p3.querySelector('.m3Kahraman img').removeAttribute('src'); panelYaz();
+    p3.classList.add('acik');
+    genislet(p3, kutu);
+  }
+  function kapat3B(){
+    if(!acikE || !p3) return;
+    const E=acikE, kutu=acikKutu; acikE=null;
+    yaz();
+    daralt(p3, kutu, ()=>{
+      p3.classList.remove('acik'); p3.style.clipPath='';
+      const ob=$(E.ob), ab=$(E.ab), ol=$(E.ol), al=$(E.al);
+      if(ob && ol) ob.appendChild(ol); if(ab && al) ab.appendChild(al);
+    });
+  }
+  window.mod3BAcikMi=()=>!!acikE;
+  window.mod3BKapat=kapat3B;
+
+  // ---------- 2B ----------
+  function ac2B(kutu){
+    if(typeof duzOnizleAc!=='function') return;
+    duzOnizleAc('tas');
+    const o=document.getElementById('duzOniz'); if(!o) return;
+    o.classList.add('mkTam'); o._kutu=kutu;
+    const b=o.querySelector('.doUst b'); if(b) b.textContent=c('2B Klasik Satranç');
+    const sec=o.querySelector('.doSec'); if(sec) sec.textContent=c('2B ile oyna');
+    genislet(o, kutu);
+  }
+  // 2B penceresi kutudan açıldıysa kutuya küçülerek kapansın
+  window.duzOnizDaralt=(o, bitti)=>{ if(o && o.classList.contains('mkTam')){ daralt(o, o._kutu, bitti); setTimeout(yaz, 60); return true; } return false; };
+
+  // Android geri tuşu 3B sayfasını kapatsın
+  const _eskiGeri=window.geriTusu;
+  window.geriTusu=function(){
+    if(window.duzOnizKapat && document.getElementById('duzOniz') && window.duzOnizKapat()) return true;
+    if(acikE && !document.body.classList.contains('onizlemede') && !document.getElementById('premiumModal')){ kapat3B(); return true; }
+    return _eskiGeri ? _eskiGeri.apply(this, arguments) : false; };
+
+  function basla(){ EKRAN.forEach(kur); yaz(); }
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded', basla); else basla();
+  setTimeout(basla, 600);
+  // Ekranlar açılınca kutular tazelensin
+  ['kurulumEkran','cevrimiciEkran'].forEach(id=>{ const e=$(id);
+    if(e) new MutationObserver(()=>{ if(e.classList.contains('acik')){ basla(); }
+      else if(acikE){ kapat3B(); } }).observe(e,{attributes:true,attributeFilter:['class']}); });
 })();
 </script>
 <script>
