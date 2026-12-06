@@ -27,8 +27,8 @@ android {
         applicationId = "com.emre.sahdustu"
         minSdk = 26
         targetSdk = 36
-        versionCode = 19
-        versionName = "2.3.3"
+        versionCode = 20
+        versionName = "2.3.5"
     }
 
     signingConfigs {
