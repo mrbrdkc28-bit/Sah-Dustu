@@ -10,7 +10,7 @@ Sırayla yapılacaklar (bitenin başına [x] koy, her biri bitince commit at):
 - [x] 4. Taş rengi ayarı: beyaz/siyah için hazır renk tonları (Orijinal + birkaç ton). Şahî setine UYGULANMAZ (lisans değişikliğe izin vermiyor). Klasik (cburnett) dokunulmaz değil ama renk sadece boyama filtresi.
 - [x] 4b. (Emre ekledi) araclar/tas-setleri/ham/ altındaki İYİ 3B modelleri oyuna 3B ordu olarak ekle: her setten 6 taş tipini ayır (bol.mjs yöntemi), models/<id>_<t>_<c>.glb, ORDULAR listesine ekle, onizleme/ordu_<id>.webp üret, Lisanslar ekranına CC BY satırı (KAYNAK.md'deki sanatçı adlarıyla). Dosya boyutunu makul tut (doku 1k-2k'ya indir, gltf-transform varsa). Bozuk/eksik olanı ekleme.
 - [x] 5. kontrol (sözdizimi + çift çeviri anahtarı), ekran görüntüleriyle doğrula, commit.
-- [ ] 6. Release APK: JAVA_HOME="/c/Program Files/Android/Android Studio/jbr", gradle 8.7 (/c/Users/Emre/.gradle/wrapper/dists/gradle-8.7-bin/*/gradle-8.7/bin/gradle) assembleRelease → app/build/outputs/apk/release/app-release.apk → C:\Users\Emre\Desktop\Chess64-deneme.apk. Sonra gradle --stop.
+- [x] 6. Release APK: JAVA_HOME="/c/Program Files/Android/Android Studio/jbr", gradle 8.7 (/c/Users/Emre/.gradle/wrapper/dists/gradle-8.7-bin/*/gradle-8.7/bin/gradle) assembleRelease → app/build/outputs/apk/release/app-release.apk → C:\Users\Emre\Desktop\Chess64-deneme.apk. Sonra gradle --stop.
 - [ ] 7. PC'yi kapat: shutdown /s /t 60
 
 Kurallar: Mağaza yükleme/Codemagic/Firebase YOK. iOS kopyasına (chess64-ios) dokunma. Var olan 3B animasyon/yerleşimi değiştirme. Tüm metinler çeviri tablosuna (en/ru/ar) eklenir.
