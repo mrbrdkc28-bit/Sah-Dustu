@@ -3427,6 +3427,9 @@ function gizlilikKapat(){ document.getElementById('gizlilikEkran').classList.add
     <p>"Cartoon Chess Set" — <b>CYX1122</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/cartoon-chess-set-daae6882d0354d6389491e24f887b649</span></p>
     <p>"Chess Board" — <b>Yanez-Designs</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/chess-board-a0fb4aa0e75649e0991a2571ab70ea44</span></p>
     <p>"Marble Chess Board" — <b>foggy_123</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/marble-chess-board-1d06ba8ef476420094ec09e818bbebb7</span></p>
+    <p>"A Beautiful Game" — <b>Khronos Group (ASWF 2020, Ed Mackey 2022)</b><br><span style="color:#7d7868;font-size:11px">github.com/KhronosGroup/glTF-Sample-Assets</span></p>
+    <p>"Chessboard" — <b>Oleksandr Zymohliad</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/3cee8ada5d99468cbc93ded83b3ca70a</span></p>
+    <p>"Realistic 3D Chess Pieces (Blender)" — <b>ronildo.facanha</b><br><span style="color:#7d7868;font-size:11px">sketchfab.com/3d-models/fbb81d5dc8854f41b6e2db6673daefb3</span></p>
     <p>Deri tahta dokusu — <b>Glowbox</b> (Sketchfab, CC BY 4.0)</p>
     <p style="margin-top:14px">Klasik taş modelleri: <b>KayKit — Board Game Bits</b>, Kay Lousberg (kaylousberg.com). Lisans metni uygulama paketindeki KayKit-LICENSE.txt dosyasındadır.</p>
 
@@ -5144,6 +5147,14 @@ const ORDULAR=[
     w:0xF0EAE0, b:0x1A1A1A, glb:true},
   {id:'mermer', ad:'Mermer', desc:'Mermer taşlar — beyaz ve siyah mermer.',
     w:0xEDEDEA, b:0x1E1E20, glb:true},
+  /* 6 Aralık 2026: üç yeni set (CC-BY 4.0; atıflar Lisanslar ekranında). Kaynak sahneden taş taş ayrıldı
+     (scratchpad setler/ayir.mjs: dönüşüm köşelere işlenir, yalnız renk dokusu, 512 px, taş başına ≤20k üçgen). */
+  {id:'guzel', ad:'Yeşim Mermer', desc:'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.',
+    w:0xE6E1D8, b:0x2E4A3E, glb:true},
+  {id:'oleks', ad:'Akçaağaç & Ceviz', desc:'Cilalı ahşap: açık akçaağaca karşı koyu ceviz.',
+    w:0xE8C99A, b:0x4A2A14, glb:true},
+  {id:'ronildo', ad:'Siyah İnci', desc:'Parlak siyah ve inci beyazı, yumuşak hatlı set.',
+    w:0xEDEDEA, b:0x101010, glb:true},
   /* 5 Ekim 2026: Sketchfab CC-BY 4.0 setler (atıflar Lisanslar ekranında). Başlangıç dizilişindeki
      sahneden taş taş ayrıldı (scratchpad setler/bol.mjs), dokular küçültüldü. */
 ];
@@ -5832,7 +5843,7 @@ function modelDene(g,t,c){
     // Hedef: beyaz at beyazın SOLUNA (-X) bakar (diyagram geleneği), siyah aynalı.
     if(t==='n'){
       const A={gercek3:0, gercek4:Math.PI, gercek6:-Math.PI/2, gercek7:-Math.PI/2, retropc:Math.PI, c2:-Math.PI/2, metal:Math.PI, lowpoly:0, sade:-Math.PI/2, scifi:-Math.PI/2,
-        lewis:Math.PI/2, samuray:Math.PI, gercektam:Math.PI/2, klasikset:-Math.PI/2, cizgi:Math.PI, camtas:-Math.PI/2, yanez:Math.PI, mermer:Math.PI}[aktifOrdu.id];
+        lewis:Math.PI/2, samuray:Math.PI, gercektam:Math.PI/2, klasikset:-Math.PI/2, cizgi:Math.PI, camtas:-Math.PI/2, yanez:Math.PI, mermer:Math.PI, guzel:Math.PI/2, oleks:Math.PI, ronildo:0}[aktifOrdu.id];
       const taban=(A!==undefined)?A:Math.PI/2;
       m.rotation.y = c==='w' ? taban : taban+Math.PI;
     }
@@ -18702,6 +18713,12 @@ Object.assign(CEVM,{
 'İnce işçilikli klasik set.':{en:'A finely crafted classic set.',ru:'Классический набор тонкой работы.',ar:'طقم كلاسيكي دقيق الصنع.',fr:'Un jeu classique finement travaillé.',de:'Ein fein gearbeitetes klassisches Set.',it:'Un set classico finemente lavorato.',zh:'做工精细的经典棋子。'},
 'Parlak porselen: beyaz ve siyah klasik taşlar.':{en:'Glossy porcelain: classic white and black pieces.',ru:'Блестящий фарфор: классические белые и чёрные фигуры.',ar:'خزف لامع: قطع كلاسيكية بيضاء وسوداء.',fr:'Porcelaine brillante : pièces classiques blanches et noires.',de:'Glänzendes Porzellan: klassische weiße und schwarze Figuren.',it:'Porcellana lucida: classici pezzi bianchi e neri.',zh:'亮面瓷器：经典黑白棋子。'},
 'Mermer taşlar — beyaz ve siyah mermer.':{en:'Marble pieces in white and black.',ru:'Мраморные фигуры: белый и чёрный мрамор.',ar:'قطع رخامية: رخام أبيض وأسود.',fr:'Pièces en marbre blanc et noir.',de:'Marmorfiguren in Weiß und Schwarz.',it:'Pezzi in marmo bianco e nero.',zh:'黑白大理石棋子。'},
+'Yeşim Mermer':{en:'Jade & Marble',ru:'Нефрит и мрамор',ar:'يشم ورخام',fr:'Jade et marbre',de:'Jade & Marmor',it:'Giada e marmo',zh:'翡翠与大理石'},
+'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.':{en:'Green jade against white marble; a realistic set with brass rings.',ru:'Зелёный нефрит против белого мрамора; реалистичный набор с латунными кольцами.',ar:'يشم أخضر مقابل رخام أبيض؛ طقم واقعي بحلقات نحاسية.',fr:'Jade vert contre marbre blanc ; un jeu réaliste cerclé de laiton.',de:'Grüne Jade gegen weißen Marmor; realistisches Set mit Messingringen.',it:'Giada verde contro marmo bianco; set realistico con anelli in ottone.',zh:'绿翡翠对白大理石；带黄铜环的写实棋子。'},
+'Akçaağaç & Ceviz':{en:'Maple & Walnut',ru:'Клён и орех',ar:'قيقب وجوز',fr:'Érable et noyer',de:'Ahorn & Nussbaum',it:'Acero e noce',zh:'枫木与胡桃木'},
+'Cilalı ahşap: açık akçaağaca karşı koyu ceviz.':{en:'Polished wood: light maple against dark walnut.',ru:'Полированное дерево: светлый клён против тёмного ореха.',ar:'خشب مصقول: قيقب فاتح مقابل جوز داكن.',fr:'Bois verni : érable clair contre noyer foncé.',de:'Polierte Hölzer: helles Ahorn gegen dunklen Nussbaum.',it:'Legno lucidato: acero chiaro contro noce scuro.',zh:'抛光木材：浅色枫木对深色胡桃木。'},
+'Siyah İnci':{en:'Black Pearl',ru:'Чёрная жемчужина',ar:'اللؤلؤة السوداء',fr:'Perle noire',de:'Schwarze Perle',it:'Perla nera',zh:'黑珍珠'},
+'Parlak siyah ve inci beyazı, yumuşak hatlı set.':{en:'Glossy black and pearl white, with soft lines.',ru:'Глянцевый чёрный и жемчужно-белый, мягкие линии.',ar:'أسود لامع وأبيض لؤلؤي بخطوط ناعمة.',fr:'Noir brillant et blanc nacré, aux lignes douces.',de:'Glänzendes Schwarz und Perlweiß, weiche Linien.',it:'Nero lucido e bianco perla, linee morbide.',zh:'亮黑与珍珠白，线条柔和。'},
 'Gerçek':{en:'Real',ru:'Настоящий',ar:'واقعي',fr:'Réel',de:'Echt',it:'Reale',zh:'真实'},
 'Savaş':{en:'Battle',ru:'Битва',ar:'معركة',fr:'Bataille',de:'Schlacht',it:'Battaglia',zh:'战斗'},
 'Ara':{en:'Search',ru:'Поиск',ar:'بحث',fr:'Chercher',de:'Suchen',it:'Cerca',zh:'搜索'},
