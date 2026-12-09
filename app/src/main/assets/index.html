@@ -1955,6 +1955,12 @@ html[data-tema="fildisi"] #istSekme .istS.secili{background:linear-gradient(180d
 .istBandCubuk .pM{background:linear-gradient(90deg,#E06A52,#C8452F);border-radius:9px}
 .istBandAlt{margin-top:8px}
 .istKartlar{gap:10px;margin:12px 0 4px}
+#istEkran .istKartlar{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#istEkran .istKartlar .istKart{padding:10px 8px 9px;border-radius:14px}
+#istEkran .istKartlar .istKart .ikIkon{width:26px;height:26px;border-radius:8px;margin-bottom:7px}
+#istEkran .istKartlar .istKart .ikIkon svg{width:14px;height:14px}
+#istEkran .istKartlar .istKart .buyuk{font-size:21px}
+#istEkran .istKartlar .istKart .etiket{font-size:8.5px;letter-spacing:.06em;line-height:1.25}
 .istKart{border-radius:16px;padding:16px 10px}
 .istKart .buyuk{font-size:28px}
 .istKart .etiket{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:600}
@@ -5033,6 +5039,8 @@ function koordinatlarEkle(grup, renkHex, yuk){
     const r2=yap(rk); r2.position.set(4.14,yuk,i-3.5); grup.add(r2);
     koordEtiketleri.push(h1,h2,r1,r2);
   }
+  /* Tahta yeniden kurulunca eski etiketler hâlâ (sahneden çıkmış) gruba bağlı; önbellek yeni etiketleri çevirmiyordu */
+  _koordYon=null;
 }
 
 function tahtaYap(a){
@@ -10026,7 +10034,7 @@ stage.addEventListener('pointerup',e=>{
 stage.addEventListener('pointercancel',e=>{ _basili=false; suruklendi=false; });
 stage.addEventListener('pointerleave',e=>{ _basili=false; });
 /* 2B'de tahta kilitli (28 Kasım 2026, sahibin isteği): döndürme, eğme, yakınlaştırma yok — tahta hep tam tepeden ve sabit */
-const kamKilitli=()=>!!duzGorunum;
+const kamKilitli=()=>!!duzGorunum || document.body.classList.contains('kameraAcik');   // kamera açıkken 3B de kilitli (10 Aralık 2026)
 stage.addEventListener('wheel',e=>{ if(kamKilitli()) return; kamUzak=Math.min(28,Math.max(6,kamUzak+e.deltaY*.01)); });
 // Masaüstü: sağ tık veya orta tık sürükle ile kamera döndür
 let sagSurukle=false, sagX=0, sagY=0, sagYaw=0, sagPitch=0;
@@ -10962,6 +10970,11 @@ function duzModYaz(){
   document.documentElement.classList.toggle('duzSecim', duzSecimAcik());
   document.querySelectorAll('.arena.duzSetK').forEach(x=>x.classList.toggle('secili', x.dataset.set===duzSet()));
   document.querySelectorAll('.arena.duzTemaK').forEach(x=>x.classList.toggle('secili', x.dataset.tema===duzTema()));
+  /* 10 Aralık 2026 (Android kasması, telefonda ölçüldü): küçük tahtalar her Oyun Kur açılışında baştan çiziliyordu.
+     Artık yalnız set/tema/renk/ordu/arena ya da kart sayısı değişince. */
+  const imza=[duzSet(), duzTema(), duzRenk('w'), duzRenk('b'), (typeof aktifOrdu!=='undefined'&&aktifOrdu&&aktifOrdu.id)||'',
+    (typeof aktifArena!=='undefined'&&aktifArena&&aktifArena.id)||'', document.querySelectorAll('.arena.duzK').length].join('|');
+  if(imza!==duzModYaz._imza){ duzModYaz._imza=imza;
   document.querySelectorAll('.arena.duzSetK .pano, .arena.duzGir .pano').forEach(pn=>{
     const k=pn.closest('.arena'); const yeni=document.createElement('div');
     yeni.innerHTML=duzMiniTahta(k.dataset.set||duzSet(), duzTema()); const pz=yeni.firstChild;
@@ -10970,6 +10983,7 @@ function duzModYaz(){
   const ar=document.querySelectorAll('.arena.duzTemaK[data-tema="arena"] .pano');
   ar.forEach(pn=>{ const y=document.createElement('div'); y.innerHTML=duzTemaPano('arena'); pn.replaceWith(y.firstChild); });
   document.querySelectorAll('.arena.duzCik .pano img').forEach(im=>{ const o=(typeof aktifOrdu!=='undefined'&&aktifOrdu)||ORDULAR[0]; im.src='onizleme/ordu_'+o.id+'.webp'; });
+  }
   try{ if(window.cvSekmeYaz) cvSekmeYaz(); if(window.kurTekYaz) kurTekYaz(); }catch(e){}
   try{ duzGozEkle(); }catch(e){}
 }
@@ -11895,7 +11909,7 @@ addEventListener('resize', ()=>{ setTimeout(seritKonumla, 300); setTimeout(serit
 function cevrimiciBilgiGoster(rakipAd){
   let s=document.getElementById('cevrimiciSerit');
   if(!s){ s=document.createElement('div'); s.id='cevrimiciSerit'; document.body.appendChild(s); }
-  const renkAd=Cevrimici.benimRenk==='w'?'Beyaz':'Siyah';
+  const renkAd=Cevrimici.benimRenk==='w'?'Siyah':'Beyaz';   // rakibin rengi, adının yanında (10 Aralık 2026: "Siyah · Emre" Emre'yi siyah sanıyordu)
   // Rakibin ülkesi: ben beyazsam rakip siyah, onun ülkesini al
   const v=Cevrimici.veri||{};
   const rakipUlke = Cevrimici.benimRenk==='w' ? (v.siyahUlke||'') : (v.beyazUlke||'');
@@ -13466,6 +13480,9 @@ function cvBeklemeGoster(metin, kod, ayar){
     cvBilgiZamanlayici=setInterval(()=>{ bm.textContent=rastgeleBilgi(); }, 60000);
   }
 }
+/* 2B kartları açılıştan sonra boş bir anda hazırlansın; Oyun Kur / Çevrimiçi ilk açılışta kasmasın (10 Aralık 2026) */
+setTimeout(()=>{ const f=()=>{ try{ if(document.getElementById('orduListe')?.children.length) duzKartlariKur(); }catch(e){} };
+  if(window.requestIdleCallback) requestIdleCallback(f, {timeout:4000}); else f(); }, 6000);
 function kurulumAc(){
   try{ duzKartlariKur(); }catch(e){}
   try{ if(window.kurTekYaz) setTimeout(kurTekYaz,0); }catch(e){}
@@ -23569,7 +23586,9 @@ body.azHareket .modKutu.aktif::before,body.azHareket .modKutu.aktif::after{anima
   addEventListener('resize', ()=>requestAnimationFrame(menuSigdir));
   window.bannerYukseklik=h=>{ const v=Math.max(0, Math.min(140, Number(h)||0)); document.documentElement.style.setProperty('--bannerH', v+'px');
     requestAnimationFrame(menuSigdir); };
-  const planla=()=>{ if(!bekliyor){ bekliyor=true; requestAnimationFrame(guncelle); } };
+  /* 10 Aralık 2026: her sınıf/stil değişiminde (animasyonlar, kamera düzeni) kare başına getComputedStyle taraması
+     Android'de açılışları kasıyordu; en çok 5 kez/sn yeter. */
+  const planla=()=>{ if(!bekliyor){ bekliyor=true; setTimeout(()=>requestAnimationFrame(guncelle), 200); } };
   const basla=()=>{
     new MutationObserver(planla).observe(document.body,{subtree:true, attributes:true, attributeFilter:['class','style'], childList:true});
     planla();
@@ -24017,7 +24036,8 @@ body.kmTelDikey #kamPanel .kmUzak{aspect-ratio:16/10}
 body.kmTelDikey #kamPanel .kmBen{aspect-ratio:16/10}
 /* Kamera açıkken şeritler basık */
 body.kameraAcik.kmTel:not(.kmYuzen) #hud .hud-sol{max-width:var(--kmSol,240px);flex-wrap:wrap;row-gap:4px}
-body.kameraAcik.kmTel:not(.kmYuzen) #cevrimiciSerit{max-width:var(--kmSol,240px);white-space:normal;line-height:1.35;font-size:11.5px;padding:6px 12px}
+body.kameraAcik.kmTel:not(.kmYuzen) #cevrimiciSerit{max-width:var(--kmSol,240px);box-sizing:border-box;white-space:normal;line-height:1.35;font-size:11.5px;padding:6px 12px;overflow-wrap:anywhere}
+body.kameraAcik.kmTel:not(.kmYuzen) #cevrimiciSerit .cvsKod{display:block}
 body.kameraAcik.kmTel .notSerit{min-height:34px;padding:3px 8px;gap:8px;border-radius:10px}
 body.kameraAcik.kmTel .notSerit .osAv{width:24px;height:24px}
 body.kameraAcik.kmTel .notSerit .osAd{font-size:12px}
@@ -24155,7 +24175,14 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
       if(tel){
         document.body.style.setProperty('--kmSol', Math.max(130, Math.round(solBos-14))+'px');
         try{ const hs=document.querySelector('#hud .hud-sol'), cs=document.getElementById('cevrimiciSerit');
-          if(hs && cs && cs.classList.contains('acik')){ const r=hs.getBoundingClientRect(); if(r.height>0) stilKoy(cs,'top',Math.round(r.bottom+6)+'px'); } }catch(e){}
+          if(hs && cs && cs.classList.contains('acik')){ const r=hs.getBoundingClientRect(); if(r.height>0) stilKoy(cs,'top',Math.round(r.bottom+6)+'px'); }
+          /* Notasyon paneli rakip hapının altına insin (10 Aralık 2026: Android 3B'de üst üste biniyordu) */
+          const np=document.getElementById('notPanel');
+          if(np && np.classList.contains('acik') && np.classList.contains('yatay')){
+            let alt=0; for(const e of [hs, cs]){ if(e && (e===hs || e.classList.contains('acik'))){ const q=e.getBoundingClientRect(); if(q.height>0) alt=Math.max(alt, q.bottom); } }
+            const q=np.getBoundingClientRect();
+            if(alt && q.top < alt+8){ stilKoy(np,'top',Math.round(alt+10)+'px'); stilKoy(np,'transform','none'); stilKoy(np,'maxHeight',Math.max(120, Math.round(H-alt-60))+'px'); }
+          } }catch(e){}
       }
     } else {
       /* Dikey: küçük yatay pencere, rakip şeridinin altındaki boşlukta sağda; tahta kaymaz, sürüklenerek taşınabilir */
@@ -24204,6 +24231,21 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
     /* Sığdır: genişlik (2B rakamları dahil) ve yükseklik */
     try{
       camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
+      /* 3B: genişlik doluyken altta boşluk kalıyorsa kamera biraz daha tepeden baksın, tahta boyca büyüsün (10 Aralık 2026).
+         Sinematik sahne vb. kamerayı oynatıyorsa (açı ne tabanda ne bizim son değerimizde) dokunulmaz. */
+      if(!duzGorunum && typeof dikeyKamPitch==='function'){
+        const taban=dikeyKamPitch();
+        if(Math.abs(kamPitch-taban)<0.002 || (pitchSon!==null && Math.abs(kamPitch-pitchSon)<0.002)){
+          const ol=[];
+          for(let p=taban; p<=1.15+1e-6; p+=0.02){
+            kamPitch=p; kameraGuncelle(); camera.updateMatrixWorld(true);
+            const q=tahtaKutu(); ol.push([p, Math.min(1.35, (W-6)/(q.x1-q.x0), (tAltSinir-tUst)/(q.y1-q.y0))]);
+          }
+          const enS=Math.max(...ol.map(x=>x[1])); let enP=taban;
+          for(const [p,sk] of ol) if(sk>=enS*0.985) enP=p;   // en büyük tahtayı veren en dik açı: boşluk kalmaz
+          kamPitch=enP; pitchSon=enP; kameraGuncelle(); camera.updateMatrixWorld(true);
+        }
+      }
       let b=tahtaKutu();
       let z=Math.min(1.35, (W-6)/(b.x1-b.x0), (tAltSinir-tUst)/(b.y1-b.y0));   // boş yer varsa büyür
       if(Math.abs(z-1)>0.001){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
@@ -24213,9 +24255,10 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
       if(typeof cizimIste==='function') cizimIste();
     }catch(e){}
   }
-  let zoomVar=false;
+  let zoomVar=false, pitchSon=null;
   function seritGeri(){
     document.body.classList.remove('kmTelDikey');
+    if(pitchSon!==null){ try{ if(Math.abs(kamPitch-pitchSon)<0.002 && !duzGorunum) kamPitch=dikeyKamPitch(); }catch(e){} pitchSon=null; }
     while(telStil.length){ const t=telStil.pop(); try{ t.el.style[t.ad]=t.eski; }catch(e){} }
     if(zoomVar){ zoomVar=false; try{ camera.zoom=1; camera.updateProjectionMatrix(); if(typeof cizimIste==='function') cizimIste(); }catch(e){} }
   }
