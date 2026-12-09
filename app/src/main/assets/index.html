@@ -951,6 +951,27 @@ body.azHareket #basla::after{display:none}
 #sonIst .krKocMetin .ozKIp{display:block;margin-top:6px;opacity:.8;font-size:.92em}
 body.azHareket .ozGir .ozKart>*,body.azHareket .krKocMetin.ozGir{animation:none}
 #ogrenEkran .ogKutup{margin-top:18px}
+/* Öğren › Kütüphane kartı (9 Aralık 2026): deri cilt + altın sırt çizgileri; ders kartlarından ayrı görünür */
+.ogKitaplik{position:relative;display:flex;align-items:center;gap:14px;width:100%;margin:4px 0 14px;padding:16px 16px 16px 14px;border-radius:20px;
+  cursor:pointer;text-align:left;overflow:hidden;color:#f6ecd8;border:1px solid rgba(242,199,101,.55);
+  background:radial-gradient(120% 140% at 0% 0%,#6b2a1c 0%,#3d1710 45%,#1d0b08 100%);
+  box-shadow:0 14px 30px rgba(40,10,5,.35),inset 0 0 0 1px rgba(255,220,150,.08)}
+.ogKitaplik::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,230,170,.16) 48%,transparent 62%);
+  transform:translateX(-120%);animation:okParla 5.5s ease-in-out 1.2s infinite;pointer-events:none}
+@keyframes okParla{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.okSirt{flex:0 0 58px;height:64px;display:flex;align-items:flex-end;gap:3px;padding:0 2px}
+.okSirt i{flex:1;border-radius:3px 3px 1px 1px;background:linear-gradient(180deg,#F6D98A,#C9912A);box-shadow:inset -2px 0 0 rgba(0,0,0,.25)}
+.okSirt i:nth-child(1){height:78%}.okSirt i:nth-child(2){height:100%;background:linear-gradient(180deg,#e7d7b4,#a8946a)}
+.okSirt i:nth-child(3){height:88%;background:linear-gradient(180deg,#b84a32,#6e2416)}.okSirt i:nth-child(4){height:70%;transform:rotate(-12deg);transform-origin:bottom left}
+.okSirt i:nth-child(5){height:94%;background:linear-gradient(180deg,#2f5b4a,#163428)}
+.okMetin{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.okMetin small{font:800 10.5px Manrope,sans-serif;letter-spacing:.24em;color:#F2C765}
+.okMetin strong{font:700 16.5px 'Cinzel',serif;line-height:1.2;color:#fff6e4}
+.okCipler{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.okCipler em{font:700 10.5px Manrope,sans-serif;font-style:normal;padding:3px 8px;border-radius:20px;color:#F6D98A;background:rgba(242,199,101,.12);border:1px solid rgba(242,199,101,.3)}
+.okOk{font-style:normal;font-size:24px;color:#F2C765}
+body.azHareket .ogKitaplik::after{animation:none}
+@media (prefers-reduced-motion:reduce){.ogKitaplik::after{animation:none}}
 #ogrenEkran .ogKutupIkon{background:none!important}
 #ogrenEkran .ogKutupIkon b{font-size:26px}
 /* Çevrimiçi kartında çevrimiçi oyuncu sayısı (29 Kasım 2026) */
@@ -1266,6 +1287,8 @@ body.dikeyAktif #notPanelSag{display:none!important}
 .sohbetBaloncuk{max-width:78%;padding:7px 11px;border-radius:12px;font-size:13px;line-height:1.35;word-break:break-word}
 .sohbetBaloncuk.benim{align-self:flex-end;background:var(--brass);color:var(--ink);border-bottom-right-radius:3px}
 .sohbetBaloncuk.rakip{align-self:flex-start;background:#232833;color:var(--txt);border-bottom-left-radius:3px}
+.sohbetBaloncuk .sbAd{font-size:10.5px;font-weight:700;letter-spacing:.02em;opacity:.75;margin-bottom:2px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sohbetBaloncuk.rakip .sbAd{color:#E8C468;opacity:.95}
 .hbtn{border:1px solid var(--line);background:rgba(17,20,29,.8);color:var(--txt);
   font-family:inherit;font-size:12px;font-weight:600;padding:8px 13px;cursor:pointer;transition:transform .1s,border-color .2s}
 .hbtn:active{transform:scale(.94)}
@@ -1883,6 +1906,10 @@ html[data-tema="fildisi"] #cevrimiciEkran #cvGirisBtn[style]{background:linear-g
 #izleEkran .izK.son::after{content:'';position:absolute;inset:0;background:rgba(232,182,76,.38)}
 #izleEkran .izK img{width:90%;height:90%;position:relative;z-index:1;transition:transform .2s}
 #izleEkran .izDurum{font-size:14px;color:#cfc9ba;min-height:20px;text-align:center}
+#izleEkran .izReklam{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:center;justify-content:center}
+#izleEkran .izRkKutu{width:300px;height:250px;flex:0 0 auto;border-radius:12px}
+#izleEkran .izRkKutu:not(.yer){display:none}
+#izleEkran .izRkKutu.yer{background:rgba(255,255,255,.03);border:1px solid rgba(232,182,76,.14)}
 #izleyiciRozet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:5px;
   padding:4px 10px;border-radius:14px;background:rgba(10,12,18,.72);border:1px solid rgba(232,182,76,.35);color:#E8B64C;font:700 12px Manrope,sans-serif;pointer-events:none}
 #izleyiciRozet svg{width:15px;height:15px}
@@ -2825,6 +2852,10 @@ body.incelemede #gizleBtn,body.ogrende #gizleBtn,body:has(#son.acik) #gizleBtn,b
 body.araclarGizli #gizleBtn{background:rgba(232,182,76,.16);border-color:rgba(232,182,76,.45);color:#F2D79A}
 body.araclarGizli:not(.incelemede) #hud,body.araclarGizli:not(.incelemede) #esirler,
 body.araclarGizli:not(.incelemede) #notKontrol{visibility:hidden!important}
+/* 9 Aralık 2026 (sahibin isteği): gizliyken oyuncu şeritleri ve notasyon da silikleşir (tamamen kaybolmaz) */
+#notSeritUst,#notSeritAlt,#notPanel,#notPanelSag{transition:opacity .35s ease}
+body.araclarGizli:not(.incelemede) #notSeritUst,body.araclarGizli:not(.incelemede) #notSeritAlt,
+body.araclarGizli:not(.incelemede) #notPanel,body.araclarGizli:not(.incelemede) #notPanelSag{opacity:.22}
 /* Sesli/Ses/Döndür de ortalı sütun düzeninde (dikey üst çubukta kaymıştı) */
 body.dikeyAktif #hud .hud-sag .hbtn-simge:not([style*="display: none"]):not([style*="display:none"]){display:flex!important}
 /* Yeni Oyun üst çubukta yok: iki yön aynı, yeni oyun Menü'den (sahibin kararı) */
@@ -10388,6 +10419,12 @@ function menuKur(){
   };
   const secTeslimB=document.getElementById('secTeslimBtn');
   /* Onaysız teslim (10 Ekim 2026): çıkış penceresi kendi onay adımını gösterip bunu çağırır */
+  /* Bot oyununu istatistiğe yazmadan bitir (9 Aralık 2026): kayıtlı yarım oyun silinir, menüye dönülür */
+  window.botOyunuBitir=()=>{
+    if(!oyunAktif || oyunBitti || cevrimiciAktif) return;
+    botKaliciSil(); _botKayit=null;
+    menuyeDon();
+  };
   window.teslimOlUygula=()=>{
     if(!oyunAktif || oyunBitti) return;
     if(cevrimiciAktif){ Cevrimici.sonucBildir('terk', Cevrimici.rakipRengi(), true); }
@@ -12485,7 +12522,13 @@ function sohbetAkisYaz(mesajlar){
     const d=document.createElement('div');
     d.className='sohbetBaloncuk '+(m.kim===Cevrimici.benimRenk?'benim':'rakip');
     d.setAttribute('data-cevirme',''); d.dir='auto';   // kullanıcı yazısı: çevrilmez, Arapça vb. sağdan sola
-    d.textContent = (m.hazir && typeof metniCevir==='function') ? metniCevir(m.metin) : m.metin;   // hazır ifade: alıcının dilinde
+    /* 9 Aralık 2026 (sahibin isteği): mesajın üstünde gönderenin kullanıcı adı */
+    const _ov=(typeof Cevrimici!=='undefined' && Cevrimici.veri)||{};
+    const _ad=(m.kim==='w'?_ov.beyazAd:_ov.siyahAd)||'';
+    if(_ad){ const n=document.createElement('div'); n.className='sbAd'; n.textContent=_ad; d.appendChild(n); }
+    const _t=document.createElement('div');
+    _t.textContent = (m.hazir && typeof metniCevir==='function') ? metniCevir(m.metin) : m.metin;   // hazır ifade: alıcının dilinde
+    d.appendChild(_t);
     akis.appendChild(d);
   });
   akis.scrollTop=akis.scrollHeight;
@@ -13495,13 +13538,17 @@ function botKaliciYukle(){
   try{
     const k=JSON.parse(localStorage.getItem('c64_botOyun')||'null');
     if(!k || !Array.isArray(k.kayit) || !k.kayit.length || !k.fen) return;
+    /* 9 Aralık 2026 (sahibin isteği): yarım bot oyunu en çok 1 gün saklanır */
+    if(!k.t || Date.now()-k.t > BOT_KALICI_SURE){ botKaliciSil(); return; }
     k.ordu=ORDULAR.find(o=>o.id===k.ordu)||ORDULAR[0];
     k.arena=ARENALAR.find(a=>a.id===k.arena)||ARENALAR[0];
     try{ if(kilitli('ordu',k.ordu.id)) k.ordu=ORDULAR[0]; if(kilitli('arena',k.arena.id)) k.arena=ARENALAR[0]; }catch(e){}
     _botKayit=k;
   }catch(e){}
 }
+const BOT_KALICI_SURE=24*60*60*1000;
 setInterval(()=>{
+  if(_botKayit && _botKayit.t && Date.now()-_botKayit.t > BOT_KALICI_SURE && !(oyunAktif && !oyunBitti)){ _botKayit=null; botKaliciSil(); }
   if(!_botKayit && !(oyunAktif && !oyunBitti)) botKaliciYukle();
   const k=document.getElementById('botaDonKart');
   if(k) k.style.display=(_botKayit && !(cevrimiciAktif && oyunAktif && !oyunBitti))?'':'none';
@@ -14126,7 +14173,13 @@ async function tahtadaIncelemeBaslat(gecmis){
   try{ inceleSesAcik=!(typeof Ses!=='undefined' && Ses.sessizMi); const m=document.getElementById('inceleSes'); if(m) m.classList.toggle('aktif', inceleSesAcik); }catch(e){}
   /* İncelemede varsayılan 2B (23 Kasım 2026, sahibin isteği); incelemeden çıkınca önceki görünüme dönülür */
   window._inceDuzAcildi=false;
-  try{ if(!duzGorunum){ duzGorunumDegistir(); window._inceDuzAcildi=true; } }catch(e){}
+  /* 9 Aralık 2026 (sahibin isteği): Kütüphane "Hikâyeyi izle" günlük bulmacadaki görünümü kullanır (Çizgi Film taşlar,
+     Oyma Tahta, 3B) — 2B'ye zorlanmaz; 2B'deyse 3B'ye alınır, çıkınca eski görünüme dönülür. */
+  const _hikayeMi = (typeof kutupIzlemede!=='undefined' && kutupIzlemede);
+  try{
+    if(_hikayeMi){ if(duzGorunum){ duzGorunumDegistir(); window._inceDuzKapandi=true; } }
+    else if(!duzGorunum){ duzGorunumDegistir(); window._inceDuzAcildi=true; }
+  }catch(e){}
   // TTS'i uyandır (kullanıcı bu butona dokundu, izin var) — sessiz kısa ifadeyle motoru aç
   if(typeof speechSynthesis!=='undefined'){
     try{ speechSynthesis.resume();
@@ -15122,7 +15175,8 @@ function tahtadaIncelemeBitir(){
   inceleAktif=false;
   if(typeof Konus!=='undefined') Konus.sustur();
   try{ if(window._inceDuzAcildi && duzGorunum) duzGorunumDegistir(); }catch(e){}
-  window._inceDuzAcildi=false;
+  try{ if(window._inceDuzKapandi && !duzGorunum) duzGorunumDegistir(); }catch(e){}
+  window._inceDuzAcildi=false; window._inceDuzKapandi=false;
   { const hh=document.getElementById('inceleHUD'); if(hh){ hh.style.top=''; hh.classList.remove('uzun'); } }
   const oz=document.getElementById('inceleOzet'); if(oz) oz.classList.remove('acik');
   document.getElementById('inceleHUD').classList.remove('acik');
@@ -16181,6 +16235,10 @@ function ogrenAc(){
   const ikon=['wK','wN','wR','wP'];
   let h='<div class="ogUst"><button type="button" id="ogGeri">‹</button><span>Öğren</span></div>'+
     '<div class="ogAlt">Satrancı sıfırdan, tahtada deneyerek öğren.</div>'+
+    /* 9 Aralık 2026 (sahibin isteği): Kütüphane en üstte, derslerden ayrı görünen "kitaplık" kartı */
+    '<button type="button" class="ogKitaplik" id="ogKutup"><span class="okSirt"><i></i><i></i><i></i><i></i><i></i></span>'+
+      '<span class="okMetin"><small>KÜTÜPHANE</small><strong>Kurallar, varyantlar, efsane maçlar</strong>'+
+      '<span class="okCipler"><em>Kurallar</em><em>Varyantlar</em><em>Efsane Maçlar</em></span></span><i class="okOk">›</i></button>'+
     '<button type="button" class="ogHero" data-i="'+(siradaki?OGREN_DUZ.indexOf(siradaki):0)+'"><span class="ogHalka" style="--p:'+oran+'"><b>%'+oran+'</b></span>'+
       '<span class="ogHeroM"><small>'+(siradaki?(bitSay?'DEVAM ET':'BAŞLA'):'TAMAMLANDI')+'</small><strong>'+(siradaki?siradaki.ad:'Tekrar et')+'</strong>'+
       '<em>'+bitSay+' / '+OGREN_DUZ.length+' ders</em></span><i>›</i></button>';
@@ -16194,9 +16252,6 @@ function ogrenAc(){
     });
     h+='</div></section>';
   });
-  /* 29 Kasım 2026: Kütüphane ana menüden Öğren'in içine taşındı */
-  h+='<button type="button" class="ogHero ogKutup" id="ogKutup"><span class="ogHalka ogKutupIkon"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#E8B64C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5c3-1.3 6-1.3 9 .5 3-1.8 6-1.8 9-.5V19c-3-1.3-6-1.3-9 .5-3-1.8-6-1.8-9-.5z"/><path d="M12 6v13.5"/></svg></span>'+
-     '<span class="ogHeroM"><small>KÜTÜPHANE</small><strong>Kurallar, varyantlar, efsane maçlar</strong><em>Oku ve tahtada izle</em></span><i>›</i></button>';
   z.innerHTML=h;
   z.classList.add('acik');
   { const kb=document.getElementById('ogKutup'); if(kb) kb.onclick=()=>{ ogrenKapat(); if(typeof kutupAc==='function') kutupAc(); }; }
@@ -16809,6 +16864,25 @@ function izleKapat(){
   try{ fbDb.collection('oyunlar').doc(_izle.oda).collection('izleyiciler').doc(fbKullanici.uid).delete().catch(()=>{}); }catch(e){}
   const m=document.getElementById('izleEkran'); if(m) m.remove();
   _izle=null;
+  try{ izKareReklam(false); }catch(e){}
+}
+/* İZLEME REKLAMI (9 Aralık 2026, sahibin isteği): izleyicinin ekranında tahtanın altında kalan boşluğa tek
+   300x250 kare reklam (AdMob orta dikdörtgen; banner biriminden). Reklamı yerel katman çizer: AndroidKopru.kareReklam
+   (göster, x, y) — CSS piksel. Yer yoksa (250px'ten az) ya da Premium ise gösterilmez. */
+function izKareReklam(ac){
+  const K=window.AndroidKopru; if(!K || !K.kareReklam) return;
+  if(!ac || (typeof premiumAktif!=='undefined' && premiumAktif)){ try{ K.kareReklam(false,0,0); }catch(e){} return; }
+  const yerles=()=>{
+    const m=document.getElementById('izleEkran'), k=m&&m.querySelector('.izRkKutu');
+    if(!k){ try{ K.kareReklam(false,0,0); }catch(e){} return; }
+    const alan=m.querySelector('.izReklam').getBoundingClientRect();
+    const sigar = alan.height>=250 && innerWidth>=300;
+    k.classList.toggle('yer', sigar);
+    const x=alan.left+(alan.width-300)/2, y=alan.top+(alan.height-250)/2;
+    try{ K.kareReklam(sigar, Math.round(x), Math.round(y)); }catch(e){}
+  };
+  requestAnimationFrame(()=>requestAnimationFrame(yerles));
+  if(!window._izRkDinle){ window._izRkDinle=1; addEventListener('resize', ()=>{ if(document.getElementById('izleEkran')) requestAnimationFrame(yerles); }); }
 }
 function izleAc(oda, uid){
   if(!fbDb || !fbKullanici || misafirMod){ kisaBilgi(metniCevir('İzlemek için giriş yapmalısın')); return; }
@@ -16816,8 +16890,10 @@ function izleAc(oda, uid){
   const c=t=>metniCevir(t);
   const m=document.createElement('div'); m.id='izleEkran';
   m.innerHTML='<div class="izUst"><button type="button" class="izGeri" aria-label="Kapat">‹</button><span class="izCanli"><i></i>'+lobiKac(c('CANLI'))+'</span><span class="izHamle"></span></div>'+
-    '<div class="izOy izUstOy"></div><div class="izTahta"></div><div class="izOy izAltOy"></div><div class="izDurum"></div>';
+    '<div class="izOy izUstOy"></div><div class="izTahta"></div><div class="izOy izAltOy"></div><div class="izDurum"></div>'+
+    '<div class="izReklam"><div class="izRkKutu"></div></div>';
   document.body.appendChild(m);
+  try{ izKareReklam(true); }catch(e){}
   m.querySelector('.izGeri').onclick=izleKapat;
   const tahta=m.querySelector('.izTahta');
   let kare='';
@@ -18797,6 +18873,31 @@ Object.assign(CEVM,{
 'MAT BULMACALARI':{en:'MATE PUZZLES',ru:'ЗАДАЧИ НА МАТ',ar:'ألغاز الكش مات',fr:'PROBLÈMES DE MAT',de:'MATTAUFGABEN',it:'PROBLEMI DI MATTO',zh:'将杀谜题'},
 'Yeni bulmacaya':{en:'Next puzzle in',ru:'До новой задачи',ar:'اللغز التالي بعد',fr:'Prochain problème dans',de:'Nächstes Rätsel in',it:'Prossimo problema tra',zh:'距新谜题'},
 'Senin sıran':{en:'Your rank',ru:'Твоё место',ar:'ترتيبك',fr:'Ton rang',de:'Dein Rang',it:'La tua posizione',zh:'你的排名'},
+'Oyunu bitirmek istediğine emin misin?':{en:'Are you sure you want to end the game?',ru:'Точно завершить партию?',ar:'هل تريد إنهاء المباراة؟',fr:'Veux-tu vraiment terminer la partie ?',de:'Willst du die Partie wirklich beenden?',it:'Vuoi davvero terminare la partita?',zh:'确定要结束对局吗？'},
+'Bu oyun istatistiğine yazılmaz.':{en:'This game will not count in your stats.',ru:'Эта партия не попадёт в статистику.',ar:'لن تُحتسب هذه المباراة في إحصاءاتك.',fr:'Cette partie ne comptera pas dans tes statistiques.',de:'Diese Partie zählt nicht in deiner Statistik.',it:'Questa partita non conterà nelle statistiche.',zh:'本局不计入你的统计。'},
+'Evet, bitir':{en:'Yes, end it',ru:'Да, завершить',ar:'نعم، إنهاء',fr:'Oui, terminer',de:'Ja, beenden',it:'Sì, termina',zh:'是，结束'},
+'KÜTÜPHANE':{en:'LIBRARY',ru:'БИБЛИОТЕКА',ar:'المكتبة',fr:'BIBLIOTHÈQUE',de:'BIBLIOTHEK',it:'BIBLIOTECA',zh:'资料库'},
+'Varyantlar':{en:'Variants',ru:'Варианты',ar:'الأنواع',fr:'Variantes',de:'Varianten',it:'Varianti',zh:'变体'},
+'Efsane Maçlar':{en:'Legendary Games',ru:'Легендарные партии',ar:'مباريات أسطورية',fr:'Parties légendaires',de:'Legendäre Partien',it:'Partite leggendarie',zh:'传奇对局'},
+'Görüntülü görüşme':{en:'Video chat',ru:'Видеочат',ar:'مكالمة فيديو',fr:'Appel vidéo',de:'Videochat',it:'Videochiamata',zh:'视频通话'},
+'Kabul et':{en:'Accept',ru:'Принять',ar:'قبول',fr:'Accepter',de:'Annehmen',it:'Accetta',zh:'接受'},
+'Bağlanıyor…':{en:'Connecting…',ru:'Подключение…',ar:'جارٍ الاتصال…',fr:'Connexion…',de:'Verbinde…',it:'Connessione…',zh:'正在连接…'},
+'Bağlantı bekleniyor…':{en:'Waiting for connection…',ru:'Ожидание соединения…',ar:'بانتظار الاتصال…',fr:'En attente de connexion…',de:'Warte auf Verbindung…',it:'In attesa di connessione…',zh:'等待连接…'},
+'Mikrofonu kapat':{en:'Mute microphone',ru:'Выключить микрофон',ar:'كتم الميكروفون',fr:'Couper le micro',de:'Mikrofon aus',it:'Disattiva microfono',zh:'关闭麦克风'},
+'Mikrofonu aç':{en:'Unmute microphone',ru:'Включить микрофон',ar:'تشغيل الميكروفون',fr:'Activer le micro',de:'Mikrofon an',it:'Attiva microfono',zh:'打开麦克风'},
+'Kamerayı kapat':{en:'Turn camera off',ru:'Выключить камеру',ar:'إيقاف الكاميرا',fr:'Couper la caméra',de:'Kamera aus',it:'Disattiva fotocamera',zh:'关闭摄像头'},
+'Kamerayı aç':{en:'Turn camera on',ru:'Включить камеру',ar:'تشغيل الكاميرا',fr:'Activer la caméra',de:'Kamera an',it:'Attiva fotocamera',zh:'打开摄像头'},
+'Görüşmeyi bitir':{en:'End call',ru:'Завершить звонок',ar:'إنهاء المكالمة',fr:'Raccrocher',de:'Anruf beenden',it:'Termina chiamata',zh:'结束通话'},
+'Görüntülü bağlantı kurulamadı':{en:'Could not connect the video call',ru:'Не удалось установить видеосвязь',ar:'تعذّر الاتصال بالفيديو',fr:'Impossible de connecter l\u2019appel vidéo',de:'Videoverbindung fehlgeschlagen',it:'Impossibile collegare la videochiamata',zh:'视频连接失败'},
+'Kamera ya da mikrofon izni verilmedi':{en:'Camera or microphone permission was not granted',ru:'Нет доступа к камере или микрофону',ar:'لم يُمنح إذن الكاميرا أو الميكروفون',fr:'Autorisation caméra ou micro refusée',de:'Keine Kamera- oder Mikrofonberechtigung',it:'Permesso fotocamera o microfono negato',zh:'未获得摄像头或麦克风权限'},
+'Kamera açılamadı':{en:'Could not open the camera',ru:'Не удалось открыть камеру',ar:'تعذّر فتح الكاميرا',fr:'Impossible d\u2019ouvrir la caméra',de:'Kamera konnte nicht geöffnet werden',it:'Impossibile aprire la fotocamera',zh:'无法打开摄像头'},
+'Görüntülü görüşme isteği gönderildi':{en:'Video chat request sent',ru:'Запрос на видеочат отправлен',ar:'تم إرسال طلب مكالمة الفيديو',fr:'Demande d\u2019appel vidéo envoyée',de:'Videochat-Anfrage gesendet',it:'Richiesta di videochiamata inviata',zh:'已发送视频通话请求'},
+'Rakip yanıt vermedi':{en:'Your opponent did not answer',ru:'Соперник не ответил',ar:'لم يرد خصمك',fr:'Ton adversaire n\u2019a pas répondu',de:'Dein Gegner hat nicht geantwortet',it:'L\u2019avversario non ha risposto',zh:'对手未回应'},
+'İsteği geri al':{en:'Cancel request',ru:'Отменить запрос',ar:'إلغاء الطلب',fr:'Annuler la demande',de:'Anfrage zurückziehen',it:'Annulla richiesta',zh:'取消请求'},
+'Görüntülü görüşmek istiyor':{en:'wants to video chat',ru:'хочет видеочат',ar:'يريد مكالمة فيديو',fr:'veut un appel vidéo',de:'möchte einen Videochat',it:'vuole una videochiamata',zh:'想要视频通话'},
+'Rakip görüntülü görüşmeyi kabul etmedi':{en:'Your opponent declined the video chat',ru:'Соперник отклонил видеочат',ar:'رفض خصمك مكالمة الفيديو',fr:'Ton adversaire a refusé l\u2019appel vidéo',de:'Dein Gegner hat den Videochat abgelehnt',it:'L\u2019avversario ha rifiutato la videochiamata',zh:'对手拒绝了视频通话'},
+'Rakibin cihazında görüntülü görüşme yok (yalnız tablet ve bilgisayar)':{en:'Video chat isn\u2019t available on your opponent\u2019s device (tablet and computer only)',ru:'На устройстве соперника видеочат недоступен (только планшет и компьютер)',ar:'مكالمة الفيديو غير متاحة على جهاز خصمك (الجهاز اللوحي والحاسوب فقط)',fr:'Appel vidéo indisponible sur l\u2019appareil de ton adversaire (tablette et ordinateur uniquement)',de:'Videochat auf dem Gerät deines Gegners nicht verfügbar (nur Tablet und Computer)',it:'Videochiamata non disponibile sul dispositivo dell\u2019avversario (solo tablet e computer)',zh:'对手的设备不支持视频通话（仅限平板和电脑）'},
+'Rakip görüntülü görüşmeyi kapattı':{en:'Your opponent ended the video chat',ru:'Соперник завершил видеочат',ar:'أنهى خصمك مكالمة الفيديو',fr:'Ton adversaire a mis fin à l\u2019appel vidéo',de:'Dein Gegner hat den Videochat beendet',it:'L\u2019avversario ha chiuso la videochiamata',zh:'对手结束了视频通话'},
 'Yeşim Mermer':{en:'Jade & Marble',ru:'Нефрит и мрамор',ar:'يشم ورخام',fr:'Jade et marbre',de:'Jade & Marmor',it:'Giada e marmo',zh:'翡翠与大理石'},
 'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.':{en:'Green jade against white marble; a realistic set with brass rings.',ru:'Зелёный нефрит против белого мрамора; реалистичный набор с латунными кольцами.',ar:'يشم أخضر مقابل رخام أبيض؛ طقم واقعي بحلقات نحاسية.',fr:'Jade vert contre marbre blanc ; un jeu réaliste cerclé de laiton.',de:'Grüne Jade gegen weißen Marmor; realistisches Set mit Messingringen.',it:'Giada verde contro marmo bianco; set realistico con anelli in ottone.',zh:'绿翡翠对白大理石；带黄铜环的写实棋子。'},
 'Akçaağaç & Ceviz':{en:'Maple & Walnut',ru:'Клён и орех',ar:'قيقب وجوز',fr:'Érable et noyer',de:'Ahorn & Nussbaum',it:'Acero e noce',zh:'枫木与胡桃木'},
@@ -21457,7 +21558,10 @@ else { try{ SesOyun.kur(); }catch(e){} }
   const sonEk=document.getElementById('son');
   const dikZorunlu=()=>analizde() || !!(sonEk && sonEk.classList.contains('acik')) || document.body.classList.contains('ogrende');   // Öğren de hep dikey
   let analizYon='dikey';
-  const simdiki=()=>dikZorunlu()?analizYon:kayitli();
+  /* 9 Aralık 2026 (sahibin isteği): 2B açılan her oyun telefonda ve tablette DİKEY başlar. Oyun içinde düğmeyle
+     yataya çevrilebilir; bu yalnız o oyun içindir, 3B oyunların kayıtlı yönü değişmez. */
+  let oturumYon=null;
+  const simdiki=()=>dikZorunlu()?analizYon:(oturumYon||kayitli());
   function etiket(){
     const yatay=simdiki()==='yatay';
     const tr=(typeof uygDil==='undefined'||uygDil==='tr');
@@ -21468,6 +21572,7 @@ else { try{ SesOyun.kur(); }catch(e){} }
   btn.onclick=()=>{
     const yeni = simdiki()==='yatay' ? 'dikey' : 'yatay';
     if(dikZorunlu()) analizYon=yeni;
+    else if(oturumYon) oturumYon=yeni;
     else { try{ localStorage.setItem(ANAHTAR, yeni); }catch(e){} }
     uygula(yeni); etiket();
   };
@@ -21482,6 +21587,7 @@ else { try{ SesOyun.kur(); }catch(e){} }
     }
     if(acik===oyunda) return;
     oyunda=acik;
+    oturumYon = (acik && typeof tahtaTercihi==='function' && tahtaTercihi('duz')) ? 'dikey' : null;
     btn.classList.toggle('gorunur', acik);
     etiket();
     uygula(acik ? simdiki() : 'dikey');
@@ -22661,7 +22767,10 @@ const SOZLER=[
       const surerken = (typeof oyunAktif!=='undefined' && oyunAktif) && !oyunBitti && !(typeof bulmacaModu!=='undefined' && bulmacaModu);
       if(pop.classList.contains('orta')) dugme(IK.devam, c('Oyuna devam et'), kapat);
       if(!cevrimiciAktif && !(y && y.style.display==='none')) dugme(IK.yeni, c('Yeni Oyun'), ()=>{ kapat(); y && y.click(); });
-      if(surerken) dugme(IK.teslim, c('Teslim Ol'), onay, 'cpTehlike');
+      /* 9 Aralık 2026 (sahibin isteği): bot oyununda "Teslim Ol" yerine "Bitir" — oyun istatistiğe yazılmadan kapanır */
+      const botMu = surerken && !cevrimiciAktif && typeof mod!=='undefined' && mod==='ai';
+      if(botMu) dugme(IK.teslim, c('Bitir'), bitirOnay, 'cpTehlike');
+      else if(surerken) dugme(IK.teslim, c('Teslim Ol'), onay, 'cpTehlike');
       dugme(IK.menu, cevrimiciAktif && surerken ? c('Menüye dön · oyun sürer') : c('Menüye Dön'),
         ()=>{ kapat(); const m=document.getElementById('btnMenu'); m && m.click(); });
     }
@@ -22669,6 +22778,13 @@ const SOZLER=[
       kutu.innerHTML='';
       const s=document.createElement('div'); s.className='cpSoru'; s.textContent=c('Teslim olmak istediğine emin misin?'); kutu.appendChild(s);
       dugme(IK.teslim, c('Evet, teslim ol'), ()=>{ kapat(); window.teslimOlUygula && window.teslimOlUygula(); }, 'cpTehlike');
+      dugme(IK.devam, c('Vazgeç'), secenekler);
+    }
+    function bitirOnay(){
+      kutu.innerHTML='';
+      const s=document.createElement('div'); s.className='cpSoru';
+      s.textContent=c('Oyunu bitirmek istediğine emin misin?')+' '+c('Bu oyun istatistiğine yazılmaz.'); kutu.appendChild(s);
+      dugme(IK.teslim, c('Evet, bitir'), ()=>{ kapat(); window.botOyunuBitir && window.botOyunuBitir(); }, 'cpTehlike');
       dugme(IK.devam, c('Vazgeç'), secenekler);
     }
     /* nereden: 'menu' = sol alt düğmenin üstünde; 'geri' = ekranın ortasında (karartmalı) */
@@ -22737,6 +22853,30 @@ const SOZLER=[
     }catch(e){}
   }
   b.onclick=(e)=>{ e.stopPropagation(); gizli=!gizli; try{ localStorage.setItem('araclarGizli', gizli?'1':'0'); }catch(x){} uygula(); };
+  /* Yenilen taşlar (tahtanın yanındaki 3B esir grubu) gizliyken silikleşir. Malzemeler taşlar arasında paylaşıldığı
+     için esir taşına kendi kopyası verilir; açılınca asıl malzeme geri takılır. */
+  const SILIK=.22;
+  const silikler=new Set();
+  const geriTak=o=>{ const k=o.material; o.material=o.userData._silikAsil; delete o.userData._silikAsil; silikler.delete(o);
+    try{ (Array.isArray(k)?k:[k]).forEach(m=>m.dispose()); }catch(e){} };
+  const esirIcinde=o=>{ for(let p=o; p; p=p.parent) if(p===esirGrup) return true; return false; };
+  function esirSilik(){
+    try{
+      if(typeof esirGrup==='undefined' || !esirGrup){ silikler.forEach(geriTak); return; }
+      const on = gizli && !document.body.classList.contains('incelemede');
+      // Geri alınıp tahtaya dönen ya da gizlilik kapanan taşlar asıl malzemesine döner
+      silikler.forEach(o=>{ if(!on || !esirIcinde(o)) geriTak(o); });
+      if(!on) return;
+      esirGrup.traverse(o=>{
+        if(!o.isMesh || !o.material || o.userData._silikAsil) return;
+        o.userData._silikAsil=o.material;
+        const kop=m=>{ const k=m.clone(); k.transparent=true; k.opacity=(m.opacity==null?1:m.opacity)*SILIK; k.depthWrite=false; return k; };
+        o.material = Array.isArray(o.material) ? o.material.map(kop) : kop(o.material);
+        silikler.add(o);
+      });
+    }catch(e){}
+  }
+  setInterval(esirSilik, 600);
   new MutationObserver(()=>setTimeout(konumla,60)).observe(hud,{attributes:true,attributeFilter:['class']});
   new MutationObserver(()=>setTimeout(konumla,60)).observe(document.body,{attributes:true,attributeFilter:['class']});
   addEventListener('resize',()=>{ setTimeout(konumla,300); setTimeout(konumla,800); });
@@ -22985,7 +23125,7 @@ const SOZLER=[
    açar (ordu + arena; mevcut kart listeleri buraya taşınır, kapanınca yerine döner); 2B kutusu 2B önizlemeyi
    tam ekran açar. İkisi de kutudan genişleyerek açılır, kutuya küçülerek kapanır. */
 @property --mkA{syntax:'<angle>';inherits:false;initial-value:0deg}
-.modKutular{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px 0 14px;width:100%;align-self:stretch;box-sizing:border-box}
+.modKutular{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:4px auto 14px;width:100%;max-width:560px;align-self:center;box-sizing:border-box}
 .mkVar :is(#kurSecimSekme,#kurOrduBlok,#kurArenaBlok,#cvSecimSekme,#cvOrduBlok,#cvArenaBlok){display:none!important}
 .modKutu{position:relative;display:block;width:100%;min-width:0;height:158px;border-radius:18px;overflow:hidden;cursor:pointer;background:#0C0E14;isolation:isolate;
   border:1px solid rgba(232,182,76,.18);box-shadow:0 10px 26px rgba(10,8,4,.28);transition:transform .16s ease,box-shadow .3s;
@@ -23694,21 +23834,363 @@ html[data-tema="fildisi"] :is(#istGeri,#kurulumGeri,#arkadasGeri,#cevrimiciGeri,
 
 /* --- Ekran açılınca sırayla süzülme (CSS animasyonu; ek kod gerektirmez) --- */
 @keyframes pGir{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup),
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik),
 #kutupEkran.acik :is(.kpMadde,.kpMac,.kpSekmeler),
 #arkadasEkran.acik .arkSatir,
 #istEkran.acik #istSekme{animation:pGir .55s cubic-bezier(.2,.8,.2,1) both}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(2),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(2),#arkadasEkran.acik .arkSatir:nth-child(2){animation-delay:.05s}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(3),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(3),#arkadasEkran.acik .arkSatir:nth-child(3){animation-delay:.1s}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(4),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(4),#arkadasEkran.acik .arkSatir:nth-child(4){animation-delay:.15s}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(5),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(5),#arkadasEkran.acik .arkSatir:nth-child(5){animation-delay:.2s}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(6),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(6),#arkadasEkran.acik .arkSatir:nth-child(6){animation-delay:.25s}
-#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup):nth-child(n+7),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(n+7),#arkadasEkran.acik .arkSatir:nth-child(n+7){animation-delay:.3s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(2),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(2),#arkadasEkran.acik .arkSatir:nth-child(2){animation-delay:.05s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(3),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(3),#arkadasEkran.acik .arkSatir:nth-child(3){animation-delay:.1s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(4),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(4),#arkadasEkran.acik .arkSatir:nth-child(4){animation-delay:.15s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(5),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(5),#arkadasEkran.acik .arkSatir:nth-child(5){animation-delay:.2s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(6),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(6),#arkadasEkran.acik .arkSatir:nth-child(6){animation-delay:.25s}
+#ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik):nth-child(n+7),#kutupEkran.acik :is(.kpMadde,.kpMac):nth-child(n+7),#arkadasEkran.acik .arkSatir:nth-child(n+7){animation-delay:.3s}
 @media (prefers-reduced-motion:reduce){
-  #ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup),#kutupEkran.acik :is(.kpMadde,.kpMac,.kpSekmeler),#arkadasEkran.acik .arkSatir,#istEkran.acik #istSekme,
+  #ogrenEkran.acik :is(.ogHero,.ogKisim,.ogKutup,.ogKitaplik),#kutupEkran.acik :is(.kpMadde,.kpMac,.kpSekmeler),#arkadasEkran.acik .arkSatir,#istEkran.acik #istSekme,
   #ogrenEkran .ogHero::after,#ogrenEkran .ogYol .ogDers.sira b{animation:none}
 }
 body.azHareket #ogrenEkran .ogHero::after{animation:none}
 </style>
+<style>
+/* ===== GÖRÜNTÜLÜ GÖRÜŞME (9 Aralık 2026, sahibin isteği) — yalnız tablet ve bilgisayarda, çevrimiçi maçta ===== */
+#btnKamera.acik{color:#1a1408;background:linear-gradient(135deg,#F6D98A,#C9912A);border-color:transparent}
+#btnKamera.bekliyor .sg{animation:kmNabiz 1.2s ease-in-out infinite}
+@keyframes kmNabiz{50%{opacity:.35}}
+#kamPanel{position:fixed;z-index:60;display:none;flex-direction:column;gap:8px;padding:8px;border-radius:18px;
+  background:rgba(12,14,20,.82);border:1px solid rgba(232,182,76,.35);box-shadow:0 18px 40px rgba(0,0,0,.45);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);touch-action:none;user-select:none;-webkit-user-select:none}
+body.kameraAcik #kamPanel{display:flex}
+#kamPanel .kmUzak{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#06070b}
+#kamPanel video{width:100%;height:100%;object-fit:cover;display:block;background:#06070b}
+#kamPanel .kmUzak .kmBekle{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  color:#cfc9ba;font:600 12.5px Manrope,sans-serif;text-align:center;padding:10px}
+#kamPanel .kmUzak .kmBekle i{width:26px;height:26px;border-radius:50%;border:2px solid rgba(232,182,76,.25);border-top-color:#E8B64C;animation:kmDon 1s linear infinite}
+@keyframes kmDon{to{transform:rotate(360deg)}}
+#kamPanel.bagli .kmBekle{display:none}
+#kamPanel .kmAd{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:10px;background:rgba(0,0,0,.55);color:#F2D79A;font:700 11.5px Manrope,sans-serif;max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kamPanel .kmAlt{display:flex;align-items:center;gap:8px}
+#kamPanel .kmBen{position:relative;flex:0 0 42%;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:#06070b;border:1px solid rgba(232,182,76,.25)}
+#kamPanel .kmBen video{transform:scaleX(-1)}
+#kamPanel .kmBen.kapali::after{content:'';position:absolute;inset:0;background:#06070b url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E8B64C' stroke-width='1.6' stroke-linecap='round'%3E%3Cpath d='M3 7.5h11a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H3z'/%3E%3Cpath d='M15 10.5l5-3v9l-5-3'/%3E%3Cpath d='M2 3l20 18'/%3E%3C/svg%3E") center/34% no-repeat}
+#kamPanel .kmDug{flex:1;display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+#kamPanel .kmDug button{width:40px;height:40px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  background:rgba(255,255,255,.06);border:1px solid rgba(232,182,76,.35);color:#F2D79A}
+#kamPanel .kmDug button svg{width:19px;height:19px}
+#kamPanel .kmDug button.kapali{background:rgba(255,255,255,.14);color:#ff8a7a;border-color:rgba(255,120,100,.5)}
+#kamPanel .kmDug button.kmKapat{background:#c8372d;border-color:#c8372d;color:#fff}
+body.kmYuzen #kamPanel{flex-direction:row;align-items:stretch}
+body.kmYuzen #kamPanel .kmUzak{flex:0 0 58%;aspect-ratio:4/3;width:auto}
+body.kmYuzen #kamPanel .kmAlt{flex:1;flex-direction:column;align-items:stretch;min-width:0}
+body.kmYuzen #kamPanel .kmBen{flex:0 0 auto;width:100%}
+body.kmYuzen #kamPanel .kmDug{justify-content:center;align-items:center}
+/* Gelen istek */
+#kamIstek{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-20px);z-index:99995;opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;min-width:min(92vw,360px);max-width:92vw;
+  background:radial-gradient(130% 150% at 0% 0%,#3A2E14 0%,#1A1A22 45%,#0B0D14 100%);border:1px solid rgba(232,182,76,.5);
+  box-shadow:0 18px 40px rgba(0,0,0,.5);color:#efe9da;font-family:Manrope,sans-serif;transition:opacity .25s,transform .25s}
+#kamIstek.acik{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#kamIstek .kiIk{flex:0 0 42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408}
+#kamIstek .kiIk svg{width:22px;height:22px}
+#kamIstek .kiM{flex:1;min-width:0}
+#kamIstek .kiM b{display:block;font:700 14px Manrope,sans-serif;color:#F2D79A;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kamIstek .kiM span{display:block;font-size:12px;color:#b9b2a2}
+#kamIstek button{border:0;border-radius:20px;padding:8px 13px;font:800 12.5px Manrope,sans-serif;cursor:pointer}
+#kamIstek .kiRed{background:rgba(255,255,255,.08);color:#efe9da;border:1px solid rgba(255,255,255,.18)}
+#kamIstek .kiKabul{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408}
+</style>
+<script>
+/* GÖRÜNTÜLÜ GÖRÜŞME (9 Aralık 2026, sahibin isteği)
+   - Yalnız çevrimiçi maçta ve yalnız tablet / bilgisayarda (telefona sığmıyor).
+   - Biri "Kamera"ya basar → rakibe istek gider → rakip kabul ederse iki tarafta açılır. İki taraf da istediği an kapatır.
+   - Bağlantı: WebRTC, iki cihaz arasında doğrudan. Bağlantı bilgisi (SDP) oyunlar/{oda}/kamera/{uid} belgesinde;
+     belgeyi yalnız odadaki iki oyuncu okuyabilir (firestore.rules). Görüntü/ses sunucudan geçmez.
+   - Yatay ekranda tahta sola kayar (kamera setViewOffset), sağda görüntü paneli; dikeyde üstte yatay şerit, tahta biraz aşağı. */
+(function(){
+  const c=t=>(typeof metniCevir==='function')?metniCevir(t):t;
+  const bilgi=t=>{ try{ kisaBilgi(c(t)); }catch(e){} };
+  const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}];
+  const ISTEK_OMRU=45000;
+  const SV='viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+  const IK={
+    kam:'<svg '+SV+'><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 10.5l5.5-3v9L15 13.5"/></svg>',
+    kamK:'<svg '+SV+'><rect x="3" y="7" width="12" height="10" rx="2"/><path d="M15 10.5l5.5-3v9L15 13.5"/><path d="M2.5 3.5l19 17"/></svg>',
+    mik:'<svg '+SV+'><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg>',
+    mikK:'<svg '+SV+'><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path d="M3.5 3.5l17 17"/></svg>',
+    kapat:'<svg '+SV+'><path d="M4 15.5c4.5-4.3 11.5-4.3 16 0l-2 2.3-3-1.4v-2.6a9 9 0 0 0-6 0v2.6l-3 1.4z"/></svg>'
+  };
+  const uygunCihaz=()=>{
+    if(!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) || typeof RTCPeerConnection==='undefined') return false;
+    const kisa=Math.min(innerWidth, innerHeight), uzun=Math.max(innerWidth, innerHeight);
+    const dokunmatik = matchMedia && matchMedia('(pointer:coarse)').matches;
+    return kisa>=600 || (!dokunmatik && uzun>=1000);
+  };
+
+  // ---- Durum ----
+  let oda=null, ben=null, rakip=null, dinle=null;
+  let durum='yok';          // yok | gonderdim | geldi | baglaniyor | acik
+  let pc=null, yerel=null, sonIslenen='', istekZaman=null, kadrajVar=false;
+  let mikAcik=true, kamAcik=true;
+  const ref=u=>fbDb.collection('oyunlar').doc(oda).collection('kamera').doc(u);
+  const yaz=v=>{ try{ return ref(ben).set(Object.assign({ts:Date.now()}, v)).catch(()=>{}); }catch(e){ return Promise.resolve(); } };
+
+  // ---- Arayüz ----
+  let btn=null;
+  function dugmeKur(){
+    if(btn || !document.getElementById('btnSohbet')) return;
+    const s=document.getElementById('btnSohbet');
+    btn=document.createElement('button'); btn.className='hbtn hbtn-simge'; btn.id='btnKamera'; btn.type='button'; btn.style.display='none';
+    btn.innerHTML='<span class="sg">'+IK.kam+'</span><i>'+c('Kamera')+'</i>'; btn.title=c('Görüntülü görüşme');
+    s.parentNode.insertBefore(btn, s.nextSibling);
+    btn.onclick=e=>{ e.stopPropagation(); if(durum==='yok') istekGonder(); else if(durum==='gonderdim') istekIptal(); else kapat(true); };
+  }
+  const panel=document.createElement('div'); panel.id='kamPanel';
+  panel.innerHTML='<div class="kmUzak"><video class="kmUzV" autoplay playsinline></video>'+
+    '<div class="kmBekle"><i></i><span></span></div><span class="kmAd"></span></div>'+
+    '<div class="kmAlt"><div class="kmBen"><video class="kmBenV" autoplay playsinline muted></video></div>'+
+    '<div class="kmDug"><button type="button" class="kmMik"></button><button type="button" class="kmKam"></button><button type="button" class="kmKapat"></button></div></div>';
+  document.body.appendChild(panel);
+  const uzV=panel.querySelector('.kmUzV'), benV=panel.querySelector('.kmBenV');
+  const bMik=panel.querySelector('.kmMik'), bKam=panel.querySelector('.kmKam'), bKapat=panel.querySelector('.kmKapat');
+  function dugmeleriYaz(){
+    bMik.innerHTML=mikAcik?IK.mik:IK.mikK; bMik.classList.toggle('kapali',!mikAcik); bMik.title=c(mikAcik?'Mikrofonu kapat':'Mikrofonu aç');
+    bKam.innerHTML=kamAcik?IK.kam:IK.kamK; bKam.classList.toggle('kapali',!kamAcik); bKam.title=c(kamAcik?'Kamerayı kapat':'Kamerayı aç');
+    bKapat.innerHTML=IK.kapat; bKapat.title=c('Görüşmeyi bitir');
+    panel.querySelector('.kmBen').classList.toggle('kapali',!kamAcik);
+  }
+  bMik.onclick=e=>{ e.stopPropagation(); mikAcik=!mikAcik; if(yerel) yerel.getAudioTracks().forEach(t=>t.enabled=mikAcik); dugmeleriYaz(); };
+  bKam.onclick=e=>{ e.stopPropagation(); kamAcik=!kamAcik; if(yerel) yerel.getVideoTracks().forEach(t=>t.enabled=kamAcik); dugmeleriYaz(); };
+  bKapat.onclick=e=>{ e.stopPropagation(); kapat(true); };
+  panel.addEventListener('pointerdown', e=>e.stopPropagation());
+  const istek=document.createElement('div'); istek.id='kamIstek';
+  istek.innerHTML='<span class="kiIk">'+IK.kam+'</span><span class="kiM"><b></b><span></span></span><button type="button" class="kiRed"></button><button type="button" class="kiKabul"></button>';
+  document.body.appendChild(istek);
+  istek.querySelector('.kiRed').onclick=()=>{ istek.classList.remove('acik'); durum='yok'; yaz({d:'red'}); btnYaz(); };
+  istek.querySelector('.kiKabul').onclick=()=>{ istek.classList.remove('acik'); kabulEt(); };
+
+  function rakipAdi(){
+    try{ const v=Cevrimici.veri||{}; return (Cevrimici.benimRenk==='w'?v.siyahAd:v.beyazAd)||c('Rakip'); }catch(e){ return c('Rakip'); }
+  }
+  function btnYaz(){
+    if(!btn) return;
+    btn.classList.toggle('bekliyor', durum==='gonderdim' || durum==='baglaniyor');
+    btn.classList.toggle('acik', durum==='acik' || durum==='baglaniyor');
+    btn.querySelector('.sg').innerHTML = (durum==='acik'||durum==='baglaniyor') ? IK.kamK : IK.kam;
+    btn.title=c(durum==='yok'?'Görüntülü görüşme':(durum==='gonderdim'?'İsteği geri al':'Görüşmeyi bitir'));
+  }
+  function bekleYaz(t){ panel.querySelector('.kmBekle span').textContent=c(t); }
+
+  // ---- Yerleşim: yatayda sağ panel + tahta sola; dikeyde yüzen pencere ----
+  function yerlestir(){
+    if(!document.body.classList.contains('kameraAcik')){ kadrajKaldir(); return; }
+    const W=innerWidth, H=innerHeight, yatay=W>H*1.05;
+    document.body.classList.toggle('kmYuzen', !yatay);
+    let ust=70;
+    try{ const hb=[...document.querySelectorAll('#hud .hud-sag button, #gizleBtn')].filter(b=>b.offsetParent && b.getBoundingClientRect().height>0);
+      if(hb.length) ust=Math.max(...hb.map(b=>b.getBoundingClientRect().bottom))+10; }catch(e){}
+    if(yatay){
+      const P=Math.round(Math.max(240, Math.min(440, W*0.26)));
+      panel.style.width=P+'px'; panel.style.left=''; panel.style.right='12px'; panel.style.top=Math.min(ust, H*0.3)+'px';
+      kadrajUygula(Math.round(P/2+8));
+    } else {
+      /* Dikey tablet: üst şeridin altında yatay şerit (rakip büyük, sen küçük + düğmeler); tahta biraz aşağı kayar */
+      let ustD=ust;
+      try{ const u=document.getElementById('notSeritUst'); if(u && getComputedStyle(u).display!=='none'){ const r=u.getBoundingClientRect(); if(r.height>0) ustD=Math.max(ustD, r.bottom+8); } }catch(e){}
+      const P=Math.round(Math.min(W-24, 440));
+      panel.style.width=P+'px'; panel.style.right=''; panel.style.left=Math.round((W-P)/2)+'px'; panel.style.top=ustD+'px';
+      const alt=panel.getBoundingClientRect().bottom;
+      kadrajUygula(0, -Math.min(Math.max(0, alt-H*0.17), H*0.04));
+    }
+  }
+  function kadrajUygula(dx, dy){
+    try{
+      if(document.body.classList.contains('incelemede') || (typeof inceleAktif!=='undefined' && inceleAktif)) { kadrajKaldir(); return; }
+      camera.setViewOffset(innerWidth, innerHeight, dx, dy||0, innerWidth, innerHeight); kadrajVar=true;
+      if(typeof cizimIste==='function') cizimIste();
+    }catch(e){}
+  }
+  function kadrajKaldir(){
+    if(!kadrajVar) return; kadrajVar=false;
+    try{ if(!(typeof inceleAktif!=='undefined' && inceleAktif)) camera.clearViewOffset(); if(typeof cizimIste==='function') cizimIste(); }catch(e){}
+  }
+  addEventListener('resize', ()=>{ setTimeout(yerlestir, 120); setTimeout(yerlestir, 600); });
+  // ---- Medya ----
+  async function medyaAl(){
+    if(yerel) return yerel;
+    yerel = await navigator.mediaDevices.getUserMedia({
+      video:{ facingMode:'user', width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30} },
+      audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
+    mikAcik=true; kamAcik=true;
+    benV.srcObject=yerel; benV.play().catch(()=>{});
+    dugmeleriYaz();
+    return yerel;
+  }
+  function panelAc(){
+    document.body.classList.add('kameraAcik');
+    panel.querySelector('.kmAd').textContent=rakipAdi();
+    requestAnimationFrame(yerlestir);
+  }
+  function pcKur(){
+    pc=new RTCPeerConnection({iceServers:ICE});
+    yerel.getTracks().forEach(t=>pc.addTrack(t, yerel));
+    pc.ontrack=e=>{ if(uzV.srcObject!==e.streams[0]){ uzV.srcObject=e.streams[0]; uzV.play().catch(()=>{}); } };
+    pc.onconnectionstatechange=()=>{
+      const st=pc && pc.connectionState;
+      if(st==='connected'){ durum='acik'; panel.classList.add('bagli'); btnYaz(); }
+      else if(st==='failed'){ bilgi('Görüntülü bağlantı kurulamadı'); kapat(true); }
+      else if(st==='disconnected'){ panel.classList.remove('bagli'); bekleYaz('Bağlantı bekleniyor…'); }
+    };
+  }
+  const iceBekle=()=>new Promise(r=>{
+    if(!pc || pc.iceGatheringState==='complete') return r();
+    const z=setTimeout(r, 3000);
+    pc.addEventListener('icegatheringstatechange', ()=>{ if(pc && pc.iceGatheringState==='complete'){ clearTimeout(z); r(); } });
+  });
+  async function teklifYap(){
+    try{
+      durum='baglaniyor'; btnYaz(); panelAc(); bekleYaz('Bağlanıyor…');
+      await medyaAl(); pcKur();
+      await pc.setLocalDescription(await pc.createOffer());
+      await iceBekle();
+      await yaz({d:'teklif', sdp:pc.localDescription.sdp, tip:pc.localDescription.type});
+    }catch(e){ hata(e); }
+  }
+  async function teklifAl(v){
+    try{
+      if(!yerel) await medyaAl();
+      if(pc){ try{ pc.close(); }catch(x){} }
+      pcKur();
+      await pc.setRemoteDescription({type:v.tip||'offer', sdp:v.sdp});
+      await pc.setLocalDescription(await pc.createAnswer());
+      await iceBekle();
+      await yaz({d:'cevap', sdp:pc.localDescription.sdp, tip:pc.localDescription.type});
+    }catch(e){ hata(e); }
+  }
+  async function cevapAl(v){
+    try{ if(pc && pc.signalingState==='have-local-offer') await pc.setRemoteDescription({type:v.tip||'answer', sdp:v.sdp}); }catch(e){ hata(e); }
+  }
+  function hata(e){
+    const izin = e && (e.name==='NotAllowedError' || e.name==='SecurityError');
+    bilgi(izin ? 'Kamera ya da mikrofon izni verilmedi' : 'Kamera açılamadı');
+    kapat(true);
+  }
+
+  // ---- Akış ----
+  async function istekGonder(){
+    if(!oda || !rakip) return;
+    try{ await medyaAl(); }catch(e){ hata(e); return; }
+    durum='gonderdim'; btnYaz();
+    await yaz({d:'istek'});
+    bilgi('Görüntülü görüşme isteği gönderildi');
+    clearTimeout(istekZaman);
+    istekZaman=setTimeout(()=>{ if(durum==='gonderdim'){ bilgi('Rakip yanıt vermedi'); istekIptal(); } }, ISTEK_OMRU);
+  }
+  function istekIptal(){ clearTimeout(istekZaman); yaz({d:'kapali'}); medyaBirak(); durum='yok'; btnYaz(); }
+  async function kabulEt(){
+    try{ await medyaAl(); }catch(e){ yaz({d:'red'}); hata(e); return; }
+    durum='baglaniyor'; btnYaz(); panelAc(); bekleYaz('Bağlanıyor…');
+    await yaz({d:'kabul'});
+  }
+  function medyaBirak(){
+    try{ if(yerel) yerel.getTracks().forEach(t=>t.stop()); }catch(e){}
+    yerel=null; benV.srcObject=null;
+  }
+  function kapat(bildir){
+    clearTimeout(istekZaman);
+    if(bildir && oda && durum!=='yok') yaz({d:'kapali'});
+    try{ if(pc) pc.close(); }catch(e){} pc=null;
+    medyaBirak(); uzV.srcObject=null;
+    istek.classList.remove('acik');
+    panel.classList.remove('bagli');
+    document.body.classList.remove('kameraAcik','kmYuzen');
+    kadrajKaldir();
+    durum='yok'; btnYaz();
+  }
+  function rakipDegisti(v){
+    if(!v || !v.d) return;
+    const anahtar=v.d+':'+v.ts; if(anahtar===sonIslenen) return; sonIslenen=anahtar;
+    const taze = Date.now()-(v.ts||0) < ISTEK_OMRU+15000;
+    if(v.d==='istek'){
+      if(!taze) return;
+      if(!uygunCihaz()){ yaz({d:'yok'}); return; }
+      if(durum==='gonderdim'){                       // ikimiz aynı anda istedik: uid'i küçük olan bağlantıyı başlatır
+        clearTimeout(istekZaman);
+        if(ben<rakip) teklifYap(); else { durum='baglaniyor'; btnYaz(); panelAc(); bekleYaz('Bağlanıyor…'); }
+        return;
+      }
+      if(durum!=='yok') return;
+      durum='geldi';
+      istek.querySelector('.kiM b').textContent=rakipAdi();
+      istek.querySelector('.kiM span').textContent=c('Görüntülü görüşmek istiyor');
+      istek.querySelector('.kiRed').textContent=c('Reddet');
+      istek.querySelector('.kiKabul').textContent=c('Kabul et');
+      istek.classList.add('acik');
+      try{ Ses.cal('sec_p'); }catch(e){}
+      setTimeout(()=>{ if(durum==='geldi'){ istek.classList.remove('acik'); durum='yok'; btnYaz(); } }, ISTEK_OMRU);
+    }
+    else if(v.d==='kabul'){ if(durum==='gonderdim'){ clearTimeout(istekZaman); teklifYap(); } }
+    else if(v.d==='red'){ if(durum==='gonderdim'){ bilgi('Rakip görüntülü görüşmeyi kabul etmedi'); istekIptal(); } }
+    else if(v.d==='yok'){ if(durum==='gonderdim'){ bilgi('Rakibin cihazında görüntülü görüşme yok (yalnız tablet ve bilgisayar)'); istekIptal(); } }
+    else if(v.d==='teklif'){ if(durum==='baglaniyor' || durum==='acik') teklifAl(v); }
+    else if(v.d==='cevap'){ cevapAl(v); }
+    else if(v.d==='kapali'){
+      if(durum==='geldi'){ istek.classList.remove('acik'); durum='yok'; btnYaz(); }
+      else if(durum!=='yok'){ bilgi('Rakip görüntülü görüşmeyi kapattı'); kapat(false); }
+    }
+  }
+  function odaBagla(yeni){
+    if(dinle){ try{ dinle(); }catch(e){} dinle=null; }
+    if(durum!=='yok') kapat(true);
+    oda=yeni; rakip=null; sonIslenen='';
+    if(!oda) return;
+    try{
+      const v=Cevrimici.veri||{}; ben=fbKullanici&&fbKullanici.uid;
+      rakip = Cevrimici.benimRenk==='w' ? v.siyah : v.beyaz;
+      if(!ben || !rakip){ oda=null; return; }
+      /* Önceki maçtan kalan belgeyi okumamak için kendi belgemizi sıfırla */
+      yaz({d:'hazir'});
+      dinle=ref(rakip).onSnapshot(sn=>{ if(sn.exists) rakipDegisti(sn.data()); }, ()=>{});
+    }catch(e){ oda=null; }
+  }
+  /* Oyun durumu izlenir: çevrimiçi maç başlayınca odaya bağlan, bitince/çıkınca görüşmeyi kapat */
+  setInterval(()=>{
+    dugmeKur();
+    let aktif=false, o=null;
+    try{ aktif = typeof cevrimiciAktif!=='undefined' && cevrimiciAktif && typeof Cevrimici!=='undefined' && !!Cevrimici.odaId
+                 && typeof fbDb!=='undefined' && fbDb && typeof fbKullanici!=='undefined' && fbKullanici;
+         o = aktif ? Cevrimici.odaId : null; }catch(e){}
+    if(o!==oda){ odaBagla(o); }
+    const goster = aktif && uygunCihaz() && document.getElementById('hud') && document.getElementById('hud').classList.contains('acik');
+    if(btn) btn.style.display = goster ? '' : 'none';
+    if(!goster && durum!=='yok' && !aktif) kapat(true);
+    if(document.body.classList.contains('kameraAcik')) yerlestir();
+  }, 1000);
+  dugmeleriYaz();
+  window.KameraGorusme={ kapat:()=>kapat(true), durum:()=>durum };
+})();
+</script>
+<style>
+/* TABLET / BİLGİSAYAR ÖLÇEĞİ (9 Aralık 2026, sahibin isteği): menü ve liste ekranları telefon boyutunda tasarlandı;
+   büyük ekranda küçük kalıyordu. Ekrana göre orantılı büyütülür (tahta ve oyun ekranı değişmez).
+   --uiZ: tek ekrana sığması gereken ana menü; --uiZk: kaydırılabilen ekranlar. Telefonda ikisi de 1. */
+#menu,#girisEkran{zoom:var(--uiZ,1)}
+#istEkran,#kurulumEkran,#arkadasEkran,#cevrimiciEkran,#ogrenEkran,#kutupEkran,#liderEkran,#bulmacaZorluk,
+#lisansEkran,#gizlilikEkran,#secimSayfa,#mod3B,#duzOniz{zoom:var(--uiZk,1)}
+</style>
+<script>
+(function(){
+  const sinir=(x,a,b)=>Math.max(a,Math.min(b,x));
+  function olc(){
+    const W=innerWidth, H=innerHeight, kisa=Math.min(W,H);
+    let z=1, zk=1;
+    if(kisa>=600 || W>=1000){            // tablet ya da bilgisayar
+      z  = sinir(Math.min(W/520, H/760), 1, 1.6);
+      zk = sinir(Math.min(W/520, H/600), 1, 1.6);
+    }
+    const r=document.documentElement.style;
+    r.setProperty('--uiZ', z.toFixed(3)); r.setProperty('--uiZk', zk.toFixed(3));
+    document.documentElement.classList.toggle('buyukEkran', z>1 || zk>1);
+  }
+  olc(); addEventListener('resize', olc); addEventListener('orientationchange', ()=>setTimeout(olc,300));
+})();
+</script>
 </body>
 </html>

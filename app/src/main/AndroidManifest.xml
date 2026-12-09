@@ -9,6 +9,11 @@
     <!-- Sesli oynama: mikrofon. Yalnizca kullanici sesli hamle ozelligini
          acinca calisma aninda istenir; ozellik kapaliyken mikrofon hic acilmaz. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Cevrimici macta goruntulu gorusme (9 Aralik 2026). Kamera zorunlu degil: kamerasiz cihazlar da yukleyebilir. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
 
     <!-- Mikrofon zorunlu degil: cihazda mikrofon yoksa da uygulama yuklenebilsin
          (Play Store aksi halde bu cihazlari haric tutar). -->

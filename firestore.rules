@@ -154,6 +154,22 @@ service cloud.firestore {
                       resource.data.siyah == request.auth.uid
                     );
 
+      // KAMERA (9 Aralık 2026): görüntülü görüşme bağlantı bilgisi. Yalnız odadaki iki oyuncu okur; herkes yalnız
+      // kendi belgesini yazar. SDP içinde ağ adresleri olduğu için izleyiciler göremez.
+      match /kamera/{uid} {
+        function oyuncuMu(){
+          let o = get(/databases/$(database)/documents/oyunlar/$(odaId)).data;
+          return request.auth != null && (o.get('beyaz', null) == request.auth.uid || o.get('siyah', null) == request.auth.uid);
+        }
+        allow read: if oyuncuMu();
+        allow create, update: if oyuncuMu() && request.auth.uid == uid
+                      && request.resource.data.keys().hasOnly(['d', 'ts', 'sdp', 'tip'])
+                      && request.resource.data.d is string && request.resource.data.d.size() <= 12
+                      && request.resource.data.ts is int
+                      && (!('sdp' in request.resource.data) || (request.resource.data.sdp is string && request.resource.data.sdp.size() <= 30000))
+                      && (!('tip' in request.resource.data) || (request.resource.data.tip is string && request.resource.data.tip.size() <= 10));
+        allow delete: if oyuncuMu() && request.auth.uid == uid;
+      }
       // İZLEYİCİLER (5 Aralık 2026): maçı izleyen kişi kendini yazar/tazeler/siler. Oynayanlar okur.
       match /izleyiciler/{uid} {
         allow read: if request.auth != null;

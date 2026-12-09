@@ -144,6 +144,46 @@ class MainActivity : AppCompatActivity() {
             bannerKap = kap; bannerView = av
         } catch (t: Throwable) { hataKaydet("Banner kurulamadi: " + (t.message ?: t.toString())) }
     }
+    /* KARE REKLAM (9 Aralik 2026): mac izleme ekraninda tahtanin altindaki bosluga 300x250 orta dikdortgen.
+       Yeri oyun kodu verir (CSS piksel = dp); banner birimiyle yuklenir. */
+    private var kareView: AdView? = null
+    @Volatile private var kareYuklendi = false
+    private var kareIstek = false
+    private var kareX = 0f
+    private var kareY = 0f
+    private fun kareUygula() {
+        runOnUiThread {
+            if (webViewYok) return@runOnUiThread
+            val goster = kareIstek && !premiumVar && reklamSdkHazir
+            if (goster && kareView == null) {
+                try {
+                    val av = AdView(this)
+                    av.adUnitId = BANNER_BIRIMI
+                    av.setAdSize(AdSize.MEDIUM_RECTANGLE)
+                    av.adListener = object : AdListener() {
+                        override fun onAdFailedToLoad(e: LoadAdError) { hataKaydet("Kare reklam yuklenemedi: " + e.code + " " + e.message) }
+                        override fun onAdLoaded() { if (!kareYuklendi) { kareYuklendi = true; kareUygula() } }
+                    }
+                    kok.addView(av, android.widget.FrameLayout.LayoutParams(
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                        android.widget.FrameLayout.LayoutParams.WRAP_CONTENT))
+                    av.loadAd(AdRequest.Builder().build())
+                    kareView = av
+                } catch (t: Throwable) { hataKaydet("Kare reklam kurulamadi: " + (t.message ?: t.toString())) }
+            }
+            val av = kareView ?: return@runOnUiThread
+            val d = resources.displayMetrics.density
+            val lp = av.layoutParams as android.widget.FrameLayout.LayoutParams
+            lp.gravity = android.view.Gravity.TOP or android.view.Gravity.START
+            lp.leftMargin = (webView.left - kok.paddingLeft + kareX * d).toInt()
+            lp.topMargin = (webView.top + kareY * d).toInt()
+            av.layoutParams = lp
+            val gorunur = goster && kareYuklendi
+            av.visibility = if (gorunur) android.view.View.VISIBLE else android.view.View.GONE
+            if (goster) av.resume() else av.pause()
+            if (gorunur) av.bringToFront()
+        }
+    }
     private var reklamDeneme = 0
     private var reklamSonHata = "-"
     private var reklamSdkHazir = false
@@ -228,6 +268,9 @@ class MainActivity : AppCompatActivity() {
     private var otoTekrar = 0                 // ERROR_CLIENT sonrasi tek seferlik otomatik tekrar
     private var sesCevrimdisiTercih = false   // JS'ten ayarlanir: offline tanima dene
     private val SES_IZIN_KODU = 2101
+    private val KAMERA_IZIN_KODU = 2102
+    private var kameraIstek: android.webkit.PermissionRequest? = null
+    private var kameraIstenen: Array<String> = arrayOf()
     private var reklamYuklemeSuruyor = false
     /* Reklam yeniden denemesi AYRI bir Runnable ile kuyruga atilir.
        ESKI HATA: reklamiTazele() anaKuyruk.removeCallbacksAndMessages(null)
@@ -282,6 +325,7 @@ class MainActivity : AppCompatActivity() {
             MobileAds.initialize(this) { durum ->
                 reklamSdkHazir = true
                 bannerUygula()
+                kareUygula()
                 /* KRITIK TANI: initialize'in "bitti" demesi, reklam motorunun
                    HAZIR oldugu anlamina GELMEZ. Gercek durum adaptor haritasinda.
                    Play Services tarafindaki dinamik modul yuklenemediyse adaptor
@@ -707,6 +751,8 @@ class MainActivity : AppCompatActivity() {
             }
             @JavascriptInterface
             fun bannerGoster(goster: Boolean) { bannerIstek = goster; bannerUygula() }
+            @JavascriptInterface
+            fun kareReklam(goster: Boolean, x: Float, y: Float) { kareIstek = goster; kareX = x; kareY = y; kareUygula() }
             @JavascriptInterface
             fun premiumMu(): String = if (premiumVar) "1" else "0"
             /* Google Play'den gelen yerel fiyat ("₺XX,XX"); urun henuz yuklenmediyse bos */
@@ -1230,6 +1276,31 @@ class MainActivity : AppCompatActivity() {
 
         // Dosya secici koprusu: <input type="file"> tiklaninca galeriyi ac (avatar fotografi)
         webView.webChromeClient = object : WebChromeClient() {
+            /* KAMERA (9 Aralik 2026): cevrimici macta goruntulu gorusme (getUserMedia). Yalniz kendi sayfamizdan
+               gelen kamera/mikrofon istegi; Android izni yoksa once sorulur, sonra WebView'e verilir. */
+            override fun onPermissionRequest(request: android.webkit.PermissionRequest) {
+                runOnUiThread {
+                    val istenen = request.resources.filter {
+                        it == android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE ||
+                        it == android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE
+                    }.toTypedArray()
+                    if (istenen.isEmpty()) { request.deny(); return@runOnUiThread }
+                    val gereken = mutableListOf<String>()
+                    if (istenen.contains(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
+                        checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        gereken.add(android.Manifest.permission.CAMERA)
+                    if (istenen.contains(android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        gereken.add(android.Manifest.permission.RECORD_AUDIO)
+                    if (gereken.isEmpty()) { request.grant(istenen); return@runOnUiThread }
+                    kameraIstek?.deny()
+                    kameraIstek = request; kameraIstenen = istenen
+                    requestPermissions(gereken.toTypedArray(), KAMERA_IZIN_KODU)
+                }
+            }
+            override fun onPermissionRequestCanceled(request: android.webkit.PermissionRequest?) {
+                if (request === kameraIstek) { kameraIstek = null }
+            }
             override fun onShowFileChooser(
                 view: WebView?,
                 filePathCallback: ValueCallback<Array<Uri>>?,
@@ -1601,6 +1672,12 @@ class MainActivity : AppCompatActivity() {
         requestCode: Int, permissions: Array<out String>, grantResults: IntArray
     ) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == KAMERA_IZIN_KODU) {
+            val r = kameraIstek; kameraIstek = null
+            val hepsi = grantResults.isNotEmpty() && grantResults.all { it == android.content.pm.PackageManager.PERMISSION_GRANTED }
+            try { if (r != null) { if (hepsi) r.grant(kameraIstenen) else r.deny() } } catch (t: Throwable) {}
+            return
+        }
         if (requestCode != SES_IZIN_KODU) return
         sesIzinBekliyor = false
         val verildi = grantResults.isNotEmpty() &&
@@ -1888,6 +1965,7 @@ class MainActivity : AppCompatActivity() {
     private fun premiumBildir(sessiz: Boolean) {
         premiumVar = true
         bannerUygula()
+        kareUygula()
         runOnUiThread {
             if (webViewYok) return@runOnUiThread
             // Acilista geri yukleme sessiz; yeni satin almada tesekkur mesaji
@@ -1901,6 +1979,7 @@ class MainActivity : AppCompatActivity() {
         // Once bayrak: bu andan sonra konusmaBitti() WebView'e dokunmaz.
         webViewYok = true
         try { bannerView?.destroy() } catch (t: Throwable) {}
+        try { kareView?.destroy() } catch (t: Throwable) {}
         try { fatura?.endConnection() } catch (t: Throwable) {}
         bildirimSesiAc()
         try { anaKuyruk.removeCallbacksAndMessages(null) } catch (t: Throwable) {}
