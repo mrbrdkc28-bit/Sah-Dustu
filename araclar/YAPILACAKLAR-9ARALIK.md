@@ -19,3 +19,15 @@ Durum: [ ] bekliyor, [~] sürüyor, [x] bitti
 - 8: Hikâye artık bulmacadaki gibi 3B Çizgi Film + Oyma Tahta (2B'ye zorlanmıyor).
 - 9: --uiZ/--uiZk ile zoom (tablet 800x1280 ~1.5x, PC 1920x1080 ~1.4x); Oyun Kur 3B/2B kartları 560px'e sınırlandı. iPad'de (Safari zoom) görülmeli.
 - 10: WebRTC (doğrudan, ücretsiz STUN). Sinyal oyunlar/{oda}/kamera/{uid} (kural eklendi, DEPLOY EDİLMEDİ). Yalnız tablet/PC (kısa kenar ≥600 ya da dokunmasız ≥1000). Android CAMERA izni + onPermissionRequest; iOS mikrofon metni + requestMediaCapturePermission. Yayından önce: Firestore kural deploy, Play veri güvenliği + App Store gizlilik (kamera/mikrofon, cihazda kalır/paylaşılmaz). Bazı mobil ağlarda TURN gerekebilir.
+
+# İkinci liste — 9 Aralık 2026 (Emre, 2.3.6 denemesinden sonra)
+11. [x] iPad: otomatik döndürme açık gibi davranıyor; oyundayken yan çevirince uygulama kapanıyor.
+12. [x] Tablet dikey modda kamera yerleşimi olmamış → dikeyde kamera ekranı küçük kalsın.
+13. [x] Telefona da kamera: kamera açılınca tüm düğmeler tek bir ayar düğmesi altında toplansın, tahta buna göre düzenlensin.
+14. [x] Rastgele maç ekranındaki çevrimiçi sayı, ana ekrandaki (botlar dahil) sayıyla aynı olsun.
+15. [x] İzleyici düğmesi diğer düğmelerin üstüne binmesin, boş yere konsun; basınca kimlerin izlediği görünsün, profillerine bakılabilsin.
+16. [x] Oyun isteğini kabul eden tarafın tahta/taş seçim kısmı küçük → telefon, tablet, tarayıcıya göre (makul) büyüsün.
+17. [x] Android: Taş ve tahta ekranı (seçim) açılırken kasıyor (iOS'ta yok).
+- 11: iOS artık iPhone+iPad (TARGETED_DEVICE_FAMILY 1,2, iPad dört yön); dönmeyi oyun yönetir. TestFlight'ta çökme kaydı yoktu → büyük olasılıkla bellek yüzünden sayfa yeniden yükleniyordu; 3B çizim ~4,5 MP ile sınırlandı (yalnız iPad Pro boyu etkilenir). Yayında App Store'a iPad ekran görüntüleri gerekir.
+- 13: Telefonda kamera: düğmeler "Araçlar" altında, görüntü üstte şerit (dikey) / sağda (yatay).
+- 17: Sebep: sekme değişiminde her kart için ayrı düzen hesabı (offsetWidth). Tek hesaba indirildi; 6x yavaş CPU'da 300 ms → 76 ms.
