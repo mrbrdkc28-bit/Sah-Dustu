@@ -980,6 +980,31 @@ class MainActivity : AppCompatActivity() {
             }
         }, "AndroidGuvenlik")
 
+        /* Paylasim koprusu (9 Aralik 2026): incelemedeki hamle karti / rozet karti PNG olarak
+           telefonun paylas menusune gider. Gorsel onbellege yazilir, FileProvider ile verilir. */
+        webView.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun gorsel(base64: String, metin: String) {
+                try {
+                    val veri = android.util.Base64.decode(base64.substringAfter(","), android.util.Base64.DEFAULT)
+                    val klasor = java.io.File(cacheDir, "paylas").apply { mkdirs() }
+                    klasor.listFiles()?.forEach { it.delete() }
+                    val dosya = java.io.File(klasor, "chess64-" + System.currentTimeMillis() + ".png")
+                    dosya.writeBytes(veri)
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.paylas", dosya)
+                    val niyet = Intent(Intent.ACTION_SEND).apply {
+                        type = "image/png"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        if (metin.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, metin)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    runOnUiThread { startActivity(Intent.createChooser(niyet, null)) }
+                } catch (e: Exception) {
+                    runOnUiThread { Toast.makeText(this@MainActivity, "Paylaşılamadı", Toast.LENGTH_SHORT).show() }
+                }
+            }
+        }, "AndroidPaylas")
+
         /* Ekran yonu koprusu. Menuler hep dikey; oyun ekraninda oyuncunun sectigi yon
            (yatay/dikey) kilitlenir, telefonun kendi dondurmesi yok sayilir. Yatayda 180
            derece cevirmeye izin var (telefon ters tutulunca ekran bas asagi kalmasin). */

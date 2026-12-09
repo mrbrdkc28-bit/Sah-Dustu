@@ -34,7 +34,10 @@ service cloud.firestore {
               'beyazOyun', 'beyazGalibiyet', 'beyazBeraberlik', 'beyazMaglubiyet',
               'siyahOyun', 'siyahGalibiyet', 'siyahBeraberlik', 'siyahMaglubiyet',
               'enIyiSeri', 'anlikSeri', 'sonOyunlar',
-              'haftaId', 'haftaBasPuan', 'haftaAlan', 'sayilanOda', 'acikOda', 'izlenebilir'];
+              'haftaId', 'haftaBasPuan', 'haftaAlan', 'sayilanOda', 'acikOda', 'izlenebilir',
+              // Çevrimiçi rozet sayaçları (9 Aralık 2026)
+              'cvOyun', 'cvGalibiyet', 'cvSeri', 'cvEnIyiSeri', 'cvSiyahGalibiyet', 'devAvi', 'hizliMat',
+              'gunSeri', 'enIyiGunSeri', 'sonGun'];
     }
 
     // PUAN: yalnızca bitmiş bir çevrimiçi oyunun sonucu olarak, oyun başına bir kez,

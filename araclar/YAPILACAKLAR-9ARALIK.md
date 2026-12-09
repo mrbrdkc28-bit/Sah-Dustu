@@ -42,3 +42,8 @@ Durum: [ ] bekliyor, [~] sürüyor, [x] bitti
 24. [x] (Kamera açıkken) notasyon+isim şeritleri (üst ve alt) daha basık/ince.
 25. [x] (Kamera açıkken, yatay) tahta kamera kutusunun hemen soluna gelsin (iOS + Android, 2B ve 3B).
 Not: 20–25 yalnız kamera açıkken; normal tahta düzenine dokunulmayacak.
+26. [x] (Kamera açıkken, telefon dikey) iOS: üst şerit kameranın hemen altına (çentik payı iki kez sayılıyordu); boş yer varsa tahta büyür.
+27. [x] (Kamera açıkken, telefon yatay) tahta kameraya yanaşır (görünen çerçeveye göre ölçülür); sol üstteki sıra/süre ve rakip yazısı tahtanın solundaki boşluğa sığar.
+28. [x] Ekran görüntüsü: iOS'ta engellenemediği için Android'de de açıldı (çevrimiçi maçta FLAG_SECURE artık açılmıyor).
+29. [x] İnceleme: hamle paylaşım kartı (Paylaş düğmesi; gönderi 4:5 / hikâye 9:16; Android AndroidPaylas + iOS köprüsü).
+30. [x] Rozetler: 22 rozet, bronz/gümüş/altın madalyon; çevrimiçi sayaçlar (seri, galibiyet, dev avcısı, hızlı mat, siyahla, gün serisi); oyuncu kartında ve Profilim'de vitrin; yeni rozet bildirimi → paylaşım kartı. Firestore kuralı yayınlandı.

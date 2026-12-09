@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Paylaşım kartı (inceleme / rozet) görselleri: önbellekteki paylas/ klasörü -->
+<paths>
+    <cache-path name="paylas" path="paylas/" />
+</paths>
