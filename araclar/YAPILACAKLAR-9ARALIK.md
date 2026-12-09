@@ -31,3 +31,14 @@ Durum: [ ] bekliyor, [~] sürüyor, [x] bitti
 - 11: iOS artık iPhone+iPad (TARGETED_DEVICE_FAMILY 1,2, iPad dört yön); dönmeyi oyun yönetir. TestFlight'ta çökme kaydı yoktu → büyük olasılıkla bellek yüzünden sayfa yeniden yükleniyordu; 3B çizim ~4,5 MP ile sınırlandı (yalnız iPad Pro boyu etkilenir). Yayında App Store'a iPad ekran görüntüleri gerekir.
 - 13: Telefonda kamera: düğmeler "Araçlar" altında, görüntü üstte şerit (dikey) / sağda (yatay).
 - 17: Sebep: sekme değişiminde her kart için ayrı düzen hesabı (offsetWidth). Tek hesaba indirildi; 6x yavaş CPU'da 300 ms → 76 ms.
+
+# Üçüncü liste — 9 Aralık 2026 (2.3.6 build 123 / APK denemesi)
+18. [x] Android tablette tahta analizinde anlatıcı konuşmadı (iOS'ta konuştu).
+19. [x] Çevrimiçi maç Android–iOS beraberlik: iOS −2, Android +2 puan aldı (kontrol: puan farkından mı?). → Değişiklik yok: Elo (K=24), puan farkına göre normal.
+20. [x] (Kamera açıkken) iOS telefon: üstteki notasyon+isim şeridi biraz daha yukarı.
+21. [x] (Kamera açıkken) iOS telefon altta büyük boşluk: alt menü düğmeleri en alta, alt notasyon şeridi tahtanın altındaki boşluğa.
+22. [x] (Kamera açıkken) 2B modunda tahtanın yanındaki rakamlar görünmüyor.
+23. [x] (Kamera açıkken) Android dikey 2B: üstteki şerit biraz yukarı (3B harika, alt idare eder).
+24. [x] (Kamera açıkken) notasyon+isim şeritleri (üst ve alt) daha basık/ince.
+25. [x] (Kamera açıkken, yatay) tahta kamera kutusunun hemen soluna gelsin (iOS + Android, 2B ve 3B).
+Not: 20–25 yalnız kamera açıkken; normal tahta düzenine dokunulmayacak.

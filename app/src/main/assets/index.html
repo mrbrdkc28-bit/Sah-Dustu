@@ -9324,14 +9324,22 @@ const Konus=(()=>{
              sessizce düşüyordu; o durumda Web Speech yedeğine geçiyoruz. */
           let hazir=true;
           try{ if(AndroidTTS.hazirMi) hazir=!!AndroidTTS.hazirMi(); }catch(e){}
+          /* 9 Aralık 2026: motor geç açılıyorsa bir kez daha dene; yine yoksa/Türkçe ses yoksa kullanıcıya söyle */
+          if(!hazir && !metin._tekrar){
+            const tekrar=new String(metin); tekrar._tekrar=true;
+            setTimeout(()=>{ if(nesil===n) this.oku(tekrar, dilKodu, cinsiyet, bitince); }, 1500);
+            return;
+          }
+          try{ const tr=!String(dilKodu||'tr').startsWith('en');
+               if(!hazir || (tr && AndroidTTS.turkceVarMi && !AndroidTTS.turkceVarMi())) ttsUyari(); }catch(e){}
           if(hazir){
             /* Nesil numarası utterance kimliği olarak gönderilir. Android
                QUEUE_FLUSH ile eski konuşmayı keserken ESKİ kimlikle "bitti"
                haberi yollar; kimlik karşılaştırması sayesinde bu haber yeni
                konuşmanın callback'ini erkenden tetikleyemez. */
             /* 4 parametreli sürüm yoksa (eski MainActivity) 3'lüye düşülür. */
-            try{ AndroidTTS.konus(metin, dilKodu||'tr-TR', cinsiyet==='kadin', String(n)); }
-            catch(e){ AndroidTTS.konus(metin, dilKodu||'tr-TR', cinsiyet==='kadin'); }
+            try{ AndroidTTS.konus(String(metin), dilKodu||'tr-TR', cinsiyet==='kadin', String(n)); }
+            catch(e){ AndroidTTS.konus(String(metin), dilKodu||'tr-TR', cinsiyet==='kadin'); }
             /* Güvenlik ağı: "bitti" haberi hiç gelmezse zincir kilitlenmesin */
             if(bitince) zamanlayici=setTimeout(()=>cbCalistir(n), sureTahmin(metin));
             return;
@@ -18958,6 +18966,8 @@ Object.assign(CEVM,{
 'Rakip görüntülü görüşmeyi kapattı':{en:'Your opponent ended the video chat',ru:'Соперник завершил видеочат',ar:'أنهى خصمك مكالمة الفيديو',fr:'Ton adversaire a mis fin à l\u2019appel vidéo',de:'Dein Gegner hat den Videochat beendet',it:'L\u2019avversario ha chiuso la videochiamata',zh:'对手结束了视频通话'},
 'İZLEYENLER':{en:'WATCHING',ru:'ЗРИТЕЛИ',ar:'المشاهدون',fr:'SPECTATEURS',de:'ZUSCHAUER',it:'SPETTATORI',zh:'观众'},
 'Araçlar':{en:'Tools',ru:'Инструменты',ar:'الأدوات',fr:'Outils',de:'Werkzeuge',it:'Strumenti',zh:'工具'},
+'Anlatıcı için cihazında uygun ses bulunamadı. Metin okuma ayarından Türkçe sesi indirebilirsin.':{en:'No suitable voice was found on your device for the narrator. You can download one in text-to-speech settings.',ru:'На устройстве нет подходящего голоса для диктора. Его можно скачать в настройках синтеза речи.',ar:'لم يُعثر على صوت مناسب للراوي على جهازك. يمكنك تنزيله من إعدادات تحويل النص إلى كلام.',fr:'Aucune voix adaptée au narrateur sur ton appareil. Tu peux en télécharger une dans les réglages de synthèse vocale.',de:'Auf deinem Gerät wurde keine passende Stimme für den Erzähler gefunden. Du kannst sie in den Sprachausgabe-Einstellungen laden.',it:'Nessuna voce adatta al narratore sul dispositivo. Puoi scaricarla nelle impostazioni di sintesi vocale.',zh:'设备上没有适合解说的语音。可在文字转语音设置中下载。'},
+'Ayarı aç':{en:'Open settings',ru:'Открыть настройки',ar:'فتح الإعدادات',fr:'Ouvrir les réglages',de:'Einstellungen öffnen',it:'Apri impostazioni',zh:'打开设置'},
 'Yeşim Mermer':{en:'Jade & Marble',ru:'Нефрит и мрамор',ar:'يشم ورخام',fr:'Jade et marbre',de:'Jade & Marmor',it:'Giada e marmo',zh:'翡翠与大理石'},
 'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.':{en:'Green jade against white marble; a realistic set with brass rings.',ru:'Зелёный нефрит против белого мрамора; реалистичный набор с латунными кольцами.',ar:'يشم أخضر مقابل رخام أبيض؛ طقم واقعي بحلقات نحاسية.',fr:'Jade vert contre marbre blanc ; un jeu réaliste cerclé de laiton.',de:'Grüne Jade gegen weißen Marmor; realistisches Set mit Messingringen.',it:'Giada verde contro marmo bianco; set realistico con anelli in ottone.',zh:'绿翡翠对白大理石；带黄铜环的写实棋子。'},
 'Akçaağaç & Ceviz':{en:'Maple & Walnut',ru:'Клён и орех',ar:'قيقب وجوز',fr:'Érable et noyer',de:'Ahorn & Nussbaum',it:'Acero e noce',zh:'枫木与胡桃木'},
@@ -22865,6 +22875,7 @@ const SOZLER=[
     try{
       const serit=document.getElementById('notSeritUst'), hud=document.getElementById('hud');
       if(!serit) return;
+      if(document.body.classList.contains('kmTelDikey')) return;   // kamera açıkken yerini kamera düzeni belirler
       if(!document.body.classList.contains('dikeyAktif') || !hud.classList.contains('acik')){ serit.style.top=''; return; }
       const sira=document.getElementById('sira');
       const alt=(sira||hud.querySelector('.hud-sol')).getBoundingClientRect().bottom;
@@ -23961,6 +23972,14 @@ body.kmTel.kmArac #hud .hud-sol{visibility:hidden}
 #kmArka{display:none;position:fixed;inset:0;z-index:63;background:rgba(4,5,9,.62)}
 body.kmTel.kmArac #kmArka{display:block}
 body.kmTel #kamPanel{padding:6px;gap:6px}
+body.kmTelDikey #kamPanel .kmUzak{aspect-ratio:16/10}
+body.kmTelDikey #kamPanel .kmBen{aspect-ratio:16/10}
+/* Kamera açıkken şeritler basık */
+body.kameraAcik.kmTel .notSerit{min-height:34px;padding:3px 8px;gap:8px;border-radius:10px}
+body.kameraAcik.kmTel .notSerit .osAv{width:24px;height:24px}
+body.kameraAcik.kmTel .notSerit .osAd{font-size:12px}
+body.kameraAcik.kmTel .notSerit .seritSaat{font-size:13px;padding:2px 8px}
+body.kmTelDikey #esirler{display:none!important}
 body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
 /* Gelen istek */
 #kamIstek{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-20px);z-index:99995;opacity:0;pointer-events:none;
@@ -24083,7 +24102,11 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
     if(yatay){
       const P=Math.round(tel ? Math.max(170, Math.min(230, W*0.26)) : Math.max(240, Math.min(440, W*0.26)));
       panel.style.width=P+'px'; panel.style.left=''; panel.style.right='12px'; panel.style.top=Math.min(ust, H*0.3)+'px';
-      kadrajUygula(Math.round(P/2+8));
+      /* Tahta, kamera kutusunun hemen soluna (9 Aralık 2026); sığmıyorsa eskisi gibi yarım panel kadar sola */
+      let dx=Math.round(P/2+8);
+      try{ camera.clearViewOffset(); const b=tahtaKutu(); const hedef=W-12-P-10;
+        dx=Math.round(b.x1-hedef); if(b.x0-dx<6) dx=Math.round(b.x0-6); }catch(e){}
+      kadrajUygula(dx);
     } else {
       /* Dikey: küçük yatay pencere, rakip şeridinin altındaki boşlukta sağda; tahta kaymaz, sürüklenerek taşınabilir */
       const P=Math.round(Math.max(230, Math.min(300, W*0.37)));
@@ -24099,26 +24122,51 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
       kadrajKaldir();
     }
   }
-  /* Telefon dikey: sıra göstergesinin altında tam genişlik görüntü şeridi; rakip şeridi altına iner, tahta biraz aşağı kayar */
-  let seritAsil=null;
+  /* Tahtanın ekrandaki kutusu (kadraj kaymasız): çerçeve köşeleri, 3B'de arka sıranın taş tepeleri de */
+  function tahtaKutu(kenar){
+    const duz=(typeof duzGorunum!=='undefined' && duzGorunum);
+    const W=innerWidth, H=innerHeight; let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;
+    const nokta=(x,y,z)=>{ const v=new THREE.Vector3(x,y,z).project(camera); const px=(v.x+1)/2*W, py=(1-v.y)/2*H;
+      x0=Math.min(x0,px); x1=Math.max(x1,px); y0=Math.min(y0,py); y1=Math.max(y1,py); };
+    const k=kenar||(duz?5.3:4.9);
+    for(const x of [-k,k]) for(const z of [-k,k]) nokta(x,0,z);
+    if(!duz) for(const x of [-4.4,4.4]) for(const z of [-4.4,4.4]) nokta(x,1.7,z);
+    return {x0,x1,y0,y1,duz};
+  }
+  /* Telefon dikey: üstte görüntü, altında ince rakip şeridi, tahta hemen altında, alt şerit tahtanın altında,
+     düğmeler en altta. 2B'de kenar rakamları sığsın diye tahta gerekiyorsa küçültülür. */
+  const telStil=[]; const stilKoy=(el,ad,deger)=>{ if(!el) return; if(!telStil.some(t=>t.el===el&&t.ad===ad)) telStil.push({el,ad,eski:el.style[ad]}); el.style[ad]=deger; };
   function telDikey(W,H){
+    document.body.classList.add('kmTelDikey');
     let ust=8;
     try{ for(const e of [document.querySelector('#hud .hud-sol'), arac]){ if(!e) continue; const r=e.getBoundingClientRect(); if(r.height>0) ust=Math.max(ust, r.bottom+6); } }catch(e){}
-    const P=W-16;
-    panel.style.width=P+'px'; panel.style.right=''; panel.style.left='8px'; panel.style.top=ust+'px';
-    const alt=panel.getBoundingClientRect().bottom;
-    const serit=document.getElementById('notSeritUst');
-    let kay=0;
-    if(serit && getComputedStyle(serit).display!=='none'){
-      if(seritAsil===null){ serit.style.top=''; seritAsil=serit.getBoundingClientRect().top; }
-      const yeni=Math.round(alt+6); serit.style.top=yeni+'px'; kay=Math.max(0, yeni-seritAsil);
-    } else kay=Math.max(0, alt-H*0.17);
-    kadrajUygula(0, -Math.min(kay, H*0.09));
+    panel.style.width=(W-16)+'px'; panel.style.right=''; panel.style.left='8px'; panel.style.top=ust+'px';
+    const pAlt=panel.getBoundingClientRect().bottom;
+    const su=document.getElementById('notSeritUst'), sa=document.getElementById('notSeritAlt'), np=document.getElementById('notPanel');
+    const gor=e=>e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0;
+    let tUst=pAlt+6;
+    if(gor(su)){ stilKoy(su,'top',Math.round(pAlt+5)+'px'); tUst=su.getBoundingClientRect().bottom+6; }
+    if(gor(np)){ stilKoy(np,'bottom','calc(env(safe-area-inset-bottom,0px) + 6px)'); stilKoy(np,'top','auto'); }
+    const npUst=gor(np) ? np.getBoundingClientRect().top : H-12;
+    const saH=gor(sa) ? sa.getBoundingClientRect().height : 0;
+    const tAltSinir=npUst-8-(saH?saH+6:0);
+    /* Sığdır: genişlik (2B rakamları dahil) ve yükseklik */
+    try{
+      camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
+      let b=tahtaKutu();
+      let z=Math.min(1, (W-6)/(b.x1-b.x0), (tAltSinir-tUst)/(b.y1-b.y0));
+      if(z<0.999){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
+      const dy=tUst-b.y0;                          // tahtanın tepesini şeridin altına getir
+      camera.setViewOffset(W, H, 0, -dy, W, H); kadrajVar=true;
+      if(gor(sa)){ stilKoy(sa,'bottom','auto'); stilKoy(sa,'top',Math.round(Math.min(b.y1+dy+6, tAltSinir+6))+'px'); }
+      if(typeof cizimIste==='function') cizimIste();
+    }catch(e){}
   }
+  let zoomVar=false;
   function seritGeri(){
-    const serit=document.getElementById('notSeritUst');
-    if(seritAsil!==null && serit) serit.style.top='';
-    seritAsil=null;
+    document.body.classList.remove('kmTelDikey');
+    while(telStil.length){ const t=telStil.pop(); try{ t.el.style[t.ad]=t.eski; }catch(e){} }
+    if(zoomVar){ zoomVar=false; try{ camera.zoom=1; camera.updateProjectionMatrix(); if(typeof cizimIste==='function') cizimIste(); }catch(e){} }
   }
   function kadrajUygula(dx, dy){
     try{
@@ -24295,6 +24343,30 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
   dugmeleriYaz();
   window.KameraGorusme={ kapat:()=>kapat(true), durum:()=>durum };
 })();
+</script>
+<style>
+#ttsUyari{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);transform:translateX(-50%);z-index:99990;width:min(92vw,380px);
+  display:flex;align-items:center;gap:10px;padding:12px 12px 12px 14px;border-radius:16px;background:rgba(14,16,24,.95);border:1px solid rgba(232,182,76,.5);
+  color:#efe9da;font:600 12.5px/1.4 Manrope,sans-serif;box-shadow:0 14px 36px rgba(0,0,0,.5)}
+#ttsUyari span{flex:1}
+#ttsUyari button{flex:0 0 auto;border:0;border-radius:16px;padding:8px 11px;font:800 12px Manrope,sans-serif;cursor:pointer}
+#ttsUyari .tuAc{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408}
+#ttsUyari .tuKapat{background:none;color:#b9b2a2;padding:8px 4px;font-size:16px}
+</style>
+<script>
+/* Anlatıcı konuşamıyor (9 Aralık 2026): Android'de metin okuma motoru hazır değil ya da Türkçe ses yok. Oturumda bir kez. */
+function ttsUyari(){
+  try{ if(sessionStorage.getItem('ttsUyari')) return; sessionStorage.setItem('ttsUyari','1'); }catch(e){}
+  const c=(typeof metniCevir==='function')?metniCevir:(x=>x);
+  const d=document.createElement('div'); d.id='ttsUyari';
+  d.innerHTML='<span></span><button type="button" class="tuAc"></button><button type="button" class="tuKapat">✕</button>';
+  d.querySelector('span').textContent=c('Anlatıcı için cihazında uygun ses bulunamadı. Metin okuma ayarından Türkçe sesi indirebilirsin.');
+  d.querySelector('.tuAc').textContent=c('Ayarı aç');
+  d.querySelector('.tuAc').onclick=()=>{ try{ AndroidTTS.ayarAc(); }catch(e){} d.remove(); };
+  d.querySelector('.tuKapat').onclick=()=>d.remove();
+  d.addEventListener('pointerdown', e=>e.stopPropagation());
+  document.body.appendChild(d); setTimeout(()=>{ if(d.isConnected) d.remove(); }, 12000);
+}
 </script>
 <style>
 /* Oyun isteği: kabul edenin ordu/arena seçimi daha büyük (9 Aralık 2026, sahibin isteği) */

@@ -829,6 +829,18 @@ class MainActivity : AppCompatActivity() {
             // JS tarafi Turkce ses verisinin varligini sorabilsin
             @JavascriptInterface
             fun turkceVarMi(): Boolean = trDilVar
+            /* 9 Aralik 2026: anlatici sessiz kalinca kullanici cihazin metin okuma ayarina gidebilsin */
+            @JavascriptInterface
+            fun ayarAc() {
+                runOnUiThread {
+                    val adaylar = listOf(Intent("com.android.settings.TTS_SETTINGS"),
+                        Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA),
+                        Intent(android.provider.Settings.ACTION_SETTINGS))
+                    for (i in adaylar) {
+                        try { i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(i); break } catch (t: Throwable) {}
+                    }
+                }
+            }
             @JavascriptInterface
             fun sesRaporu(): String { sesleriTara(); return sesRapor + "\nSON KULLANILAN: " + sonKullanilan }
 
