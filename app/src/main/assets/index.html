@@ -1885,6 +1885,10 @@ html[data-tema="fildisi"] #cevrimiciEkran #cvGirisBtn[style]{background:linear-g
 #istProfilBilgi{flex:1 1 auto;min-width:0}
 .cvLobiAyar{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:flex-end}
 .lobiBtn.izleBtn{background:rgba(62,207,110,.14);border-color:rgba(62,207,110,.5);color:#7fe3a3}
+/* İzle göze çarpsın (11 Aralık 2026, sahibin isteği): yeşil, yavaşça yanıp söner */
+.lobiBtn.izleBtn{background:rgba(62,207,110,.22);border-color:rgba(62,207,110,.85);color:#a6f2c1;animation:izleNabiz 1.4s ease-in-out infinite}
+@keyframes izleNabiz{0%,100%{box-shadow:0 0 0 0 rgba(62,207,110,0);background:rgba(62,207,110,.18)}50%{box-shadow:0 0 12px 2px rgba(62,207,110,.55);background:rgba(62,207,110,.38)}}
+body.azHareket .lobiBtn.izleBtn{animation:none}
 #izleEkran{position:fixed;inset:0;z-index:99990;background:radial-gradient(circle at 50% 20%,#1d2233,#0b0d13 70%);color:#EDE6D6;
   display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 20px;gap:10px;font-family:Manrope,sans-serif}
 #izleEkran .izUst{width:100%;max-width:520px;display:flex;align-items:center;gap:10px}
@@ -15690,6 +15694,10 @@ let _parcacikBirikim=0, _parcacikSon=0;
 ['pointerdown','pointermove','pointerup','touchstart','touchmove','touchend'].forEach(t=>
   addEventListener(t, ()=>{ cizimGerek=true; }, {passive:true, capture:true}));
 function cizimIste(){ cizimGerek=true; }
+/* Vezir mücevherleri yalnız hareket varken döner (11 Aralık 2026, pil): dokunuştan / taş hareketinden 3 sn sonra durur.
+   Dönerken tahta her karede çiziliyordu; hiçbir şey kıpırdamasa da ekran durmadan yeniden çiziliyordu. */
+let _sonHareket=0;
+['pointerdown','pointermove','touchstart'].forEach(t=>addEventListener(t, ()=>{ _sonHareket=performance.now(); }, {passive:true, capture:true}));
 /* ISINMA KORUMASI + YENİLEME HIZI (4 Ekim 2026)
    Android sıcaklık durumu "orta" (2) ve üstüne çıkınca parçacıklar kapanır, çizim
    60'a iner ve ekran modu sisteme bırakılır; soğuyunca (0-1) seçili kademeye dönülür. */
@@ -15830,7 +15838,8 @@ function dongu(){
   if(tasGrup){
     const nesil = tasGrup.userData ? tasGrup.userData.nesil : 0;
     if(nesil!==mucevherNesil) mucevherleriTopla();
-    if(mucevherler.length){
+    if(tweenVar || dizilmeVar) _sonHareket=_simdi;
+    if(mucevherler.length && _simdi-_sonHareket<3000){
       for(const ch of mucevherler) ch.rotation.y += dt*1.4;
       cizimIste();
     }
@@ -24263,7 +24272,10 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
   const ssDug=(sinif, ikon, ad, is)=>{ const b=document.createElement('button'); b.type='button'; b.className=sinif; b.title=c(ad); b.setAttribute('aria-label',c(ad));
     b.innerHTML=ikon+'<span>'+c(ad)+'</span>'; b.addEventListener('pointerdown', e=>e.stopPropagation()); b.onclick=e=>{ e.stopPropagation(); is(); }; solSira.appendChild(b); return b; };
   ssDug('kssMenu','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>','Menü',
-    ()=>{ document.body.classList.remove('kmArac'); const m=document.getElementById('btnMenu'); if(m) m.click(); });
+    ()=>{ document.body.classList.remove('kmArac');
+      /* Bilmeden basılıp oyundan çıkılmasın: dikeydeki gibi çıkış penceresi (devam / menüye dön / teslim) */
+      if(window.cikisPopAc && typeof oyunAktif!=='undefined' && oyunAktif && !oyunBitti) window.cikisPopAc('geri');
+      else { const m=document.getElementById('btnMenu'); if(m) m.click(); } });
   ssDug('kssYon', (typeof yonIkon!=='undefined'?yonIkon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="9" width="13" height="9" rx="1.5"/><path d="M14 4.5a7 7 0 0 1 6 6M17.5 3.5l-3.5 1 1 3.5"/></svg>'),'Döndür',
     ()=>{ const y=document.getElementById('yonBtn'); if(y) y.click(); });
   ssDug('kssArac', arac.querySelector('svg').outerHTML, 'Araçlar', ()=>arac.onclick({stopPropagation(){}}));
@@ -24317,6 +24329,9 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
     if(!document.body.classList.contains('kameraAcik')){ document.body.classList.remove('kmTel','kmArac'); seritGeri(); kadrajKaldir(); telIlk=true; return; }
     const W=innerWidth, H=innerHeight, yatay=W>H*1.05;
     const tel=Math.min(W,H)<600;
+    /* Yatay telefonda savaş sahnesi sürerken kadraj yeniden hesaplanmaz: yakın kamerayla ölçülen tahta kutusu saçma
+       kaydırma veriyordu (11 Aralık 2026). Sahne bitince sıradaki turda normale döner. Dikeye dokunulmadı (sahibin isteği). */
+    if(tel && yatay && document.body.classList.contains('sinema')) return;
     /* Telefonda kamera açılınca tahta kilitlenir; önceden oynatılmış açı kalmasın (10 Aralık 2026) */
     if(tel && telIlk){ telIlk=false; try{ kamHedef.set(0,0,0); kamYaw=oyuncuSiyahMi()?Math.PI:0;
       if(duzGorunum){ kamPitch=1.55; kamUzak=duzUzaklik(); } else { kamPitch=dikeyKamPitch(); kamUzak=uygunUzaklik(); } }catch(e){} }
@@ -24356,7 +24371,11 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
           let x=12, y=0, gen=150;
           if(np && np.classList.contains('acik') && np.getClientRects().length){
             let q=np.getBoundingClientRect();
-            if(q.bottom+8+SH > altSinir){ stilKoy(np,'maxHeight',Math.max(90, Math.round(altSinir-SH-8-q.top))+'px'); q=np.getBoundingClientRect(); }
+            if(q.bottom+8+SH > altSinir){ const mh=Math.max(90, Math.round(altSinir-SH-8-q.top))+'px';
+              if(np.style.maxHeight!==mh){ stilKoy(np,'maxHeight',mh);
+                /* Yükseklik değişince liste son hamlede kalsın (11 Aralık 2026) */
+                if(typeof gozdenGecir==='undefined' || gozdenGecir<0) for(const id of ['notListe','notListeS']){ const l=document.getElementById(id); if(l) l.scrollTop=l.scrollHeight; } }
+              q=np.getBoundingClientRect(); }
             x=Math.max(4,q.left); y=q.bottom+8; gen=Math.max(150, q.width);
           } else {
             let alt=60; for(const e of [hs, cs]){ if(e && (e===hs || e.classList.contains('acik'))){ const q=e.getBoundingClientRect(); if(q.height>0) alt=Math.max(alt, q.bottom); } }
