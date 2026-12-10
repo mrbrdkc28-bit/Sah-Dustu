@@ -1309,6 +1309,16 @@ class MainActivity : AppCompatActivity() {
                 // reklam SDK'sini baslatmak icin uygun an.
                 anaKuyruk.postDelayed({ reklamOnayiAl() }, 2000L)
             }
+            /* 10 Aralik 2026: arka plandayken Android sayfa islemini (bellek icin) oldurebiliyor; isleyici yoksa
+               uygulama tamamen cokup bastan aciliyordu. Artik etkinlik yeniden kurulur, sayfa yeniden yuklenir;
+               JS acilista yarim kalan cevrimici oyuna geri doner. */
+            override fun onRenderProcessGone(view: WebView?, detail: android.webkit.RenderProcessGoneDetail?): Boolean {
+                webViewYok = true
+                try { (view?.parent as? android.view.ViewGroup)?.removeView(view) } catch (t: Throwable) {}
+                try { view?.destroy() } catch (t: Throwable) {}
+                try { recreate() } catch (t: Throwable) {}
+                return true
+            }
         }
 
         // Dosya secici koprusu: <input type="file"> tiklaninca galeriyi ac (avatar fotografi)

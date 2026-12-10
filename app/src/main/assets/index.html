@@ -2790,6 +2790,8 @@ body:has(#son.acik) #hud,body:has(#son.acik) #notSeritUst,body:has(#son.acik) #n
   font:700 13px Manrope,sans-serif!important;letter-spacing:.02em}
 #notPanel.dikey .nbtn svg{width:17px;height:17px;vertical-align:0}
 #notPanel.dikey #nSona{width:44px;padding:0!important}
+#notPanel.dikey #nYonKm{width:44px;padding:0!important}
+#nYonKm svg{width:19px;height:19px}
 #notPanel.dikey .nbtn:active{transform:scale(.95)}
 body.dikeyAktif .notSerit.alt{bottom:calc(104px + env(safe-area-inset-bottom))}
 /* Şerit başlığı (SEN / RAKİP) kaydırınca kesik görünmesin: başlık sabit, hamleler kayar */
@@ -4097,6 +4099,12 @@ let fbAuth=null, fbDb=null, fbKullanici=null;
         misafirMod=false;
         if(typeof bulutIstYukle==='function') await bulutIstYukle();
         if(typeof otomatikGiris==='function') otomatikGiris();
+        /* 10 Aralık 2026 (sahibi buldu): uygulama arka planda kapatılıp yeniden açılınca süren çevrimiçi oyun kayboluyordu;
+           geri dönüş fonksiyonu yazılmış ama hiç çağrılmıyordu. Açılış perdesi bitince bir kez bakılır. */
+        if(!window._aktifOyunBakildi){ window._aktifOyunBakildi=true;
+          const bak=()=>setTimeout(()=>{ const hud=document.getElementById('hud');
+            if(hud && hud.classList.contains('acik')) return; aktifOyunaDonKontrol(); }, 900);
+          if(typeof perdeBittiginde==='function') perdeBittiginde(bak); else bak(); }
         try{ if(typeof bildirimTercihYaz==='function') bildirimTercihYaz(); }catch(e){}
         try{ if(typeof bildirimJetonuYaz==='function') bildirimJetonuYaz();
              if(typeof AndroidBildirim!=='undefined' && AndroidBildirim.uzakJeton) AndroidBildirim.uzakJeton(); }catch(e){}
@@ -7785,7 +7793,10 @@ async function hamleOyna(h, ai=false, uzaktan=false){
   if(cevrimiciAktif && !uzaktan){
     if(!ilkHamleYapildi){ ilkHamleYapildi=true; }
     Cevrimici.hamleGonder({from:h.from, to:h.to, terfi:h.terfi||null, sahne:(sahneAcik()?1:0),
-      kalan:(sureSecim>0 ? Math.max(0,Math.round(saatler[_renk]*1000)/1000) : null)});
+      kalan:(sureSecim>0 ? Math.max(0,Math.round(saatler[_renk]*1000)/1000) : null),
+      /* 10 Aralık 2026: uygulama kapanıp yeniden açılınca hamle listesi ve İKİ saat de geri gelsin */
+      liste:oyunKaydi.map(k=>k.notasyon).concat([_not]).join(' '),
+      saatler:(sureSecim>0 ? {w:Math.max(0,Math.round(saatler.w*1000)/1000), b:Math.max(0,Math.round(saatler.b*1000)/1000)} : null)});
   }
   const _oyuncuSkor = _analizVar ? Motor.skorla() : 0;
   let _kayit=null;
@@ -10034,7 +10045,7 @@ stage.addEventListener('pointerup',e=>{
 stage.addEventListener('pointercancel',e=>{ _basili=false; suruklendi=false; });
 stage.addEventListener('pointerleave',e=>{ _basili=false; });
 /* 2B'de tahta kilitli (28 Kasım 2026, sahibin isteği): döndürme, eğme, yakınlaştırma yok — tahta hep tam tepeden ve sabit */
-const kamKilitli=()=>!!duzGorunum || document.body.classList.contains('kameraAcik');   // kamera açıkken 3B de kilitli (10 Aralık 2026)
+const kamKilitli=()=>!!duzGorunum || (document.body.classList.contains('kameraAcik') && document.body.classList.contains('kmTel'));   // kamera açıkken 3B de kilitli (10 Aralık 2026)
 stage.addEventListener('wheel',e=>{ if(kamKilitli()) return; kamUzak=Math.min(28,Math.max(6,kamUzak+e.deltaY*.01)); });
 // Masaüstü: sağ tık veya orta tık sürükle ile kamera döndür
 let sagSurukle=false, sagX=0, sagY=0, sagYaw=0, sagPitch=0;
@@ -11757,8 +11768,28 @@ async function cevrimiciYenidenKur(aday){
   const rakipAd = aday.renk==='w' ? (v.siyahAd||'Rakip') : (v.beyazAd||'Rakip');
   sonIslenenHamleSayac = (v.sonHamle && v.sonHamle.sayac) ? v.sonHamle.sayac : 0;
   cevrimiciOyunBaslat(rakipAd);
-  // Şimdi tahtayı kaydedilen FEN'e getir (oyun ortasından devam)
-  if(v.fen){
+  /* Hamle listesi odada varsa oyunu baştan oynatarak kur: notasyon, inceleme ve son hamle işareti tam gelir (10 Aralık 2026) */
+  let listeKuruldu=false;
+  if(typeof v.hamleListe==='string' && v.hamleListe.trim()){
+    try{
+      const hamleler=v.hamleListe.trim().split(/\s+/);
+      Motor.reset(); oyunKaydi=[]; konumGecmisi=[]; let son=null;
+      for(const not of hamleler){
+        const h=Motor.legal(Motor.turn).find(m=>Motor.notasyon(m)===not); if(!h) break;
+        const renk=Motor.turn; Motor.yap(h); son=h;
+        oyunKaydi.push({no:oyunKaydi.length+1, notasyon:not, renk:renk, from:h.from, to:h.to, kalite:'', enIyiNot:'', oyuncuSkor:0, enIyiSkor:0, konumSkor:0});
+        konumKaydet();
+      }
+      if(!v.fen || Motor.fen().split(' ')[0]===String(v.fen).split(' ')[0]){
+        listeKuruldu=true;
+        taslariDiz(false); hudGuncelle();
+        if(typeof notasyonPaneliYaz==='function') notasyonPaneliYaz();
+        if(son) sonHamleGoster(son.from, son.to);
+      }
+    }catch(e){ console.log('hamle listesi kurulamadı:', e); }
+  }
+  // Liste yoksa (eski oda) ya da tutmadıysa tahtayı kaydedilen FEN'e getir (oyun ortasından devam)
+  if(!listeKuruldu && v.fen){
     try{
       Motor.fenYukle(v.fen);
       taslariDiz(false);       // tahtayı FEN'e göre yeniden diz
@@ -11766,6 +11797,17 @@ async function cevrimiciYenidenKur(aday){
       if(typeof notasyonPaneliYaz==='function') notasyonPaneliYaz();
     }catch(e){ console.log('FEN yükleme hatası:',e); }
   }
+  /* Son hamleyi yapanın kalan süresi odada saklı; en azından o saat doğru dönsün (10 Aralık 2026) */
+  /* Saatler: son hamle anındaki iki saat odada; sırası gelenin saati o andan beri işledi (rakibin telefonundaki gibi) */
+  try{ const sh=v.sonHamle;
+    if(sureSecim>0 && sh && (sh.oynayan==='w'||sh.oynayan==='b')){
+      const sirada = sh.oynayan==='w'?'b':'w';
+      if(v.saatler && typeof v.saatler.w==='number' && typeof v.saatler.b==='number'){
+        saatler[sh.oynayan]=Math.max(0, v.saatler[sh.oynayan]);
+        saatler[sirada]=Math.max(0, v.saatler[sirada] - Math.max(0, (Date.now()-(sh.sayac||Date.now()))/1000));
+      } else if(typeof sh.kalan==='number') saatler[sh.oynayan]=Math.max(0, sh.kalan);
+      saatYaz();
+    } }catch(e){}
   return true;
 }
 
@@ -13803,14 +13845,15 @@ function sonHamleGoster(from,to){
       const tex=new THREE.CanvasTexture(cv);
       const geo=new THREE.PlaneGeometry(0.98,0.98);
       // dolu iç parıltı + belirgin kenar (iki katman)
-      const dolu=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0.22,depthWrite:false}));
+      const dolu=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({transparent:true,opacity:0.5,depthWrite:false}));   // 10 Aralık 2026: .22 açık tahtalarda seçilmiyordu
       dolu.rotation.x=-Math.PI/2; dolu.renderOrder=2; g.add(dolu);
       const kenar=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:tex,transparent:true,opacity:0.9,depthWrite:false}));
       kenar.rotation.x=-Math.PI/2; kenar.renderOrder=3; g.add(kenar);
       sonHamleMesh=g;
     }
     if(!sonHamleMesh.parent) scene.add(sonHamleMesh);
-    const renk=new THREE.Color((aktifArena&&aktifArena.aksan)||'#C8A870');
+    /* Arena rengi (aksan) bazı tahtalarda kayboluyordu; her yerde seçilen sıcak sarı (10 Aralık 2026) */
+    const renk=new THREE.Color('#F2CC3D');   // her arenada ve 2B temada aynı belirgin sarı
     // Vurgu artık TEK kareyi (varış) işaretler — çift plakayı kalkış+varış olarak konumla
     const f=kareKonum(from), t=kareKonum(to);
     sonHamleMesh.children[0].material.color.copy(renk); // dolu iç (varış)
@@ -13825,6 +13868,15 @@ function sonHamleGoster(from,to){
     }
     sonHamleMesh.userData.kalkis.material.color.copy(renk);
     sonHamleMesh.userData.kalkis.position.set(f.x,0.02,f.z);
+    /* Kalkış karesi de dolu (yalnız silik çerçeve vardı); varıştan biraz soluk */
+    if(!sonHamleMesh.userData.kalkisDolu){
+      const d2=sonHamleMesh.children[0].clone(); d2.material=sonHamleMesh.children[0].material.clone(); d2.material.opacity=0.36;
+      sonHamleMesh.add(d2); sonHamleMesh.userData.kalkisDolu=d2;
+    }
+    sonHamleMesh.userData.kalkisDolu.material.color.copy(renk);
+    /* Sahnenin ton eşlemesi sarıyı soluklaştırıyordu: işaret düz renk çizilsin */
+    sonHamleMesh.children.forEach(c=>{ if(c.material && c.material.toneMapped!==false){ c.material.toneMapped=false; c.material.needsUpdate=true; } });
+    sonHamleMesh.userData.kalkisDolu.position.set(f.x,0.018,f.z);
     sonHamleMesh.visible=true;
     cizimIste();
     /* Varış karesinden dışa yayılan ışık dalgası: hamle "belli olsun" diye
@@ -17689,6 +17741,8 @@ const Cevrimici=(()=>{
         hamleSayi: firebase.firestore.FieldValue.increment(1),
       };
       if(guncelFen) guncelleme.fen = guncelFen; // yeniden bağlanma için tahta durumu
+      if(typeof h.liste==='string') guncelleme.hamleListe = h.liste;
+      if(h.saatler) guncelleme.saatler = h.saatler;
       await fbDb.collection('oyunlar').doc(odaId).update(guncelleme);
     }catch(e){ cevrimiciHata('Hamle gönderilemedi.'); }
   }
@@ -22927,6 +22981,9 @@ const SOZLER=[
     if(nm) nm.onclick=()=>window.cikisPopAc('menu');
   }
   const ay=document.querySelector('#btnSecenekler .sg svg');
+  /* Kamera açık telefonda üstteki Döndür "Araçlar" altında kalıyordu: alt sırada da bir kopyası (10 Aralık 2026) */
+  { const kd=document.createElement('button'); kd.id='nYonKm'; kd.type='button'; kd.className='nbtn'; kd.title='Döndür'; kd.setAttribute('aria-label','Döndür');
+    kd.innerHTML=yonIkon; kd.onclick=()=>{ const y=document.getElementById('yonBtn'); if(y) y.click(); }; kont.appendChild(kd); }
   vekil('nAyar','btnSecenekler', ay?ay.outerHTML:'<svg '+SV+'><circle cx="12" cy="12" r="3"/></svg>','Ayarlar',false);
   /* Rakip şeridi üst çubuğun (iki sıra) altına */
   function konumla(){
@@ -23411,7 +23468,18 @@ body.azHareket .modKutu.aktif::before,body.azHareket .modKutu.aktif::after{anima
     const r=kutu.getBoundingClientRect(), W=innerWidth, H=innerHeight;
     return 'inset('+Math.max(0,r.top)+'px '+Math.max(0,W-r.right)+'px '+Math.max(0,H-r.bottom)+'px '+Math.max(0,r.left)+'px round 18px)';
   }
+  /* Android (10 Aralık 2026, sahibin isteği): kutudan açılan clip-path animasyonu her karede yeniden boyatıyor, açılış kasıyordu.
+     Android'de yalnız saydamlık + kayma (ekran kartı yapar). iOS ve diğerlerinde eskisi gibi. */
+  const ANDROID=(typeof AndroidKopru!=='undefined');
   function genislet(el, kutu, bitti){
+    if(ANDROID){
+      el.style.clipPath='none'; el.style.transition='none'; el.style.opacity='0'; el.style.transform='translateY(22px)';
+      el.getBoundingClientRect();
+      el.style.transition='opacity .24s ease, transform .34s cubic-bezier(.2,.8,.2,1)';
+      requestAnimationFrame(()=>{ el.style.opacity='1'; el.style.transform='translateY(0)'; el.classList.add('gorunur');
+        setTimeout(()=>{ el.style.transform=''; el.style.transition=''; }, 360); if(bitti) setTimeout(bitti, 360); });
+      return;
+    }
     el.style.transition='none'; el.style.clipPath=kutuKirp(el, kutu);
     el.getBoundingClientRect();
     el.style.transition='';
@@ -23419,6 +23487,8 @@ body.azHareket .modKutu.aktif::before,body.azHareket .modKutu.aktif::after{anima
   }
   function daralt(el, kutu, bitti){
     el.classList.remove('gorunur');
+    if(ANDROID){ el.style.transition='opacity .18s ease, transform .2s ease'; el.style.opacity='0'; el.style.transform='translateY(16px)';
+      setTimeout(()=>{ try{ bitti(); }finally{ el.style.opacity=''; el.style.transform=''; el.style.transition=''; el.style.clipPath=''; } }, 200); return; }
     if(kutu && kutu.offsetParent){ el.style.clipPath=kutuKirp(el, kutu); setTimeout(bitti, 470); }
     else bitti();
   }
@@ -24043,6 +24113,17 @@ body.kameraAcik.kmTel .notSerit .osAv{width:24px;height:24px}
 body.kameraAcik.kmTel .notSerit .osAd{font-size:12px}
 body.kameraAcik.kmTel .notSerit .seritSaat{font-size:13px;padding:2px 8px}
 body.kmTelDikey #esirler{display:none!important}
+/* 10 Aralık 2026: kamera açık telefonda sıra hapı yok (son hamle tahtada belli), Döndür alt sırada, Ayarlar kameranın üstünde */
+/* Yatay telefon (10 Aralık 2026): karşı taraf ve kendi görüntüm eşit boyda alt alta, düğmeler en altta tek sıra; panel aşağıya kadar uzar */
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{display:grid;grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto;bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel .kmUzak{aspect-ratio:auto;height:100%;min-height:0}
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel .kmAlt{display:contents}
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel .kmBen{aspect-ratio:auto;width:100%;height:100%;min-height:0;flex:none;border-radius:12px}
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel .kmDug{justify-content:center;flex-wrap:nowrap;gap:10px}
+#nYonKm{display:none}
+body.kameraAcik.kmTel #nYonKm{display:flex}
+body.kameraAcik.kmTel #hud #sira{display:none!important}
+body.kameraAcik.kmTel #secenekModal{z-index:70!important}
 body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
 /* Gelen istek */
 #kamIstek{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-20px);z-index:99995;opacity:0;pointer-events:none;
@@ -24149,10 +24230,14 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
   function bekleYaz(t){ panel.querySelector('.kmBekle span').textContent=c(t); }
 
   // ---- Yerleşim: yatayda sağ panel + tahta sola; dikeyde yüzen pencere ----
+  let telIlk=true;
   function yerlestir(){
-    if(!document.body.classList.contains('kameraAcik')){ document.body.classList.remove('kmTel','kmArac'); seritGeri(); kadrajKaldir(); return; }
+    if(!document.body.classList.contains('kameraAcik')){ document.body.classList.remove('kmTel','kmArac'); seritGeri(); kadrajKaldir(); telIlk=true; return; }
     const W=innerWidth, H=innerHeight, yatay=W>H*1.05;
     const tel=Math.min(W,H)<600;
+    /* Telefonda kamera açılınca tahta kilitlenir; önceden oynatılmış açı kalmasın (10 Aralık 2026) */
+    if(tel && telIlk){ telIlk=false; try{ kamHedef.set(0,0,0); kamYaw=oyuncuSiyahMi()?Math.PI:0;
+      if(duzGorunum){ kamPitch=1.55; kamUzak=duzUzaklik(); } else { kamPitch=dikeyKamPitch(); kamUzak=uygunUzaklik(); } }catch(e){} }
     document.body.classList.toggle('kmYuzen', !yatay);
     document.body.classList.toggle('kmTel', tel);
     try{ arac.querySelector('span').textContent=c('Araçlar'); }catch(e){}
@@ -24231,34 +24316,19 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
     /* Sığdır: genişlik (2B rakamları dahil) ve yükseklik */
     try{
       camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
-      /* 3B: genişlik doluyken altta boşluk kalıyorsa kamera biraz daha tepeden baksın, tahta boyca büyüsün (10 Aralık 2026).
-         Sinematik sahne vb. kamerayı oynatıyorsa (açı ne tabanda ne bizim son değerimizde) dokunulmaz. */
-      if(!duzGorunum && typeof dikeyKamPitch==='function'){
-        const taban=dikeyKamPitch();
-        if(Math.abs(kamPitch-taban)<0.002 || (pitchSon!==null && Math.abs(kamPitch-pitchSon)<0.002)){
-          const ol=[];
-          for(let p=taban; p<=1.15+1e-6; p+=0.02){
-            kamPitch=p; kameraGuncelle(); camera.updateMatrixWorld(true);
-            const q=tahtaKutu(); ol.push([p, Math.min(1.35, (W-6)/(q.x1-q.x0), (tAltSinir-tUst)/(q.y1-q.y0))]);
-          }
-          const enS=Math.max(...ol.map(x=>x[1])); let enP=taban;
-          for(const [p,sk] of ol) if(sk>=enS*0.985) enP=p;   // en büyük tahtayı veren en dik açı: boşluk kalmaz
-          kamPitch=enP; pitchSon=enP; kameraGuncelle(); camera.updateMatrixWorld(true);
-        }
-      }
       let b=tahtaKutu();
       let z=Math.min(1.35, (W-6)/(b.x1-b.x0), (tAltSinir-tUst)/(b.y1-b.y0));   // boş yer varsa büyür
       if(Math.abs(z-1)>0.001){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
-      const dy=tUst-b.y0;                          // tahtanın tepesini şeridin altına getir
+      /* 10 Aralık 2026: alt şerit en alttaki düğme sırasının hemen üstünde sabit; tahta iki şerit arasında ortalanır */
+      const dy=Math.max(tUst-b.y0, (tUst+tAltSinir)/2-(b.y0+b.y1)/2);
       camera.setViewOffset(W, H, 0, -dy, W, H); kadrajVar=true;
-      if(gor(sa)){ stilKoy(sa,'bottom','auto'); stilKoy(sa,'top',Math.round(Math.min(b.y1+dy+6, tAltSinir+6))+'px'); }
+      if(gor(sa)){ stilKoy(sa,'bottom','auto'); stilKoy(sa,'top',Math.round(tAltSinir+6)+'px'); }
       if(typeof cizimIste==='function') cizimIste();
     }catch(e){}
   }
-  let zoomVar=false, pitchSon=null;
+  let zoomVar=false;
   function seritGeri(){
     document.body.classList.remove('kmTelDikey');
-    if(pitchSon!==null){ try{ if(Math.abs(kamPitch-pitchSon)<0.002 && !duzGorunum) kamPitch=dikeyKamPitch(); }catch(e){} pitchSon=null; }
     while(telStil.length){ const t=telStil.pop(); try{ t.el.style[t.ad]=t.eski; }catch(e){} }
     if(zoomVar){ zoomVar=false; try{ camera.zoom=1; camera.updateProjectionMatrix(); if(typeof cizimIste==='function') cizimIste(); }catch(e){} }
   }
