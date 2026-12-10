@@ -11798,8 +11798,14 @@ async function cevrimiciYenidenKur(aday){
     }catch(e){ console.log('FEN yükleme hatası:',e); }
   }
   /* Son hamleyi yapanın kalan süresi odada saklı; en azından o saat doğru dönsün (10 Aralık 2026) */
-  /* Saatler: son hamle anındaki iki saat odada; sırası gelenin saati o andan beri işledi (rakibin telefonundaki gibi) */
-  try{ const sh=v.sonHamle;
+  cvSaatOdadan(v);
+  return true;
+}
+
+
+/* Saatler: son hamle anındaki iki saat odada; sırası gelenin saati o andan beri işledi (rakibin telefonundaki gibi) */
+function cvSaatOdadan(v){
+  try{ const sh=v && v.sonHamle;
     if(sureSecim>0 && sh && (sh.oynayan==='w'||sh.oynayan==='b')){
       const sirada = sh.oynayan==='w'?'b':'w';
       if(v.saatler && typeof v.saatler.w==='number' && typeof v.saatler.b==='number'){
@@ -11808,10 +11814,14 @@ async function cevrimiciYenidenKur(aday){
       } else if(typeof sh.kalan==='number') saatler[sh.oynayan]=Math.max(0, sh.kalan);
       saatYaz();
     } }catch(e){}
-  return true;
 }
-
-
+/* Öne dönüşte çevrimiçi oyunu odayla eşitle: bittiyse sonuç (puan + istatistik) bende de işlenir, sürüyorsa saatler odadan */
+document.addEventListener('visibilitychange', async ()=>{
+  if(document.hidden || !cevrimiciAktif || oyunBitti || !(Cevrimici && Cevrimici.tazele)) return;
+  const v=await Cevrimici.tazele(); if(!v || !cevrimiciAktif || oyunBitti) return;
+  try{ cevrimiciGuncelle(v); }catch(e){}
+  if(!oyunBitti && v.durum==='oynaniyor' && v.sonHamle && (v.hamleSayi||0)===cvHamleSayisi()) cvSaatOdadan(v);
+});
 /* Çevrimiçi oyunda yapılan hamle sayısı. Yeniden bağlanınca yerel kayıt boş olduğu için odadaki sayı da okunur. */
 function cvHamleSayisi(){
   const v=(typeof Cevrimici!=='undefined' && Cevrimici.veri) || {};
@@ -16901,9 +16911,45 @@ async function bulutIstYukle(){
       catch(e){ console.log('e-posta arama anahtari kaydedilemedi',e); }
     }
     if(bulutIst.acikOda && !(typeof cevrimiciAktif!=='undefined' && cevrimiciAktif)){
-      puanIsle(bulutIst.acikOda, false).then(dg=>{ if(dg!==null){ bulutIstKaydet(); girisDurumGuncelle(); } });
+      kacanSonucIsle(bulutIst.acikOda);
     }
   }catch(e){ console.log('istatistik yükleme hatası',e); }
+}
+/* Uygulama kapalıyken biten çevrimiçi oyun (10 Aralık 2026): eskiden yalnız puan işleniyordu, istatistik ve son oyunlar
+   hiç yazılmıyordu. Oyun bu sefer hâlâ sürüyorsa (rakip henüz bitirmediyse) birkaç dakika boyunca yeniden bakılır.
+   Sayım kaydı (oyunlar/{oda}/sayim/{uid}) varsa oyun zaten işlenmiştir: hiçbir şey yapılmaz. */
+async function kacanSonucIsle(oda, deneme){
+  deneme=deneme||0;
+  if(!fbDb||!fbKullanici||misafirMod||!oda) return;
+  try{
+    if(typeof cevrimiciAktif!=='undefined' && cevrimiciAktif && Cevrimici.odaId===oda) return;   // oyuna geri dönüldü: sonucu oyun işler
+    const odaRef=fbDb.collection('oyunlar').doc(oda), uid=fbKullanici.uid;
+    if((await odaRef.collection('sayim').doc(uid).get()).exists) return;
+    const s=await odaRef.get(); if(!s.exists) return;
+    const v=s.data()||{};
+    if(v.durum==='oynaniyor'){ if(deneme<10) setTimeout(()=>kacanSonucIsle(oda, deneme+1), 30000); return; }
+    if(v.durum!=='bitti' || ((v.hamleSayi||0)<2 && v.sonucTip!=='berabere')) return;
+    const renk = v.beyaz===uid ? 'w' : (v.siyah===uid ? 'b' : null); if(!renk) return;
+    const sonuc = v.kazanan==null ? 'B' : (v.kazanan===renk ? 'G' : 'M');
+    const dg=await puanIsle(oda, false);
+    if(dg===null) return;   // sayılamadı (ya da başka yerde sayıldı): istatistiğe de dokunma
+    const rOn=renk==='w'?'beyaz':'siyah';
+    bulutIst.oyun=(bulutIst.oyun||0)+1; bulutIst[rOn+'Oyun']=(bulutIst[rOn+'Oyun']||0)+1;
+    if(sonuc==='G'){ bulutIst.galibiyet=(bulutIst.galibiyet||0)+1; bulutIst[rOn+'Galibiyet']=(bulutIst[rOn+'Galibiyet']||0)+1;
+      bulutIst.anlikSeri=(bulutIst.anlikSeri||0)+1; if(bulutIst.anlikSeri>(bulutIst.enIyiSeri||0)) bulutIst.enIyiSeri=bulutIst.anlikSeri; }
+    else if(sonuc==='B'){ bulutIst.beraberlik=(bulutIst.beraberlik||0)+1; bulutIst[rOn+'Beraberlik']=(bulutIst[rOn+'Beraberlik']||0)+1; bulutIst.anlikSeri=0; }
+    else { bulutIst.maglubiyet=(bulutIst.maglubiyet||0)+1; bulutIst[rOn+'Maglubiyet']=(bulutIst[rOn+'Maglubiyet']||0)+1; bulutIst.anlikSeri=0; }
+    if(!Array.isArray(bulutIst.sonOyunlar)) bulutIst.sonOyunlar=[];
+    const hamleler=(typeof v.hamleListe==='string' && v.hamleListe.trim()) ? v.hamleListe.trim().split(/\s+/) : [];
+    bulutIst.sonOyunlar.unshift({sonuc, renk, hamle:hamleler.length||(v.hamleSayi||0), puanDegisim:dg, tarih:v.bitisZamani||Date.now(), hamleler,
+      rk:'o', rAd:(renk==='w'?v.siyahAd:v.beyazAd)||'Rakip', rUid:(renk==='w'?v.siyah:v.beyaz)||''});
+    if(bulutIst.sonOyunlar.length>20) bulutIst.sonOyunlar=bulutIst.sonOyunlar.slice(0,20);
+    try{ if(typeof cvRozetIstat==='function') cvRozetIstat(sonuc, ''); }catch(e){}
+    try{ basarimKontrol(); }catch(e){}
+    bulutIstKaydet(); girisDurumGuncelle();
+    try{ anlatimGoster(sonuc==='G' ? 'Yarım kalan çevrimiçi oyunu kazandın ('+(dg>=0?'+':'')+dg+')'
+      : sonuc==='B' ? 'Yarım kalan çevrimiçi oyun berabere bitti' : 'Yarım kalan çevrimiçi oyunu kaybettin ('+dg+')'); }catch(e){}
+  }catch(e){ console.log('kaçan sonuç', e); }
 }
 async function bulutIstKaydet(){
   if(!fbDb||!fbKullanici||misafirMod) return;
@@ -17789,6 +17835,17 @@ const Cevrimici=(()=>{
     }catch(e){ console.log('aktifOyunBul hatası:',e); return null; }
   }
 
+  /* Öne dönünce odayı sunucudan taze oku ve dinleyiciyi yeniden kur (10 Aralık 2026): Android'de arka plandan dönüşte
+     dinleyici geç toparlanıyor, rakipte biten oyun bende sürüyor görünüyordu. */
+  async function tazele(){
+    if(!odaId || !hazirMi()) return null;
+    try{
+      const s=await fbDb.collection('oyunlar').doc(odaId).get({source:'server'});
+      if(!s.exists) return null;
+      oyunVerisi=s.data(); odaDinle(odaId);
+      return oyunVerisi;
+    }catch(e){ return null; }
+  }
   // ---- AKTİF OYUNA YENİDEN BAĞLAN ----
   async function yenidenBaglan(aday){
     if(!aday || !hazirMi()) return false;
@@ -18083,7 +18140,7 @@ const Cevrimici=(()=>{
     arkadaslariAl, arkadasSil, oyunDavetGonder, davetleriDinle, davetDinlemeyiDurdur,
     davetSil, kisaEtiket, davetHatasi,
     isteklerıDinle, istekDinlemeyiDurdur,
-    aktifOyunBul, yenidenBaglan,
+    aktifOyunBul, yenidenBaglan, tazele,
     kalpBaslat, kalpDurdur, terkSonucBildir,
     sohbetGonder, beraberTeklif, beraberYanit,
     get odaId(){return odaId}, get benimRenk(){return benimRenk},
@@ -24125,6 +24182,21 @@ body.kameraAcik.kmTel #nYonKm{display:flex}
 body.kameraAcik.kmTel #hud #sira{display:none!important}
 body.kameraAcik.kmTel #secenekModal{z-index:70!important}
 body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
+/* Yatay telefon (10 Aralık 2026, 2. tur): Menü · Döndür · Araçlar notasyonun altında ayrı sırada; sağ üst boşalır,
+   kamera paneli en üstten başlar; karşı tarafın görüntüsü kalan alanı doldurur, kendi görüntüm sabit boyda */
+#kmSolSira{display:none}
+body.kameraAcik.kmTel:not(.kmYuzen) #kmSolSira{display:flex;position:fixed;z-index:62;gap:6px;padding:5px;border-radius:14px;box-sizing:border-box;
+  background:rgba(12,14,22,.82);border:1px solid rgba(232,182,76,.35)}
+#kmSolSira button{flex:1 1 0;min-width:0;height:40px;border-radius:11px;border:1px solid rgba(232,182,76,.3);background:rgba(255,255,255,.04);color:#F2D79A;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;cursor:pointer;font:700 9px Manrope,sans-serif;letter-spacing:.02em}
+#kmSolSira button svg{width:17px;height:17px}
+#kmSolSira button:active{transform:scale(.94)}
+body.kmArac #kmSolSira .kssArac{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408;border-color:transparent}
+body.kameraAcik.kmTel:not(.kmYuzen) #btnAraclar,body.kameraAcik.kmTel:not(.kmYuzen) #nYonKm{display:none!important}
+body.kameraAcik.kmTel:not(.kmYuzen) #btnMenu{display:none!important}
+body.kameraAcik.kmTel.kmArac:not(.kmYuzen) #hud .hud-sag,body.kameraAcik.kmTel.kmArac:not(.kmYuzen) #hudOrta,body.kameraAcik.kmTel.kmArac:not(.kmYuzen) #gizleBtn{translate:0 0}
+body.kameraAcik.kmTel.kmArac:not(.kmYuzen) #kmSolSira{z-index:66}
+body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 108px auto}
 /* Gelen istek */
 #kamIstek{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 70px);transform:translate(-50%,-20px);z-index:99995;opacity:0;pointer-events:none;
   display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:18px;min-width:min(92vw,360px);max-width:92vw;
@@ -24186,6 +24258,16 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
   const arac=document.createElement('button'); arac.type='button'; arac.id='btnAraclar';
   arac.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span></span>';
   document.body.appendChild(arac);
+  /* Yatay telefon sol sırası: Menü · Döndür · Araçlar */
+  const solSira=document.createElement('div'); solSira.id='kmSolSira';
+  const ssDug=(sinif, ikon, ad, is)=>{ const b=document.createElement('button'); b.type='button'; b.className=sinif; b.title=c(ad); b.setAttribute('aria-label',c(ad));
+    b.innerHTML=ikon+'<span>'+c(ad)+'</span>'; b.addEventListener('pointerdown', e=>e.stopPropagation()); b.onclick=e=>{ e.stopPropagation(); is(); }; solSira.appendChild(b); return b; };
+  ssDug('kssMenu','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg>','Menü',
+    ()=>{ document.body.classList.remove('kmArac'); const m=document.getElementById('btnMenu'); if(m) m.click(); });
+  ssDug('kssYon', (typeof yonIkon!=='undefined'?yonIkon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="2.5" y="9" width="13" height="9" rx="1.5"/><path d="M14 4.5a7 7 0 0 1 6 6M17.5 3.5l-3.5 1 1 3.5"/></svg>'),'Döndür',
+    ()=>{ const y=document.getElementById('yonBtn'); if(y) y.click(); });
+  ssDug('kssArac', arac.querySelector('svg').outerHTML, 'Araçlar', ()=>arac.onclick({stopPropagation(){}}));
+  document.body.appendChild(solSira);
   const arka=document.createElement('div'); arka.id='kmArka'; document.body.appendChild(arka);
   const aracKapat=()=>document.body.classList.remove('kmArac');
   arac.addEventListener('pointerdown', e=>e.stopPropagation());
@@ -24246,7 +24328,8 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
     let ust=70;
     try{ const hb=[...document.querySelectorAll('#hud .hud-sag button, #gizleBtn')].filter(b=>b.offsetParent && b.getBoundingClientRect().height>0);
       if(hb.length) ust=Math.max(...hb.map(b=>b.getBoundingClientRect().bottom))+10; }catch(e){}
-    if(tel){ try{ const r=arac.getBoundingClientRect(); if(r.height>0) ust=Math.max(ust, r.bottom+8); }catch(e){} }
+    if(tel && !yatay){ try{ const r=arac.getBoundingClientRect(); if(r.height>0) ust=Math.max(ust, r.bottom+8); }catch(e){} }
+    if(tel && yatay) ust=10;
     if(yatay){
       const P=Math.round(tel ? Math.max(170, Math.min(230, W*0.26)) : Math.max(240, Math.min(440, W*0.26)));
       panel.style.width=P+'px'; panel.style.left=''; panel.style.right='12px'; panel.style.top=Math.min(ust, H*0.3)+'px';
@@ -24267,7 +24350,20 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
             let alt=0; for(const e of [hs, cs]){ if(e && (e===hs || e.classList.contains('acik'))){ const q=e.getBoundingClientRect(); if(q.height>0) alt=Math.max(alt, q.bottom); } }
             const q=np.getBoundingClientRect();
             if(alt && q.top < alt+8){ stilKoy(np,'top',Math.round(alt+10)+'px'); stilKoy(np,'transform','none'); stilKoy(np,'maxHeight',Math.max(120, Math.round(H-alt-60))+'px'); }
-          } }catch(e){}
+          }
+          /* Menü · Döndür · Araçlar sırası notasyonun altında; sığmazsa notasyon kısalır */
+          const SH=52, altSinir=H-34;
+          let x=12, y=0, gen=150;
+          if(np && np.classList.contains('acik') && np.getClientRects().length){
+            let q=np.getBoundingClientRect();
+            if(q.bottom+8+SH > altSinir){ stilKoy(np,'maxHeight',Math.max(90, Math.round(altSinir-SH-8-q.top))+'px'); q=np.getBoundingClientRect(); }
+            x=Math.max(4,q.left); y=q.bottom+8; gen=Math.max(150, q.width);
+          } else {
+            let alt=60; for(const e of [hs, cs]){ if(e && (e===hs || e.classList.contains('acik'))){ const q=e.getBoundingClientRect(); if(q.height>0) alt=Math.max(alt, q.bottom); } }
+            y=alt+10;
+          }
+          solSira.style.left=Math.round(x)+'px'; solSira.style.top=Math.round(Math.min(y, altSinir-SH))+'px'; solSira.style.width=Math.round(Math.min(gen, Math.max(150, solBos-16)))+'px';
+        }catch(e){}
       }
     } else {
       /* Dikey: küçük yatay pencere, rakip şeridinin altındaki boşlukta sağda; tahta kaymaz, sürüklenerek taşınabilir */
@@ -24317,10 +24413,19 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
     try{
       camera.clearViewOffset(); camera.zoom=1; camera.updateProjectionMatrix();
       let b=tahtaKutu();
-      let z=Math.min(1.35, (W-6)/(b.x1-b.x0), (tAltSinir-tUst)/(b.y1-b.y0));   // boş yer varsa büyür
-      if(Math.abs(z-1)>0.001){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
-      /* 10 Aralık 2026: alt şerit en alttaki düğme sırasının hemen üstünde sabit; tahta iki şerit arasında ortalanır */
-      const dy=Math.max(tUst-b.y0, (tUst+tAltSinir)/2-(b.y0+b.y1)/2);
+      /* 3B (10 Aralık 2026, 2. tur): tahta kamera kapalıykenki yakınlıkta ve yerinde kalır; yalnız üstteki şeride
+         değiyorsa aşağı kayar, alttaki şeride taşacaksa ancak o kadar küçülür. 2B: boş yer varsa büyür, iki şerit arasında ortalanır. */
+      let z, dy;
+      if(!b.duz){
+        z=Math.min(1, (tAltSinir-tUst)/(b.y1-b.y0));
+        if(Math.abs(z-1)>0.001){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
+        dy=Math.max(0, tUst-b.y0); if(b.y1+dy>tAltSinir) dy=Math.max(tUst-b.y0, tAltSinir-b.y1);
+      } else {
+        z=Math.min(1.35, (W-6)/(b.x1-b.x0), (tAltSinir-tUst)/(b.y1-b.y0));   // boş yer varsa büyür
+        if(Math.abs(z-1)>0.001){ camera.zoom=z; camera.updateProjectionMatrix(); b=tahtaKutu(); zoomVar=true; }
+        /* 10 Aralık 2026: alt şerit en alttaki düğme sırasının hemen üstünde sabit; tahta iki şerit arasında ortalanır */
+        dy=Math.max(tUst-b.y0, (tUst+tAltSinir)/2-(b.y0+b.y1)/2);
+      }
       camera.setViewOffset(W, H, 0, -dy, W, H); kadrajVar=true;
       if(gor(sa)){ stilKoy(sa,'bottom','auto'); stilKoy(sa,'top',Math.round(tAltSinir+6)+'px'); }
       if(typeof cizimIste==='function') cizimIste();
@@ -24355,14 +24460,26 @@ body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
   // ---- Medya ----
   async function medyaAl(){
     if(yerel) return yerel;
+    /* Telefonda pil için (10 Aralık 2026): 480x360, 15 kare/sn — yüz görüntüsünde fark az, kamera + kodlama yükü yarıya yakın */
+    const telMi=Math.min(innerWidth, innerHeight)<600;
     yerel = await navigator.mediaDevices.getUserMedia({
-      video:{ facingMode:'user', width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30} },
+      video: telMi ? { facingMode:'user', width:{ideal:480}, height:{ideal:360}, frameRate:{ideal:15, max:15} }
+                   : { facingMode:'user', width:{ideal:640}, height:{ideal:480}, frameRate:{ideal:24, max:30} },
       audio:{ echoCancellation:true, noiseSuppression:true, autoGainControl:true } });
     mikAcik=true; kamAcik=true;
     benV.srcObject=yerel; benV.play().catch(()=>{});
     dugmeleriYaz();
     return yerel;
   }
+  /* Uygulama arka plandayken kendi görüntüm gönderilmez (ses sürer); dönünce kamera kapatılmadıysa kendiliğinden açılır */
+  let arkaDurdu=false;
+  document.addEventListener('visibilitychange', ()=>{
+    try{
+      const v=yerel && yerel.getVideoTracks()[0]; if(!v) return;
+      if(document.hidden){ if(kamAcik && v.enabled){ v.enabled=false; arkaDurdu=true; } }
+      else if(arkaDurdu){ arkaDurdu=false; if(kamAcik) v.enabled=true; }
+    }catch(e){}
+  });
   function panelAc(){
     document.body.classList.add('kameraAcik');
     panel.querySelector('.kmAd').textContent=rakipAdi();
