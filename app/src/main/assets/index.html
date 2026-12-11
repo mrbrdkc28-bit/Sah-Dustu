@@ -17695,7 +17695,8 @@ const Cevrimici=(()=>{
     }
     const prof={};
     ids.forEach(id=>{ if(_lobiProf[id]) prof[id]=_lobiProf[id].v; });
-    return ids.filter(id=>prof[id] && !prof[id].lobiGizli).map(id=>({
+    await engelYukle();
+    return ids.filter(id=>prof[id] && !prof[id].lobiGizli && !engelliMi(id)).map(id=>({
       uid:id, ad:prof[id].kullaniciAdi||'Oyuncu', puan:prof[id].puan||800, ulke:prof[id].ulke||'',
       foto:prof[id].avatarFoto||'', avatar:prof[id].avatar||'',
       son:son[id], cevrimici:(simdi-son[id])<5*60000, oyunda:oyunda[id] && (simdi-son[id])<5*60000,
@@ -17949,7 +17950,8 @@ const Cevrimici=(()=>{
     try{
       const snap=await fbDb.collection('oyuncular').doc(fbKullanici.uid)
         .collection('istekler').limit(30).get();
-      const r=[]; snap.forEach(d=>r.push({uid:d.id, ...(d.data()||{})}));
+      await engelYukle();
+      const r=[]; snap.forEach(d=>{ if(engelliMi(d.id)){ try{ d.ref.delete(); }catch(e){} return; } r.push({uid:d.id, ...(d.data()||{})}); });
       return r;
     }catch(e){ return []; }
   }
@@ -18003,6 +18005,35 @@ const Cevrimici=(()=>{
     }catch(e){ return false; }
   }
 
+  /* ---- ENGELLEME (11 Aralık 2026, mağaza kuralı: kullanıcılar birbirini engelleyebilmeli) ----
+     Liste kendi özel belgemizde: oyuncular/{ben}/ozel/engel {liste:[uid]} (kural zaten yalnız sahibine açık, yeni kural
+     gerekmez). Engellenenden gelen arkadaşlık istekleri ve oyun davetleri sessizce silinir, lobide görünmez, arkadaşlık biter. */
+  let engelSet=new Set(), engelYuklendi=null;
+  async function engelYukle(){
+    if(!hazirMi()) return engelSet;
+    if(engelYuklendi===fbKullanici.uid) return engelSet;
+    try{ const d=await fbDb.collection('oyuncular').doc(fbKullanici.uid).collection('ozel').doc('engel').get();
+      const l=(d.exists && Array.isArray((d.data()||{}).liste)) ? d.data().liste : []; engelSet=new Set(l); engelYuklendi=fbKullanici.uid; }catch(e){}
+    return engelSet;
+  }
+  function engelliMi(uid){ return !!uid && engelSet.has(uid); }
+  async function engelle(uid){
+    if(!hazirMi() || !uid) return false;
+    await engelYukle(); engelSet.add(uid);
+    try{ await fbDb.collection('oyuncular').doc(fbKullanici.uid).collection('ozel').doc('engel').set({liste:[...engelSet].slice(-500)}); }catch(e){ return false; }
+    try{ await arkadasSil(uid); }catch(e){}
+    try{ await fbDb.collection('oyuncular').doc(fbKullanici.uid).collection('istekler').doc(uid).delete(); }catch(e){}
+    return true;
+  }
+  async function raporGonder(uid, ad, tur){
+    if(!hazirMi() || !uid) return false;
+    try{ await fbDb.collection('raporlar').add({ hedef:uid, hedefAd:ad||'', raporlayan:fbKullanici.uid, tur:tur||'profil',
+      oda:odaId||null, tarih:firebase.firestore.FieldValue.serverTimestamp() }); return true; }catch(e){ return false; }
+  }
+  async function arkadasMi(uid){
+    if(!hazirMi() || !uid) return false;
+    try{ return (await fbDb.collection('oyuncular').doc(fbKullanici.uid).collection('arkadaslar').doc(uid).get()).exists; }catch(e){ return false; }
+  }
   /* ---- OYUN DAVETİ (arkadaşa davet / rövanş) ---- */
   async function oyunDavetGonder(hedefUid, benimAd){
     if(!hazirMi() || !hedefUid){ sonDavetHata='Bağlantı yok'; return null; }
@@ -18098,9 +18129,11 @@ const Cevrimici=(()=>{
       istekDinleyici=fbDb.collection('oyuncular').doc(fbKullanici.uid)
         .collection('istekler')
         .onSnapshot(snap=>{
-          snap.docChanges().forEach(ch=>{
+          snap.docChanges().forEach(async ch=>{
             if(ch.type!=='added') return;
             const v=ch.doc.data()||{};
+            await engelYukle();
+            if(engelliMi(ch.doc.id)){ try{ ch.doc.ref.delete(); }catch(e){} return; }
             if(geriCagir) geriCagir({uid:ch.doc.id, ...v});
           });
         }, ()=>{});
@@ -18113,6 +18146,7 @@ const Cevrimici=(()=>{
   const DAVET_OMRU=10*60000;   // Ekim 2026: 2 dk -> 10 dk (çevrimdışı oyuncu bildirimle gelebilsin)
   function davetleriDinle(geriCagir){
     if(!hazirMi() || davetDinleyici) return;
+    engelYukle();
     try{
       davetDinleyici=fbDb.collection('davetler')
         .where('hedef','==',fbKullanici.uid)
@@ -18121,6 +18155,7 @@ const Cevrimici=(()=>{
             if(ch.type!=='added') return;
             const v=ch.doc.data()||{};
             if(Date.now()-(v.ts||0) > DAVET_OMRU){ try{ ch.doc.ref.delete(); }catch(e){} return; }
+            if(engelliMi(v.gonderen)){ try{ ch.doc.ref.delete(); }catch(e){} return; }
             if(geriCagir) geriCagir({id:ch.doc.id, ...v});
           });
         }, ()=>{});
@@ -18149,7 +18184,7 @@ const Cevrimici=(()=>{
     arkadaslariAl, arkadasSil, oyunDavetGonder, davetleriDinle, davetDinlemeyiDurdur,
     davetSil, kisaEtiket, davetHatasi,
     isteklerıDinle, istekDinlemeyiDurdur,
-    aktifOyunBul, yenidenBaglan, tazele,
+    aktifOyunBul, yenidenBaglan, tazele, engelYukle, engelliMi, engelle, raporGonder, arkadasMi,
     kalpBaslat, kalpDurdur, terkSonucBildir,
     sohbetGonder, beraberTeklif, beraberYanit,
     get odaId(){return odaId}, get benimRenk(){return benimRenk},
@@ -19139,6 +19174,17 @@ Object.assign(CEVM,{
 'Rakip yanıt vermedi':{en:'Your opponent did not answer',ru:'Соперник не ответил',ar:'لم يرد خصمك',fr:'Ton adversaire n\u2019a pas répondu',de:'Dein Gegner hat nicht geantwortet',it:'L\u2019avversario non ha risposto',zh:'对手未回应'},
 'İsteği geri al':{en:'Cancel request',ru:'Отменить запрос',ar:'إلغاء الطلب',fr:'Annuler la demande',de:'Anfrage zurückziehen',it:'Annulla richiesta',zh:'取消请求'},
 'Görüntülü görüşmek istiyor':{en:'wants to video chat',ru:'хочет видеочат',ar:'يريد مكالمة فيديو',fr:'veut un appel vidéo',de:'möchte einen Videochat',it:'vuole una videochiamata',zh:'想要视频通话'},
+'Görüntülü görüşme yalnız arkadaşlarınla yapılabilir':{en:'Video chat is only available with your friends',ru:'Видеочат доступен только с друзьями',ar:'مكالمة الفيديو متاحة مع أصدقائك فقط',fr:'L\u2019appel vidéo n\u2019est possible qu\u2019avec tes amis',de:'Videochat ist nur mit Freunden möglich',it:'La videochiamata è disponibile solo con i tuoi amici',zh:'只能与好友视频通话'},
+'Görüntülü görüşme başlatmak istiyor musun?':{en:'Do you want to start a video chat?',ru:'Начать видеочат?',ar:'هل تريد بدء مكالمة فيديو؟',fr:'Veux-tu lancer un appel vidéo ?',de:'Möchtest du einen Videochat starten?',it:'Vuoi avviare una videochiamata?',zh:'要开始视频通话吗？'},
+'Başlat':{en:'Start',ru:'Начать',ar:'ابدأ',fr:'Lancer',de:'Starten',it:'Avvia',zh:'开始'},
+'Vazgeç':{en:'Cancel',ru:'Отмена',ar:'إلغاء',fr:'Annuler',de:'Abbrechen',it:'Annulla',zh:'取消'},
+'Şikâyet et':{en:'Report',ru:'Пожаловаться',ar:'إبلاغ',fr:'Signaler',de:'Melden',it:'Segnala',zh:'举报'},
+'Engelle':{en:'Block',ru:'Заблокировать',ar:'حظر',fr:'Bloquer',de:'Blockieren',it:'Blocca',zh:'屏蔽'},
+'Şikâyetin alındı, teşekkürler':{en:'Report received, thank you',ru:'Жалоба получена, спасибо',ar:'تم استلام البلاغ، شكرًا',fr:'Signalement reçu, merci',de:'Meldung erhalten, danke',it:'Segnalazione ricevuta, grazie',zh:'已收到举报，谢谢'},
+'Bu oyuncuyu engellemek istiyor musun?':{en:'Do you want to block this player?',ru:'Заблокировать этого игрока?',ar:'هل تريد حظر هذا اللاعب؟',fr:'Veux-tu bloquer ce joueur ?',de:'Möchtest du diesen Spieler blockieren?',it:'Vuoi bloccare questo giocatore?',zh:'要屏蔽这名玩家吗？'},
+'Görüşme kapanır, arkadaşlığınız silinir; bu oyuncu sana bir daha istek ya da davet gönderemez.':{en:'The call ends and the friendship is removed; this player can no longer send you requests or invites.',ru:'Звонок завершится, дружба будет удалена; игрок больше не сможет отправлять вам запросы и приглашения.',ar:'ستنتهي المكالمة وتُحذف الصداقة؛ لن يتمكن هذا اللاعب من إرسال طلبات أو دعوات إليك.',fr:'L\u2019appel se termine et l\u2019amitié est supprimée ; ce joueur ne pourra plus t\u2019envoyer de demandes ni d\u2019invitations.',de:'Der Anruf endet und die Freundschaft wird entfernt; dieser Spieler kann dir keine Anfragen oder Einladungen mehr senden.',it:'La chiamata termina e l\u2019amicizia viene rimossa; questo giocatore non potrà più inviarti richieste o inviti.',zh:'通话将结束并删除好友关系；该玩家将无法再向你发送请求或邀请。'},
+'Evet, engelle':{en:'Yes, block',ru:'Да, заблокировать',ar:'نعم، احظر',fr:'Oui, bloquer',de:'Ja, blockieren',it:'Sì, blocca',zh:'确定屏蔽'},
+'Oyuncu engellendi':{en:'Player blocked',ru:'Игрок заблокирован',ar:'تم حظر اللاعب',fr:'Joueur bloqué',de:'Spieler blockiert',it:'Giocatore bloccato',zh:'已屏蔽该玩家'},
 'Rakip görüntülü görüşmeyi kabul etmedi':{en:'Your opponent declined the video chat',ru:'Соперник отклонил видеочат',ar:'رفض خصمك مكالمة الفيديو',fr:'Ton adversaire a refusé l\u2019appel vidéo',de:'Dein Gegner hat den Videochat abgelehnt',it:'L\u2019avversario ha rifiutato la videochiamata',zh:'对手拒绝了视频通话'},
 'Rakibin cihazında görüntülü görüşme yok (yalnız tablet ve bilgisayar)':{en:'Video chat isn\u2019t available on your opponent\u2019s device (tablet and computer only)',ru:'На устройстве соперника видеочат недоступен (только планшет и компьютер)',ar:'مكالمة الفيديو غير متاحة على جهاز خصمك (الجهاز اللوحي والحاسوب فقط)',fr:'Appel vidéo indisponible sur l\u2019appareil de ton adversaire (tablette et ordinateur uniquement)',de:'Videochat auf dem Gerät deines Gegners nicht verfügbar (nur Tablet und Computer)',it:'Videochiamata non disponibile sul dispositivo dell\u2019avversario (solo tablet e computer)',zh:'对手的设备不支持视频通话（仅限平板和电脑）'},
 'Rakip görüntülü görüşmeyi kapattı':{en:'Your opponent ended the video chat',ru:'Соперник завершил видеочат',ar:'أنهى خصمك مكالمة الفيديو',fr:'Ton adversaire a mis fin à l\u2019appel vidéo',de:'Dein Gegner hat den Videochat beendet',it:'L\u2019avversario ha chiuso la videochiamata',zh:'对手结束了视频通话'},
@@ -24191,6 +24237,9 @@ body.kameraAcik.kmTel #nYonKm{display:flex}
 body.kameraAcik.kmTel #hud #sira{display:none!important}
 body.kameraAcik.kmTel #secenekModal{z-index:70!important}
 body.kmTel.kmYuzen #kamPanel .kmUzak{cursor:default}
+/* Kamera açıkken oyun içi pencereler görüntü panelinin (z 60) altında kalmasın (11 Aralık 2026): beraberlik teklifi,
+   terfi seçimi, sohbet, onay çubuğu. Dikey telefonda beraberlik kartları ayrıca panelin hemen altına iner (telDikey). */
+body.kameraAcik #beraberBildirim,body.kameraAcik #beraberBekle,body.kameraAcik #terfiModal,body.kameraAcik #sohbetModal,body.kameraAcik #onayBar{z-index:68!important}
 /* Yatay telefon (10 Aralık 2026, 2. tur): Menü · Döndür · Araçlar notasyonun altında ayrı sırada; sağ üst boşalır,
    kamera paneli en üstten başlar; karşı tarafın görüntüsü kalan alanı doldurur, kendi görüntüm sabit boyda */
 #kmSolSira{display:none}
@@ -24220,6 +24269,20 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
 #kamIstek button{border:0;border-radius:20px;padding:8px 13px;font:800 12.5px Manrope,sans-serif;cursor:pointer}
 #kamIstek .kiRed{background:rgba(255,255,255,.08);color:#efe9da;border:1px solid rgba(255,255,255,.18)}
 #kamIstek .kiKabul{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408}
+/* Görüntülü görüşme onayı ve şikâyet / engelle (11 Aralık 2026) */
+#kamPanel .kmSikayet{position:absolute;top:6px;right:6px;z-index:3;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.22);
+  background:rgba(8,9,14,.55);color:#efe9da;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#kamPanel .kmSikayet svg{width:15px;height:15px}
+#kamSor{position:fixed;inset:0;z-index:99996;background:rgba(4,5,9,.62);display:flex;align-items:center;justify-content:center;padding:20px}
+#kamSor .ksK{width:min(88vw,340px);padding:18px 16px 14px;border-radius:18px;text-align:center;font-family:Manrope,sans-serif;color:#efe9da;
+  background:radial-gradient(130% 150% at 0% 0%,#3A2E14 0%,#1A1A22 45%,#0B0D14 100%);border:1px solid rgba(232,182,76,.5);box-shadow:0 18px 40px rgba(0,0,0,.5)}
+#kamSor b{display:block;font:700 15px Manrope,sans-serif;color:#F2D79A;line-height:1.35}
+#kamSor span{display:block;margin-top:6px;font-size:12.5px;line-height:1.4;color:#b9b2a2}
+#kamSor .ksD{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+#kamSor button{flex:1 1 120px;min-height:42px;border:0;border-radius:21px;padding:9px 14px;font:800 13px Manrope,sans-serif;cursor:pointer}
+#kamSor .ksHayir{background:rgba(255,255,255,.08);color:#efe9da;border:1px solid rgba(255,255,255,.18)}
+#kamSor .ksEvet{background:linear-gradient(135deg,#F6D98A,#C9912A);color:#1a1408}
+#kamSor .ksTehlike{background:rgba(192,83,62,.16);color:#F0B4A4;border:1px solid rgba(192,83,62,.7)}
 </style>
 <script>
 /* GÖRÜNTÜLÜ GÖRÜŞME (9 Aralık 2026, sahibin isteği)
@@ -24262,7 +24325,7 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
     btn=document.createElement('button'); btn.className='hbtn hbtn-simge'; btn.id='btnKamera'; btn.type='button'; btn.style.display='none';
     btn.innerHTML='<span class="sg">'+IK.kam+'</span><i>'+c('Kamera')+'</i>'; btn.title=c('Görüntülü görüşme');
     s.parentNode.insertBefore(btn, s.nextSibling);
-    btn.onclick=e=>{ e.stopPropagation(); if(durum==='yok') istekGonder(); else if(durum==='gonderdim') istekIptal(); else kapat(true); };
+    btn.onclick=e=>{ e.stopPropagation(); if(durum==='yok') baslatSor(); else if(durum==='gonderdim') istekIptal(); else kapat(true); };
   }
   const arac=document.createElement('button'); arac.type='button'; arac.id='btnAraclar';
   arac.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><span></span>';
@@ -24289,11 +24352,14 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
   document.addEventListener('click', e=>{ if(document.body.classList.contains('kmArac') && e.target.closest && e.target.closest('#hud button, #gizleBtn') ) setTimeout(aracKapat, 0); }, true);
   const panel=document.createElement('div'); panel.id='kamPanel';
   panel.innerHTML='<div class="kmUzak"><video class="kmUzV" autoplay playsinline></video>'+
-    '<div class="kmBekle"><i></i><span></span></div><span class="kmAd"></span></div>'+
+    '<div class="kmBekle"><i></i><span></span></div><span class="kmAd"></span>'+
+    '<button type="button" class="kmSikayet" aria-label="Şikâyet et / Engelle"><svg '+SV+'><path d="M6 21V4"/><path d="M6 4.5h11l-2.5 4 2.5 4H6"/></svg></button></div>'+
     '<div class="kmAlt"><div class="kmBen"><video class="kmBenV" autoplay playsinline muted></video></div>'+
     '<div class="kmDug"><button type="button" class="kmMik"></button><button type="button" class="kmKam"></button><button type="button" class="kmKapat"></button></div></div>';
   document.body.appendChild(panel);
   const uzV=panel.querySelector('.kmUzV'), benV=panel.querySelector('.kmBenV');
+  { const sk=panel.querySelector('.kmSikayet'); sk.title=c('Şikâyet et')+' / '+c('Engelle');
+    sk.addEventListener('pointerdown', e=>e.stopPropagation()); sk.onclick=e=>{ e.stopPropagation(); sikayetMenu(); }; }
   const bMik=panel.querySelector('.kmMik'), bKam=panel.querySelector('.kmKam'), bKapat=panel.querySelector('.kmKapat');
   function dugmeleriYaz(){
     bMik.innerHTML=mikAcik?IK.mik:IK.mikK; bMik.classList.toggle('kapali',!mikAcik); bMik.title=c(mikAcik?'Mikrofonu kapat':'Mikrofonu aç');
@@ -24419,6 +24485,7 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
     try{ for(const e of [document.querySelector('#hud .hud-sol'), arac]){ if(!e) continue; const r=e.getBoundingClientRect(); if(r.height>0) ust=Math.max(ust, r.bottom+6); } }catch(e){}
     panel.style.width=(W-16)+'px'; panel.style.right=''; panel.style.left='8px'; panel.style.top=ust+'px';
     const pAlt=panel.getBoundingClientRect().bottom;
+    for(const id of ['beraberBildirim','beraberBekle']){ const e=document.getElementById(id); if(e){ stilKoy(e,'top',Math.round(pAlt+8)+'px'); stilKoy(e,'marginTop','0'); } }
     const su=document.getElementById('notSeritUst'), sa=document.getElementById('notSeritAlt'), np=document.getElementById('notPanel');
     const gor=e=>e && getComputedStyle(e).display!=='none' && e.getBoundingClientRect().height>0;
     let tUst=pAlt+6;
@@ -24550,8 +24617,50 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
   }
 
   // ---- Akış ----
+  /* 11 Aralık 2026 (mağaza kuralı: rastgele/anonim görüntülü sohbet yok): görüşme yalnız arkadaşla. İsteği gönderen önce
+     onay verir. Bot rakip isteği kısa bir süre sonra reddeder (bot kimliği ele verilmez). */
+  let rakipArkadas=null, rakipBot=false;
+  async function arkadasKontrol(){
+    if(rakipArkadas!==null) return rakipArkadas;
+    try{ rakipArkadas = !!(await Cevrimici.arkadasMi(rakip)); }catch(e){ rakipArkadas=false; }
+    return rakipArkadas;
+  }
+  function sorKart(soru, alt, dugmeler){
+    let m=document.getElementById('kamSor'); if(m) m.remove();
+    m=document.createElement('div'); m.id='kamSor';
+    m.innerHTML='<div class="ksK"><b></b><span></span><div class="ksD"></div></div>';
+    m.querySelector('b').textContent=soru; const sp=m.querySelector('span'); if(alt) sp.textContent=alt; else sp.remove();
+    const d=m.querySelector('.ksD');
+    dugmeler.forEach(([ad,sinif,fn])=>{ const b=document.createElement('button'); b.type='button'; b.className=sinif; b.textContent=ad;
+      b.onclick=ev=>{ ev.stopPropagation(); m.remove(); if(fn) fn(); }; d.appendChild(b); });
+    m.addEventListener('pointerdown', ev=>{ ev.stopPropagation(); if(ev.target===m) m.remove(); });
+    document.body.appendChild(m);
+  }
+  async function baslatSor(){
+    if(!oda || !rakip) return;
+    if(!rakipBot && !(await arkadasKontrol())){ bilgi('Görüntülü görüşme yalnız arkadaşlarınla yapılabilir'); return; }
+    sorKart(c('Görüntülü görüşme başlatmak istiyor musun?'), rakipAdi(), [[c('Vazgeç'),'ksHayir',null],[c('Başlat'),'ksEvet',istekGonder]]);
+  }
+  function sikayetMenu(){
+    if(!rakip) return;
+    const ad=rakipAdi();
+    sorKart(ad, '', [
+      [c('Şikâyet et'),'ksHayir', async()=>{ await Cevrimici.raporGonder(rakip, ad, 'kamera'); bilgi('Şikâyetin alındı, teşekkürler'); }],
+      [c('Engelle'),'ksTehlike', ()=>sorKart(c('Bu oyuncuyu engellemek istiyor musun?'),
+          c('Görüşme kapanır, arkadaşlığınız silinir; bu oyuncu sana bir daha istek ya da davet gönderemez.'),
+          [[c('Vazgeç'),'ksHayir',null],[c('Evet, engelle'),'ksTehlike', async()=>{ const r=rakip; kapat(true); rakipArkadas=false;
+            await Cevrimici.engelle(r); bilgi('Oyuncu engellendi'); }]])],
+      [c('Vazgeç'),'ksHayir',null]]);
+  }
   async function istekGonder(){
     if(!oda || !rakip) return;
+    if(rakipBot){
+      try{ await medyaAl(); }catch(e){ hata(e); return; }
+      durum='gonderdim'; btnYaz(); bilgi('Görüntülü görüşme isteği gönderildi');
+      clearTimeout(istekZaman);
+      istekZaman=setTimeout(()=>{ if(durum==='gonderdim'){ bilgi('Rakip görüntülü görüşmeyi kabul etmedi'); durum='yok'; medyaBirak(); btnYaz(); } }, 3500+Math.random()*5000);
+      return;
+    }
     try{ await medyaAl(); }catch(e){ hata(e); return; }
     durum='gonderdim'; btnYaz();
     await yaz({d:'istek'});
@@ -24594,6 +24703,9 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
         return;
       }
       if(durum!=='yok') return;
+      if((Cevrimici.engelliMi && Cevrimici.engelliMi(rakip))){ yaz({d:'red'}); return; }
+      if(rakipArkadas===false){ yaz({d:'red'}); return; }
+      if(rakipArkadas===null){ arkadasKontrol().then(a=>{ if(a){ sonIslenen=''; rakipDegisti(v); } else yaz({d:'red'}); }); return; }
       durum='geldi';
       istek.querySelector('.kiM b').textContent=rakipAdi();
       istek.querySelector('.kiM span').textContent=c('Görüntülü görüşmek istiyor');
@@ -24616,12 +24728,14 @@ body.kameraAcik.kmTel:not(.kmYuzen) #kamPanel{grid-template-rows:minmax(0,1fr) 1
   function odaBagla(yeni){
     if(dinle){ try{ dinle(); }catch(e){} dinle=null; }
     if(durum!=='yok') kapat(true);
-    oda=yeni; rakip=null; sonIslenen='';
+    oda=yeni; rakip=null; sonIslenen=''; rakipArkadas=null; rakipBot=false;
     if(!oda) return;
     try{
       const v=Cevrimici.veri||{}; ben=fbKullanici&&fbKullanici.uid;
       rakip = Cevrimici.benimRenk==='w' ? v.siyah : v.beyaz;
       if(!ben || !rakip){ oda=null; return; }
+      try{ rakipBot = typeof CvBot!=='undefined' && CvBot.botMu(rakip); }catch(e){}
+      if(!rakipBot){ arkadasKontrol(); try{ Cevrimici.engelYukle(); }catch(e){} }
       /* Önceki maçtan kalan belgeyi okumamak için kendi belgemizi sıfırla */
       yaz({d:'hazir'});
       dinle=ref(rakip).onSnapshot(sn=>{ if(sn.exists) rakipDegisti(sn.data()); }, ()=>{});
