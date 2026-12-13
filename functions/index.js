@@ -402,6 +402,15 @@ exports.botSonucIsle = onDocumentCreated(
 exports.botNabiz = onSchedule({ schedule: 'every 120 minutes', region: 'europe-west1', timeZone: 'Europe/Istanbul' }, async () => {
   for (const b of BOTLAR) {
     const ref = db.collection('oyuncular').doc(b.uid);
+    /* 14 Aralık 2026 (sahibin isteği): botlar arkadaşlık isteğini reddeder; 20 dk–2 sa arası rastgele bekleyip siler.
+       Silinince arkadasIstegiSilindi gönderene "reddetti" bildirimi yollar. */
+    try {
+      const ist = await ref.collection('istekler').limit(50).get();
+      for (const d of ist.docs) {
+        const ts = Number(d.get('ts')) || 0;
+        if (Date.now() - ts > (20 + Math.random() * 100) * 60000) await d.ref.delete();
+      }
+    } catch (e) { logger.warn('bot istek reddi', e.message); }
     const snap = await ref.get();
     let p;
     if (!snap.exists) {
@@ -445,3 +454,144 @@ exports.botNabiz = onSchedule({ schedule: 'every 120 minutes', region: 'europe-w
     await ref.set(yaz, { merge: true });
   }
 });
+
+/* ---- ARKADAŞLIK İSTEĞİ ve RET BİLDİRİMLERİ (14 Aralık 2026, sahibin isteği) ----
+   arkadasIstegiBildir: oyuncular/{uid}/istekler/{gonderen} oluşunca alıcıya "X sana arkadaşlık isteği gönderdi".
+   arkadasIstegiSilindi: istek silinince, kabul edilmediyse (arkadaşlar listesinde yok), engellenmediyse ve hesap
+     silinmediyse gönderene "X arkadaşlık isteğini reddetti". Botların reddi de buradan geçer (botNabiz isteği siler).
+   oyunIstegiSilindi: davet silindiğinde oda hâlâ "bekliyor" ve boşsa (kimse katılmadı, gönderen iptal etmedi)
+     gönderene "X oyun isteğini reddetti".
+   Uygulama açıkken bu bildirimler gösterilmez (Android onMessageReceived boş, iOS willPresent []): oyun içi pencere yeter.
+   Alıcının bildirim saatlerine (saatUygun) uyulur. Android kanalı: istek → davet_ses, ret → cevrimici (yeni kanal yok). */
+const { onDocumentDeleted } = require('firebase-functions/v2/firestore');
+const ARK_METIN = {
+  tr: { b: 'Arkadaşlık isteği', g: ad => `${ad} sana arkadaşlık isteği gönderdi` },
+  en: { b: 'Friend request', g: ad => `${ad} sent you a friend request` },
+  ru: { b: 'Запрос в друзья', g: ad => `${ad} хочет добавить вас в друзья` },
+  ar: { b: 'طلب صداقة', g: ad => `أرسل إليك ${ad} طلب صداقة` },
+  fr: { b: 'Demande d\'ami', g: ad => `${ad} vous a envoyé une demande d'ami` },
+  de: { b: 'Freundschaftsanfrage', g: ad => `${ad} hat dir eine Freundschaftsanfrage gesendet` },
+  it: { b: 'Richiesta di amicizia', g: ad => `${ad} ti ha inviato una richiesta di amicizia` },
+  zh: { b: '好友请求', g: ad => `${ad} 向你发送了好友请求` },
+};
+const ARK_RET_METIN = {
+  tr: { b: 'Arkadaşlık isteği', g: ad => `${ad} arkadaşlık isteğini reddetti` },
+  en: { b: 'Friend request', g: ad => `${ad} declined your friend request` },
+  ru: { b: 'Запрос в друзья', g: ad => `${ad} отклонил(а) ваш запрос в друзья` },
+  ar: { b: 'طلب صداقة', g: ad => `رفض ${ad} طلب صداقتك` },
+  fr: { b: 'Demande d\'ami', g: ad => `${ad} a refusé votre demande d'ami` },
+  de: { b: 'Freundschaftsanfrage', g: ad => `${ad} hat deine Freundschaftsanfrage abgelehnt` },
+  it: { b: 'Richiesta di amicizia', g: ad => `${ad} ha rifiutato la tua richiesta di amicizia` },
+  zh: { b: '好友请求', g: ad => `${ad} 拒绝了你的好友请求` },
+};
+const OYUN_RET_METIN = {
+  tr: { b: 'Oyun isteği reddedildi', g: ad => `${ad} oyun isteğini reddetti` },
+  en: { b: 'Game request declined', g: ad => `${ad} declined your game request` },
+  ru: { b: 'Приглашение отклонено', g: ad => `${ad} отклонил(а) приглашение в игру` },
+  ar: { b: 'تم رفض طلب اللعب', g: ad => `رفض ${ad} طلب اللعب` },
+  fr: { b: 'Demande de partie refusée', g: ad => `${ad} a refusé votre demande de partie` },
+  de: { b: 'Spielanfrage abgelehnt', g: ad => `${ad} hat deine Spielanfrage abgelehnt` },
+  it: { b: 'Richiesta di partita rifiutata', g: ad => `${ad} ha rifiutato la tua richiesta di partita` },
+  zh: { b: '对局邀请被拒绝', g: ad => `${ad} 拒绝了你的对局邀请` },
+};
+const uyu = ms => new Promise(r => setTimeout(r, ms));
+
+/* Tek alıcıya bildirim: adres/saat kontrolü, Android + iOS gönderimi, ölü adres temizliği. Gönderildiyse true. */
+async function tekBildirim(alici, metin, ad, o) {
+  const kayit = await db.doc(`oyuncular/${alici}/ozel/bildirim`).get();
+  if (!kayit.exists) return false;
+  const k = kayit.data() || {};
+  if (!(k.android || []).length && !(k.ios || []).length) return false;
+  if (!saatUygun(k)) { logger.info('alıcının bildirim saatleri dışında', { alici, tur: o.tur }); return false; }
+  const m = metin[k.dil] || metin.en;
+  const baslik = m.b, govde = m.g(String(ad || 'Chess64').slice(0, 30));
+  const silinecek = { android: [], ios: [] };
+  const android = (k.android || []).filter(Boolean);
+  if (android.length) {
+    const sonuc = await admin.messaging().sendEachForMulticast({
+      tokens: android, notification: { title: baslik, body: govde }, data: Object.assign({ tur: o.tur }, o.veri || {}),
+      android: { priority: 'high', ttl: 6 * 3600 * 1000, notification: { channelId: o.kanal, tag: o.etiket } },
+    });
+    sonuc.responses.forEach((r, i) => {
+      const kod = r.error && r.error.code;
+      if (kod === 'messaging/registration-token-not-registered' || kod === 'messaging/invalid-registration-token') silinecek.android.push(android[i]);
+    });
+  }
+  const ios = (k.ios || []).filter(Boolean);
+  if (ios.length && APNS_ANAHTAR.value()) {
+    const istemci = http2.connect('https://api.push.apple.com');
+    try {
+      const jwt = apnsJetonu(APNS_ANAHTAR.value(), APNS_ANAHTAR_ID);
+      const yuk = Object.assign({ aps: { alert: { title: baslik, body: govde }, sound: o.ses, 'thread-id': o.tur }, tur: o.tur }, o.veri || {});
+      for (const cihaz of ios) {
+        const r = await apnsGonder(istemci, jwt, cihaz, yuk);
+        if (r.durum === 410 || (r.durum === 400 && /BadDeviceToken/.test(r.cevap))) silinecek.ios.push(cihaz);
+        else if (r.durum !== 200) logger.warn('APNs', r.durum, r.cevap);
+      }
+    } finally { istemci.close(); }
+  }
+  if (silinecek.android.length || silinecek.ios.length) {
+    const g = {};
+    if (silinecek.android.length) g.android = admin.firestore.FieldValue.arrayRemove(...silinecek.android);
+    if (silinecek.ios.length) g.ios = admin.firestore.FieldValue.arrayRemove(...silinecek.ios);
+    await kayit.ref.update(g).catch(() => {});
+  }
+  logger.info('bildirim gönderildi', { alici, tur: o.tur });
+  return true;
+}
+async function engelliMi(sahip, kim) {
+  const e = await db.doc(`oyuncular/${sahip}/ozel/engel`).get();
+  return e.exists && Array.isArray(e.get('liste')) && e.get('liste').includes(kim);
+}
+
+exports.arkadasIstegiBildir = onDocumentCreated(
+  { document: 'oyuncular/{uid}/istekler/{gonderen}', region: 'europe-west1', secrets: [APNS_ANAHTAR], maxInstances: 10 },
+  async (olay) => {
+    const { uid, gonderen } = olay.params;
+    if (uid === gonderen || botBul(uid)) return;            // bota giden istek: bot cevap vermez, botNabiz reddeder
+    if (await engelliMi(uid, gonderen)) return;
+    const d = (olay.data && olay.data.data()) || {};
+    // Çift basma koruması: aynı kişiden 10 dk'da bir
+    const sinirRef = db.collection('bildirimSinir').doc('ark_' + uid + '_' + gonderen);
+    const gec = await db.runTransaction(async tx => {
+      const s = await tx.get(sinirRef);
+      if (s.exists && Date.now() - (s.get('ts') || 0) < 10 * 60 * 1000) return false;
+      tx.set(sinirRef, { ts: Date.now() });
+      return true;
+    });
+    if (!gec) return;
+    await tekBildirim(uid, ARK_METIN, d.ad, { tur: 'arkadas', veri: { uid: gonderen }, kanal: 'davet_ses', etiket: 'ark_' + gonderen, ses: 'ses_davet.wav' });
+  });
+
+exports.arkadasIstegiSilindi = onDocumentDeleted(
+  { document: 'oyuncular/{uid}/istekler/{gonderen}', region: 'europe-west1', secrets: [APNS_ANAHTAR], maxInstances: 10 },
+  async (olay) => {
+    const { uid, gonderen } = olay.params;
+    if (uid === gonderen || botBul(gonderen)) return;
+    await uyu(8000);   // hesap silme / kabul yazımları bitsin
+    const [prof, ark] = await db.getAll(db.doc(`oyuncular/${uid}`), db.doc(`oyuncular/${uid}/arkadaslar/${gonderen}`));
+    if (!prof.exists || ark.exists) return;                 // hesap silindi ya da kabul edildi
+    if (await engelliMi(uid, gonderen)) return;              // engelleme: sessiz
+    const ad = String(prof.get('kullaniciAdi') || '').slice(0, 30); if (!ad) return;
+    // Uygulama açıksa oyun içi uyarı için (uygulama okuyup siler)
+    await db.doc(`oyuncular/${gonderen}/ozel/retler`).set({ liste: admin.firestore.FieldValue.arrayUnion({ uid, ad, ts: Date.now() }) }, { merge: true }).catch(() => {});
+    await tekBildirim(gonderen, ARK_RET_METIN, ad, { tur: 'arkadasRet', veri: { uid }, kanal: 'cevrimici', etiket: 'arkRet_' + uid, ses: 'ses_genel.wav' });
+  });
+
+exports.oyunIstegiSilindi = onDocumentDeleted(
+  { document: 'davetler/{davetId}', region: 'europe-west1', secrets: [APNS_ANAHTAR], maxInstances: 10 },
+  async (olay) => {
+    const d = olay.data && olay.data.data();
+    if (!d || !d.hedef || !d.gonderen || !d.oda || d.hedef === d.gonderen || botBul(d.hedef)) return;
+    if (Date.now() - (Number(d.ts) || 0) > SINIR_MS) return;   // süresi dolmuş davet
+    // Hemen bak: gönderen ret görünce ~5 sn sonra odayı siler. Kabulde oda önce dolar, iptalde önce oda silinir.
+    const o = await db.doc(`oyunlar/${d.oda}`).get();
+    if (!o.exists) return;
+    const v = o.data() || {};
+    if (v.durum !== 'bekliyor' || v.siyah) return;
+    if (await engelliMi(d.hedef, d.gonderen)) return;
+    const prof = await db.doc(`oyuncular/${d.hedef}`).get();
+    if (!prof.exists) return;
+    const ad = String(prof.get('kullaniciAdi') || '').slice(0, 30); if (!ad) return;
+    await tekBildirim(d.gonderen, OYUN_RET_METIN, ad, { tur: 'davetRet', veri: { uid: d.hedef }, kanal: 'davet_ses', etiket: 'davetRet_' + d.hedef, ses: 'ses_genel.wav' });
+  });
