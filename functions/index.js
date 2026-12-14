@@ -595,3 +595,94 @@ exports.oyunIstegiSilindi = onDocumentDeleted(
     const ad = String(prof.get('kullaniciAdi') || '').slice(0, 30); if (!ad) return;
     await tekBildirim(d.gonderen, OYUN_RET_METIN, ad, { tur: 'davetRet', veri: { uid: d.hedef }, kanal: 'davet_ses', etiket: 'davetRet_' + d.hedef, ses: 'ses_genel.wav' });
   });
+
+/* ===== SÜRESİ DOLAN ÇEVRİMİÇİ OYUNLAR (14 Aralık 2026, sahibin isteği) =====
+   İki oyuncu da uygulamadan çıkmışsa oyun açık kalıyordu. Her 3 dakikada süreli açık oyunlara bakılır:
+   sırası gelenin saati (son hamle anındaki kalan süre) dolduysa oyun "süreden" biter, iki tarafa bildirim gider.
+   Puan/istatistik, uygulamanın mevcut "kaçan sonuç" düzeneğiyle açılışta işlenir (iki kez sayılmaz). */
+const SURE_KAZAN_METIN = {
+  tr: { b: 'Süreden kazandın', g: ad => `${ad} adlı rakibinin süresi bitti. Puanın uygulamayı açınca eklenir.` },
+  en: { b: 'You won on time', g: ad => `${ad} ran out of time. Your rating updates when you open the app.` },
+  ru: { b: 'Победа по времени', g: ad => `У ${ad} закончилось время. Рейтинг обновится при открытии приложения.` },
+  ar: { b: 'فزت بالوقت', g: ad => `انتهى وقت ${ad}. يتم تحديث تصنيفك عند فتح التطبيق.` },
+  fr: { b: 'Victoire au temps', g: ad => `${ad} n'a plus de temps. Votre classement sera mis à jour à l'ouverture de l'app.` },
+  de: { b: 'Auf Zeit gewonnen', g: ad => `${ad} hat die Zeit überschritten. Deine Wertung wird beim Öffnen der App aktualisiert.` },
+  it: { b: 'Vittoria a tempo', g: ad => `${ad} ha esaurito il tempo. Il punteggio si aggiorna all'apertura dell'app.` },
+  zh: { b: '超时获胜', g: ad => `${ad} 超时。打开应用后更新积分。` },
+};
+const SURE_KAYIP_METIN = {
+  tr: { b: 'Süren bitti', g: ad => `${ad} ile oyununda süren doldu.` },
+  en: { b: 'You ran out of time', g: ad => `Your time ran out in the game against ${ad}.` },
+  ru: { b: 'Время вышло', g: ad => `В партии с ${ad} у вас закончилось время.` },
+  ar: { b: 'انتهى وقتك', g: ad => `انتهى وقتك في المباراة ضد ${ad}.` },
+  fr: { b: 'Temps écoulé', g: ad => `Votre temps est écoulé dans la partie contre ${ad}.` },
+  de: { b: 'Zeit abgelaufen', g: ad => `Deine Zeit ist in der Partie gegen ${ad} abgelaufen.` },
+  it: { b: 'Tempo scaduto', g: ad => `Il tuo tempo è scaduto nella partita contro ${ad}.` },
+  zh: { b: '你已超时', g: ad => `与 ${ad} 的对局中你已超时。` },
+};
+const SURE_PAYI_MS = 20000;           // telefonlar önce sonuçlandırsın
+const SURE_BILDIRIM_SINIR = 30 * 60000; // çok eski oyunlar bildirimsiz kapanır
+
+exports.sureDolanOyunlar = onSchedule({ schedule: 'every 3 minutes', region: 'europe-west1', timeZone: 'Europe/Istanbul', secrets: [APNS_ANAHTAR], maxInstances: 1 }, async () => {
+  const simdi = Date.now();
+  const snap = await db.collection('oyunlar').where('durum', '==', 'oynaniyor').limit(400).get();
+  let kapanan = 0;
+  for (const d of snap.docs) {
+    const v = d.data() || {};
+    const sh = v.sonHamle;
+    if (!(Number(v.sureDk) > 0) || (Number(v.hamleSayi) || 0) < 2 || !sh || !sh.sayac || !v.saatler) continue;
+    if (sh.oynayan !== 'w' && sh.oynayan !== 'b') continue;
+    const sirada = sh.oynayan === 'w' ? 'b' : 'w';
+    const bitis = Number(sh.sayac) + Math.max(0, Number(v.saatler[sirada]) || 0) * 1000;
+    if (!(simdi > bitis + SURE_PAYI_MS)) continue;
+    const kazanan = sh.oynayan;
+    const yazildi = await db.runTransaction(async (t) => {
+      const g = await t.get(d.ref);
+      const gv = g.data() || {};
+      if (gv.durum !== 'oynaniyor' || (gv.sonHamle && gv.sonHamle.sayac) !== sh.sayac) return false;   // bu arada hamle/sonuç geldi
+      t.update(d.ref, { durum: 'bitti', sonucTip: 'sure', kazanan, bitisZamani: bitis, teslim: false, sunucuSonuc: true });
+      return true;
+    }).catch(e => { logger.warn('süre sonucu yazılamadı', d.id, e.message); return false; });
+    if (!yazildi) continue;
+    kapanan++;
+    if (simdi - bitis > SURE_BILDIRIM_SINIR) continue;
+    const kazUid = kazanan === 'w' ? v.beyaz : v.siyah, kayUid = kazanan === 'w' ? v.siyah : v.beyaz;
+    const kazAd = kazanan === 'w' ? v.beyazAd : v.siyahAd, kayAd = kazanan === 'w' ? v.siyahAd : v.beyazAd;
+    if (kazUid && !botBul(kazUid)) await tekBildirim(kazUid, SURE_KAZAN_METIN, kayAd || 'Rakip', { tur: 'sureSonuc', veri: { oda: d.id }, kanal: 'cevrimici', etiket: 'sure_' + d.id, ses: 'ses_genel.wav' }).catch(() => {});
+    if (kayUid && !botBul(kayUid)) await tekBildirim(kayUid, SURE_KAYIP_METIN, kazAd || 'Rakip', { tur: 'sureSonuc', veri: { oda: d.id }, kanal: 'cevrimici', etiket: 'sure_' + d.id, ses: 'ses_genel.wav' }).catch(() => {});
+  }
+  if (kapanan) logger.info('süresi dolan oyunlar kapatıldı', { kapanan, bakilan: snap.size });
+});
+
+/* ÖNERİ & ŞİKAYET PANOSU (14 Aralık 2026): yeni yazı → sahibe bildirim; sahip cevap yazınca → yazana bildirim. */
+const PANO_SAHIP = 'KmkHfNAfWWRhR7xW85RW9MA3dIe2';
+const PANO_TUR = { oneri: 'Öneri', sikayet: 'Şikayet', hata: 'Hata' };
+const PANO_CEVAP_METIN = {
+  tr: { b: 'Yazına cevap geldi', g: () => 'Geliştirici öneri/şikayet yazına cevap verdi' },
+  en: { b: 'You got a reply', g: () => 'The developer replied to your feedback' },
+  ru: { b: 'Вам ответили', g: () => 'Разработчик ответил на ваш отзыв' },
+  ar: { b: 'وصلك رد', g: () => 'ردّ المطوّر على منشورك' },
+  fr: { b: 'Vous avez une réponse', g: () => 'Le développeur a répondu à votre message' },
+  de: { b: 'Neue Antwort', g: () => 'Der Entwickler hat auf deinen Beitrag geantwortet' },
+  it: { b: 'Hai una risposta', g: () => 'Lo sviluppatore ha risposto al tuo messaggio' },
+  zh: { b: '收到回复', g: () => '开发者回复了你的反馈' },
+};
+exports.panoBildir = onDocumentCreated(
+  { document: 'pano/{yaziId}', region: 'europe-west1', secrets: [APNS_ANAHTAR], maxInstances: 5 },
+  async (olay) => {
+    const d = (olay.data && olay.data.data()) || {};
+    if (!d.uid || d.uid === PANO_SAHIP) return;
+    const govde = String(d.metin || '').replace(/\s+/g, ' ').slice(0, 140);
+    const m = { b: 'Pano · ' + (PANO_TUR[d.tur] || 'Öneri'), g: ad => `${ad}: ${govde}` };
+    await tekBildirim(PANO_SAHIP, { tr: m, en: m }, d.ad || 'Oyuncu',
+      { tur: 'pano', veri: { yazi: olay.params.yaziId }, kanal: 'cevrimici', etiket: 'pano_' + olay.params.yaziId, ses: 'ses_genel.wav' });
+  });
+const { onDocumentUpdated } = require('firebase-functions/v2/firestore');
+exports.panoCevapBildir = onDocumentUpdated(
+  { document: 'pano/{yaziId}', region: 'europe-west1', secrets: [APNS_ANAHTAR], maxInstances: 5 },
+  async (olay) => {
+    const once = olay.data.before.data() || {}, sonra = olay.data.after.data() || {};
+    if (!sonra.cevap || once.cevap || !sonra.uid || sonra.uid === PANO_SAHIP) return;   // yalnız ilk cevapta
+    await tekBildirim(sonra.uid, PANO_CEVAP_METIN, 'Chess64',
+      { tur: 'panoCevap', veri: { yazi: olay.params.yaziId }, kanal: 'cevrimici', etiket: 'panoCevap_' + olay.params.yaziId, ses: 'ses_genel.wav' });
+  });

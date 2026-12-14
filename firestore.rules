@@ -240,6 +240,37 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // ÖNERİ & ŞİKAYET PANOSU (14 Aralık 2026): herkes okur; giriş yapan kendi adına yazar (500 karakter,
+    // panoSinir ile 2 dakikada bir). Sahip (Emre Bardakcı hesabı) cevap yazar ve her yazıyı siler; yazan kendininkini siler.
+    match /panoSinir/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['son'])
+                    && request.resource.data.son == request.time;
+      allow update: if request.auth != null && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['son'])
+                    && request.resource.data.son == request.time
+                    && resource.data.son < request.time - duration.value(2, 'm');
+    }
+    match /pano/{yaziId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.resource.data.keys().hasOnly(['uid', 'ad', 'tur', 'metin', 'tarih'])
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.tur in ['oneri', 'sikayet', 'hata']
+                    && request.resource.data.metin is string
+                    && request.resource.data.metin.size() >= 1 && request.resource.data.metin.size() <= 500
+                    && request.resource.data.ad is string && request.resource.data.ad.size() <= 30
+                    && request.resource.data.tarih == request.time
+                    && getAfter(yol('panoSinir/' + request.auth.uid)).data.son == request.time;
+      allow update: if request.auth != null && request.auth.uid == 'KmkHfNAfWWRhR7xW85RW9MA3dIe2'
+                    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cevap', 'cevapTarih'])
+                    && (!('cevap' in request.resource.data)
+                        || (request.resource.data.cevap is string && request.resource.data.cevap.size() <= 500));
+      allow delete: if request.auth != null
+                    && (request.auth.uid == resource.data.uid || request.auth.uid == 'KmkHfNAfWWRhR7xW85RW9MA3dIe2');
+    }
+
     // RAPORLAR: Kullanıcı şikayetleri. Yalnız kendi adına oluşturulur; kimse okuyamaz.
     match /raporlar/{raporId} {
       allow create: if request.auth != null
