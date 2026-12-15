@@ -67,7 +67,11 @@ import com.android.billingclient.api.QueryPurchasesParams
 
 class MainActivity : AppCompatActivity() {
 
-    companion object { const val BILDIRIM_HEDEF = "bildirimHedef" }
+    companion object {
+        const val BILDIRIM_HEDEF = "bildirimHedef"
+        /* Firebase > Authentication > Google > Web SDK yapilandirmasi: Web istemci kimligi (gizli degil) */
+        const val GOOGLE_WEB_ISTEMCI = "13497939563-dlb90sb0ptpeb6eevsmjiibu33u28k2l.apps.googleusercontent.com"
+    }
 
     private lateinit var webView: WebView
     /* GEZINME CUBUGU (3 Ekim 2026): menulerde Geri/Ana ekran tuslari gorunur, tahta
@@ -1141,6 +1145,21 @@ class MainActivity : AppCompatActivity() {
             }
         }, "AndroidBildirim")
 
+        // ===================== GOOGLE ILE YEREL GIRIS (15 Aralik 2026) =====================
+        /* Telefondaki Google hesabi Android'in kendi seciciyle (Credential Manager) secilir; daha once
+           girilmis hesapta otomatik secim yapilir. Donen kimlik jetonu JS'e verilir, JS Firebase'e
+           signInWithCredential ile girer. Hata/iptalde JS eski yonlendirmeli girise duser.
+           Sonuc: window.googleKimlikSonuc({ok, token, hata, otomatik}) */
+        webView.addJavascriptInterface(object {
+            @JavascriptInterface
+            fun hazir(): Boolean = GOOGLE_WEB_ISTEMCI.isNotEmpty()
+
+            @JavascriptInterface
+            fun iste(otomatik: Boolean) {
+                runOnUiThread { googleKimlikIste(otomatik) }
+            }
+        }, "AndroidGoogle")
+
         // ===================== SESLI OYNAMA KOPRUSU =====================
         webView.addJavascriptInterface(object {
 
@@ -2042,5 +2061,44 @@ class MainActivity : AppCompatActivity() {
         try { _t?.destroy() } catch (t: Throwable) {}
         try { webView.destroy() } catch (t: Throwable) {}
         super.onDestroy()
+    }
+
+    /* ---- Google yerel giris yardimcisi ---- */
+    private fun googleKimlikIste(otomatik: Boolean) {
+        val gonder = { ok: Boolean, token: String, hata: String ->
+            val o = JSONObject().put("ok", ok).put("token", token).put("hata", hata).put("otomatik", otomatik)
+            webView.evaluateJavascript("if(window.googleKimlikSonuc)window.googleKimlikSonuc(" + o.toString() + ");", null)
+        }
+        try {
+            val secenek = com.google.android.libraries.identity.googleid.GetGoogleIdOption.Builder()
+                .setServerClientId(GOOGLE_WEB_ISTEMCI)
+                .setFilterByAuthorizedAccounts(otomatik)
+                .setAutoSelectEnabled(otomatik)
+                .build()
+            val istek = androidx.credentials.GetCredentialRequest.Builder().addCredentialOption(secenek).build()
+            val yonetici = androidx.credentials.CredentialManager.create(this)
+            yonetici.getCredentialAsync(this, istek, android.os.CancellationSignal(), mainExecutor,
+                object : androidx.credentials.CredentialManagerCallback<androidx.credentials.GetCredentialResponse,
+                        androidx.credentials.exceptions.GetCredentialException> {
+                    override fun onResult(result: androidx.credentials.GetCredentialResponse) {
+                        val c = result.credential
+                        if (c is androidx.credentials.CustomCredential &&
+                            c.type == com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
+                            try {
+                                val g = com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.createFrom(c.data)
+                                gonder(true, g.idToken, "")
+                            } catch (t: Throwable) { gonder(false, "", "ayristirma") }
+                        } else gonder(false, "", "tur")
+                    }
+                    override fun onError(e: androidx.credentials.exceptions.GetCredentialException) {
+                        val kod = when (e) {
+                            is androidx.credentials.exceptions.GetCredentialCancellationException -> "iptal"
+                            is androidx.credentials.exceptions.NoCredentialException -> "yok"
+                            else -> "hata:" + (e.type ?: "")
+                        }
+                        gonder(false, "", kod)
+                    }
+                })
+        } catch (t: Throwable) { gonder(false, "", "istisna") }
     }
 }

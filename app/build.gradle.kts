@@ -27,8 +27,8 @@ android {
         applicationId = "com.emre.sahdustu"
         minSdk = 26
         targetSdk = 36
-        versionCode = 23
-        versionName = "2.3.8"
+        versionCode = 24
+        versionName = "2.3.9"
     }
 
     signingConfigs {
@@ -101,6 +101,10 @@ dependencies {
     // enableEdgeToEdge() / SystemBarStyle (Play: uctan uca uyarisi, 1.7)
     implementation("androidx.activity:activity-ktx:1.9.3")
     implementation("androidx.webkit:webkit:1.11.0")
+    // Google ile yerel giris (Credential Manager, 15 Aralik 2026)
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Firebase (giris + istatistik). BoM surumleri yonetir.
     implementation(platform("com.google.firebase:firebase-bom:33.1.2"))

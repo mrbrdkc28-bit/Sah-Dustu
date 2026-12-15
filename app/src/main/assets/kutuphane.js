@@ -150,10 +150,19 @@ function kutupAc(){
   let h='<div class="ogUst"><button type="button" id="kpGeri">‹</button><span>'+S('Kütüphane','Library')+'</span></div>'+
     '<div class="ogAlt">'+S('Kurallar, satranç varyantları ve tarihin efsane maçları.','Rules, chess variants and the legendary games of history.')+'</div>'+
     '<div class="kpSekmeler">'+
-      [['kural',S('Kurallar','Rules')],['varyant',S('Varyantlar','Variants')],['mac',S('Efsane Maçlar','Legendary Games')]]
+      [['kural',S('Kurallar','Rules')],['varyant',S('Varyantlar','Variants')],['acilis',S('Açılışlar','Openings')],['mac',S('Efsane Maçlar','Legendary Games')]]
         .map(([k,ad])=>'<button type="button" class="kpSekme'+(kutupSekme===k?' secili':'')+'" data-k="'+k+'">'+ad+'</button>').join('')+
     '</div>';
-  if(kutupSekme==='mac'){
+  if(kutupSekme==='acilis'){
+    KUTUP_ACILIS.forEach((m,i)=>{
+      const [ad,metin]=kutupDil(m);
+      h+='<div class="kpMac kpAcilis"><div class="kpMacBas">'+kutupTahta(kutupAcilisFen(m.id))+'<div class="kpMacBilgi">'+
+        '<span class="kpYil">'+m.y+'</span><b>'+kutupKac(ad)+'</b>'+
+        '<div class="kpAlt">'+kutupKac(kutupAcilisNot(m.id))+'</div></div></div>'+
+        '<p>'+kutupKac(metin)+'</p>'+
+        '<button type="button" class="kpIzle" data-a="'+i+'">▶ '+S('Tahtada izle','Watch on the board')+'</button></div>';
+    });
+  } else if(kutupSekme==='mac'){
     KUTUP_MAC.forEach((m,i)=>{
       const [ad,metin]=kutupDil(m);
       const hs=Math.ceil((KUTUP_HAMLE[m.id]||'').split(' ').filter(Boolean).length/2);
@@ -169,24 +178,28 @@ function kutupAc(){
     const ikonlar=(kutupSekme==='kural')?KUTUP_IK_KURAL:KUTUP_IK_VARYANT;
     liste.forEach((k,i)=>{
       const [ad,metin]=kutupDil(k);
-      h+='<details class="kpMadde"><summary>'+kutupIkon(ikonlar[i])+'<span>'+kutupKac(ad)+'</span></summary><p>'+kutupKac(metin)+'</p></details>';
+      h+='<details class="kpMadde"><summary>'+kutupIkon(ikonlar[i])+'<span>'+kutupKac(ad)+'</span></summary><p>'+kutupKac(metin)+'</p>'+
+         '<button type="button" class="kpIzle" data-g="'+i+'">▶ '+S('Tahtada göster','Show on the board')+'</button></details>';
     });
     if(kutupSekme==='varyant')
-      h+='<div class="kpNot">'+S('Bu varyantlar şimdilik yalnızca anlatılıyor; Chess64\'te klasik satranç oynanır.',
-                                 'These variants are described here only; Chess64 plays classical chess.')+'</div>';
+      h+='<div class="kpNot">'+S('Varyantlar tahtada gösterilir ama oynanmaz; Chess64\'te klasik satranç oynanır.',
+                                 'Variants are shown on the board but not played; Chess64 plays classical chess.')+'</div>';
   }
   z.innerHTML=h;
   z.classList.add('acik');
   try{ if(typeof agacTara==='function') agacTara(z); }catch(e){}
   document.getElementById('kpGeri').onclick=kutupKapat;
   z.querySelectorAll('.kpSekme').forEach(b=>{ b.onclick=()=>{ kutupSekme=b.dataset.k; z.scrollTop=0; kutupAc(); }; });
-  z.querySelectorAll('.kpIzle').forEach(b=>{ b.onclick=()=>kutupMacIzle(+b.dataset.i); });
+  z.querySelectorAll('.kpIzle[data-i]').forEach(b=>{ b.onclick=()=>kutupMacIzle(+b.dataset.i); });
+  z.querySelectorAll('.kpIzle[data-a]').forEach(b=>{ b.onclick=()=>kutupHikayeIzle(KUTUP_ACILIS[+b.dataset.a]); });
+  z.querySelectorAll('.kpIzle[data-g]').forEach(b=>{ b.onclick=()=>kutupDersGoster(kutupSekme,+b.dataset.g); });
 }
 function kutupKapat(){ const z=document.getElementById('kutupEkran'); if(z) z.classList.remove('acik'); }
 /* Efsane maçı inceleme ekranında aç. Hamleler SAN; motorun kendi yazımıyla eşleştirilir (+/# farkı yok sayılır). */
 let kutupIzlemede=false;
-function kutupMacIzle(i){
-  const m=KUTUP_MAC[i]; const sanlar=(KUTUP_HAMLE[m.id]||'').split(' ').filter(Boolean);
+function kutupMacIzle(i){ kutupHikayeIzle(KUTUP_MAC[i]); }
+function kutupHikayeIzle(m){
+  const sanlar=(KUTUP_HAMLE[m.id]||'').split(' ').filter(Boolean);
   const sade=s=>s.replace(/[+#]/g,'');
   Motor.reset(); const notlar=[];
   for(const s of sanlar){
@@ -235,4 +248,240 @@ function kutupIzlemeBitti(){
   document.getElementById('istEkran').classList.remove('acik');
   kutupAc();
   return true;
+}
+
+/* ===================== KÜTÜPHANE: TAHTADA GÖSTER (15 Aralık 2026, sahibin isteği) =====================
+   Kurallar ve varyantlar Öğren'in ders oynatıcısıyla tahtada adım adım anlatılır (m/ok/no: [tr, en]).
+   Varyantlar yalnız gösterilir (motor klasik satranç oynar); kurallarda bazı adımlar görevdir (h / mat).
+   Açılışlar efsane maçlar gibi hikâye modunda hamle hamle oynanır (KUTUP_HAMLE / KUTUP_ANLATI'ya eklenir). */
+const KD_BAS='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const KUTUP_DERS_KURAL=[
+ [ {f:'4k3/8/8/8/3K4/8/8/8 w - - 0 1', sec:'d4', m:['Şah her yöne yalnız bir kare gider. Parlayan kareler gidebileceği yerler.','The king moves one square in any direction. The glowing squares show where it can go.']},
+   {f:'4k3/8/8/8/3Q4/8/8/4K3 w - - 0 1', sec:'d4', m:['Vezir en güçlü taştır: yatay, dikey ve çapraz istediği kadar gider.','The queen is the strongest piece: it moves any distance along ranks, files and diagonals.']},
+   {f:'4k3/8/8/8/3R4/8/8/4K3 w - - 0 1', sec:'d4', m:['Kale yalnız yatay ve dikey gider.','The rook moves only along ranks and files.']},
+   {f:'4k3/8/8/8/3B4/8/8/4K3 w - - 0 1', sec:'d4', m:['Fil çapraz gider ve hep aynı renk karede kalır.','The bishop moves diagonally and always stays on the same colour.']},
+   {f:'4k3/8/8/8/3N4/8/8/4K3 w - - 0 1', sec:'d4', m:['At L çizer: iki kare düz, bir kare yana. Taşların üzerinden atlayabilen tek taştır.','The knight jumps in an L: two squares straight, one to the side. It is the only piece that can jump over others.']},
+   {f:'4k3/8/8/8/8/8/4P3/4K3 w - - 0 1', sec:'e2', m:['Piyon yalnız ileri gider; ilk hamlesinde iki kare gidebilir.','The pawn only moves forward; on its first move it may go two squares.']},
+   {f:'4k3/8/8/3p4/4P3/8/8/4K3 w - - 0 1', h:['e4d5'], m:['Piyon çapraz ileriye doğru taş alır. d5\'teki piyonu al.','A pawn captures diagonally forward. Take the pawn on d5.'], ok:['Doğru. Piyon düz gider, çapraz alır.','Right. Pawns move straight and capture diagonally.'], no:['Çapraz ileriye, d5\'e git.','Go diagonally forward to d5.']} ],
+ [ {f:'r3k3/8/8/8/8/8/1R6/K7 w - - 0 1', h:['b2a2'], m:['Siyah kale a sütunundan şah çekiyor. Şah çekilince hemen kurtarmak zorunludur. Kaleni araya, a2\'ye koy.','The black rook gives check down the a-file. A check must be answered at once. Block with your rook on a2.'], ok:['Doğru. Araya girdin, şah kurtuldu.','Right. You blocked and the king is safe.'], no:['Kaleni a2\'ye, araya koy.','Put your rook on a2 to block.']},
+   {f:'6k1/5ppp/8/8/8/8/8/R5K1 w - - 0 1', mat:true, ip:'a1', m:['Mat, şahın kaçacak hiçbir yolu kalmamasıdır. Kaleyle tek hamlede mat et.','Checkmate means the king has no way out. Mate in one with the rook.'], ok:['Mat! Kendi piyonları şahın kaçışını kapattı.','Checkmate! Its own pawns block the escape.'], no:['Kaleyi son sıraya, a8\'e sür.','Move the rook to the last rank, a8.']},
+   {f:'7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', m:['Pat: sıra siyahta, şahı tehdit altında değil ama hiç yasal hamlesi yok. Oyun berabere biter.','Stalemate: Black to move, the king is not in check but has no legal move. The game is a draw.']} ],
+ [ {f:'4k3/8/8/8/8/8/8/R3K2R w KQ - 0 1', h:['e1g1','e1c1'], m:['Rok şahı güvene alır: şah kaleye doğru iki kare gider, kale şahın öbür yanına geçer. Rok yap.','Castling tucks the king away: it moves two squares towards a rook and the rook jumps to its other side. Castle now.'], ok:['Harika, rok yaptın.','Well done, you castled.'], no:['Şahı g1\'e ya da c1\'e, iki kare götür.','Move the king two squares, to g1 or c1.']},
+   {f:'4k3/4r3/8/8/8/8/8/R3K2R w KQ - 0 1', m:['Şah çekilirken, tehdit altındaki bir kareden geçerken ya da şah veya kale daha önce oynadıysa rok yapılamaz.','You cannot castle while in check, through an attacked square, or if the king or that rook has moved.']} ],
+ [ {f:'4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1', m:['Siyah piyon d7\'den iki kare ilerleyip beyaz piyonun yanına gelecek.','The black pawn is about to advance two squares from d7 and land beside the white pawn.']},
+   {f:'4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2', h:['e5d6'], m:['Şimdi onu bir kare gelmiş gibi alabilirsin, ama yalnız bu hamlede. e5\'teki piyonunu d6\'ya sür.','Now you may capture it as if it had moved one square, but only right now. Play your e5 pawn to d6.'], ok:['Geçerken aldın!','You captured en passant!'], no:['Piyonunu d6\'ya sür.','Move your pawn to d6.']} ],
+ [ {f:'8/4P1k1/8/8/8/8/8/4K3 w - - 0 1', h:['e7e8'], m:['Son sıraya ulaşan piyon vezir, kale, fil ya da ata dönüşür. Piyonunu e8\'e sür.','A pawn that reaches the last rank becomes a queen, rook, bishop or knight. Push your pawn to e8.'], ok:['Tebrikler, yeni bir taşın oldu.','Congratulations, you have a new piece.'], no:['Piyonu e8\'e sür.','Push the pawn to e8.']},
+   {f:'4Q3/6k1/8/8/8/8/8/4K3 b - - 0 1', m:['Çoğu zaman vezir seçilir. Bazen pattan kaçmak ya da çatal kurmak için küçük bir taş seçmek daha iyidir.','Usually you pick a queen. Sometimes a smaller piece is better, to avoid stalemate or to fork.']} ],
+ [ {f:'4k3/8/8/8/3N4/8/8/4K3 w - - 0 1', m:['Yetersiz materyal: tek at ya da tek fille mat yapılamaz, oyun berabere biter.','Insufficient material: a lone knight or bishop cannot mate, so the game is drawn.']},
+   {f:'7k/5Q2/6K1/8/8/8/8/8 b - - 0 1', m:['Pat da beraberliktir: sırası gelenin hamlesi yok ama şahı tehdit altında değil.','Stalemate is a draw too: the side to move has no move but is not in check.']},
+   {f:KD_BAS, m:['Aynı konum üç kez oluşursa, 50 hamle boyunca taş alınmaz ve piyon oynanmazsa ya da oyuncular anlaşırsa oyun berabere biter.','The game is drawn if the same position occurs three times, if 50 moves pass without a capture or pawn move, or by agreement.']} ],
+ [ {f:KD_BAS, m:['Süreli oyunda her oyuncunun kendi saati vardır ve yalnız kendi sırasında işler.','In a timed game each player has a clock that runs only on their turn.']},
+   {f:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1', m:['"10+0" on dakika demektir. "3+2" üç dakika ve her hamlede iki saniye ekleme demektir. Süresi biten kaybeder; rakibin mat yapacak taşı yoksa berabere olur.','"10+0" means ten minutes. "3+2" means three minutes plus two seconds per move. Running out of time loses, unless the opponent cannot mate, then it is a draw.']} ],
+ [ {f:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1', m:['Turnuva kuralı: kendi taşına bilerek dokunan, yasal hamlesi varsa o taşı oynamak zorundadır. Rakip taşa dokunduysa onu almalıdır.','Tournament rule: if you deliberately touch your own piece you must move it if you can. Touch an enemy piece and you must capture it.']},
+   {f:'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1', m:['Taşı yalnızca düzeltmek istiyorsan önce "düzeltiyorum" demelisin. Chess64\'te bir taşı seçip bırakmak serbesttir.','To only adjust a piece you say "I adjust" first. In Chess64 you may select a piece and change your mind.']} ],
+ [ {f:KD_BAS, m:['Oyuncunun gücü bir sayıyla ölçülür. Güçlü birini yenen çok puan kazanır, zayıf birine kaybeden çok puan kaybeder.','A player\'s strength is a number. Beating a stronger player earns many points; losing to a weaker one costs many.']},
+   {f:KD_BAS, m:['Chess64\'te çevrimiçi maçlar bu sistemle puanlanır. İlk hamleden önce biten oyun puanı etkilemez.','Online games in Chess64 are rated this way. A game that ends before the first move does not count.']} ]
+];
+const KUTUP_DERS_VARYANT=[
+ [ {f:'bqnrkrnb/pppppppp/8/8/8/8/PPPPPPPP/BQNRKRNB w - - 0 1', m:['Chess960\'ta arka sıradaki taşlar rastgele dizilir; iki taraf aynı dizilişle başlar.','In Chess960 the back-rank pieces are shuffled; both sides start with the same setup.']},
+   {f:'nrbqkbrn/pppppppp/8/8/8/8/PPPPPPPP/NRBQKBRN w - - 0 1', m:['Filler farklı renklerde, şah iki kalenin arasında kalır. 960 olası diziliş vardır, ezber yerine anlayış öne çıkar.','The bishops are on opposite colours and the king stays between the rooks. With 960 setups, understanding beats memorisation.']} ],
+ [ {f:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', m:['Crazyhouse\'da aldığın taş senin olur. Beyaz e5\'teki piyonu alacak.','In Crazyhouse a piece you capture becomes yours. White is about to take the pawn on e5.']},
+   {f:'r1bqkbnr/pppp1ppp/8/4n3/4P3/8/PPPP1PPP/RNBQKB1R w KQkq - 0 4', m:['Beyaz piyonu aldı, siyah da atı aldı. Artık beyazın cebinde bir piyon, siyahın cebinde bir at var.','White took the pawn and Black took the knight. Now White holds a pawn in hand and Black a knight.']},
+   {f:'r1bqkbnr/pppp1ppp/3P4/4n3/4P3/8/PPPP1PPP/RNBQKB1R b KQkq - 0 4', m:['Hamle yerine cebindeki taşı boş bir kareye koyabilirsin: beyaz piyonu d6\'ya koydu. Saldırılar çok hızlı gelişir.','Instead of moving you may drop a piece from your hand: White dropped the pawn on d6. Attacks build very fast.']} ],
+ [ {f:KD_BAS, m:['Bughouse iki tahtada dört kişiyle, ikişerli takım olarak oynanır.','Bughouse is played by four players on two boards, in teams of two.']},
+   {f:'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', m:['Arkadaşının aldığı taşlar sana geçer ve onları kendi tahtana koyarsın. Takım arkadaşınla konuşmak serbesttir.','Pieces your partner captures are passed to you and you drop them on your board. Talking to your partner is allowed.']} ],
+ [ {f:'4k3/8/8/8/8/8/8/4K3 w - - 0 1', sec:'e1', m:['Tepenin Şahı\'nda normal kurallar geçerlidir, ama şahını ortadaki dört kareden birine getiren kazanır.','In King of the Hill the normal rules apply, but bringing your king to one of the four centre squares wins.']},
+   {f:'4k3/8/8/8/3K4/8/8/8 b - - 0 1', m:['Beyaz şah d4\'e ulaştı: oyun kazanıldı. d4, e4, d5 ve e5 tepe kareleridir.','The white king reached d4: game won. d4, e4, d5 and e5 are the hill squares.']} ],
+ [ {f:'rnbqkbnr/ppppp1pp/8/5p1Q/4P3/8/PPPP1PPP/RNB1KBNR b KQkq - 1 2', m:['Üç Şah\'ta rakibe üç kez şah çeken kazanır. Beyaz vezirle ilk şahı çekti: bir oldu.','In Three-check, giving three checks wins. White\'s queen gives the first check: one down.']},
+   {f:'rnbqkbnr/ppppp2p/6p1/5p1Q/4P3/8/PPPP1PPP/RNB1KBNR w KQkq - 0 3', m:['Mat da geçerlidir. Açık şahlar çok tehlikelidir, şah güvenliği her şeyden önemlidir.','Checkmate still wins too. Open kings are very dangerous; king safety is everything.']} ],
+ [ {f:'r1b1kbnr/pppp1ppp/2n5/4p3/3qP3/2N2N2/PPPP1PPP/R1BQKB1R w KQkq - 0 1', m:['Atom satrancında her alma bir patlamadır. Beyaz f3\'teki atla d4\'teki veziri alacak.','In Atomic chess every capture is an explosion. White\'s knight on f3 is about to take the queen on d4.']},
+   {f:'r1b1kbnr/pppp1ppp/2n5/4p3/4P3/8/PPPP1PPP/R1BQKB1R b KQkq - 0 1', m:['Patlama alan atı, veziri ve c3\'teki beyaz atı tahtadan kaldırdı; piyonlar kaldı. Rakip şahı patlatan kazanır.','The blast removed the capturing knight, the queen and White\'s own knight on c3; pawns survive. Blowing up the enemy king wins.']} ],
+ [ {f:'rnbqkbnr/pppp1ppp/8/4p3/3P4/8/PPP1PPPP/RNBQKBNR w KQkq e6 0 2', m:['Kaybeden Kazanır\'da alma zorunludur. Beyaz d4 piyonuyla e5\'i almak zorunda.','In Antichess captures are compulsory. White must take on e5 with the d4 pawn.']},
+   {f:'rnbqkbnr/pppp1ppp/8/4P3/8/8/PPP1PPPP/RNBQKBNR b KQkq - 0 2', m:['Amaç bütün taşlarını kaybetmektir. Şah sıradan bir taştır; şah ve mat yoktur.','The goal is to lose all your pieces. The king is an ordinary piece; there is no check or mate.']} ],
+ [ {f:'rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq - 0 1', m:['Horde\'da beyazın şahı yoktur, 36 piyonu vardır; siyah normal taşlarla başlar.','In Horde White has no king but 36 pawns; Black has the normal army.']},
+   {f:'rnbqkbnr/pppppppp/8/1PP2PP1/PPPPPPPP/PPPPPPPP/PPPPPPPP/PPPPPPPP w kq - 0 1', m:['Siyah bütün piyonları alırsa, beyaz siyahı mat ederse kazanır. Taşlar piyon duvarına karşı yarışır.','Black wins by taking every pawn, White by checkmating Black. Pieces against a wall of pawns.']} ],
+ [ {f:'8/8/8/8/8/8/krbnNBRK/qrbnNBRQ w - - 0 1', m:['Yarışan Şahlar\'da piyon yoktur ve iki taraf aynı yanda dizilir. Şah çekmek yasaktır.','In Racing Kings there are no pawns and both sides start on the same side. Giving check is forbidden.']},
+   {f:'7K/k7/8/8/8/8/1rbnNBR1/qrbnNBRQ b - - 0 1', m:['Şahını önce sekizinci sıraya ulaştıran kazanır. Siyah hemen ardından ulaşırsa oyun berabere biter.','The first king to reach the eighth rank wins. If Black arrives on the very next move, it is a draw.']} ]
+];
+const KUTUP_ACILIS=[
+ {id:'ac_italyan', y:'C50', tr:['İtalyan Oyunu','En eski açılışlardan. Fil c4\'ten f7\'ye bakar, iki taraf da hızla gelişir.'], en:['Italian Game','One of the oldest openings. The bishop on c4 eyes f7 and both sides develop fast.']},
+ {id:'ac_ispanyol', y:'C60', tr:['İspanyol (Ruy Lopez)','Yüzyıllardır en sağlam e4 açılışı. Fil, e5\'i koruyan atı baskı altına alır.'], en:['Ruy Lopez','For centuries the most solid e4 opening. The bishop pressures the knight that guards e5.']},
+ {id:'ac_sicilya', y:'B90', tr:['Sicilya Savunması (Najdorf)','e4\'e en popüler cevap. Siyah dengesiz, keskin bir oyunla kazanmak ister.'], en:['Sicilian Defence (Najdorf)','The most popular reply to e4. Black seeks an unbalanced, sharp game.']},
+ {id:'ac_fransiz', y:'C11', tr:['Fransız Savunması','Siyah sağlam bir piyon zinciri kurar, sonra beyazın merkezine saldırır.'], en:['French Defence','Black builds a solid pawn chain, then strikes at White\'s centre.']},
+ {id:'ac_carokann', y:'B18', tr:['Caro-Kann Savunması','Fransız gibi sağlam, ama açık renk fil dışarıda kalır.'], en:['Caro-Kann Defence','Solid like the French, but the light-squared bishop gets out.']},
+ {id:'ac_iskandinav', y:'B01', tr:['İskandinav Savunması','Siyah merkezi hemen d5 ile sorgular, vezir erkenden oyuna girer.'], en:['Scandinavian Defence','Black challenges the centre at once with d5 and the queen comes out early.']},
+ {id:'ac_vezirgambit', y:'D53', tr:['Vezir Gambiti (Reddedilmiş)','d4 açılışlarının klasiği. Beyaz c4 ile merkezi ister, siyah sağlam kalır.'], en:['Queen\'s Gambit Declined','The classic d4 opening. White offers c4 for the centre; Black stays solid.']},
+ {id:'ac_slav', y:'D15', tr:['Slav Savunması','Siyah d5\'i c6 ile korur, fili kapatmadan sağlam kalır.'], en:['Slav Defence','Black protects d5 with c6 and stays solid without blocking the bishop.']},
+ {id:'ac_kralhint', y:'E90', tr:['Kral Hint Savunması','Siyah merkezi beyaza bırakır, sonra fil ve piyon hamleleriyle karşı saldırı kurar.'], en:['King\'s Indian Defence','Black lets White take the centre, then counterattacks with the bishop and pawns.']},
+ {id:'ac_nimzo', y:'E40', tr:['Nimzo-Hint Savunması','Siyah fili b4\'e çıkararak c3\'teki atı bağlar ve e4\'ü engeller.'], en:['Nimzo-Indian Defence','Black pins the c3 knight with the bishop on b4 and stops e4.']},
+ {id:'ac_ingiliz', y:'A29', tr:['İngiliz Açılışı','Beyaz c4 ile başlar; ters çevrilmiş bir Sicilya gibi oynanır.'], en:['English Opening','White starts with c4; it plays like a reversed Sicilian.']},
+ {id:'ac_londra', y:'D02', tr:['Londra Sistemi','Beyaz her zaman aynı düzeni kurar: d4, Af3, Ff4, e3. Öğrenmesi kolay, sağlam.'], en:['London System','White sets up the same way every time: d4, Nf3, Bf4, e3. Easy to learn and solid.']}
+];
+Object.assign(KUTUP_HAMLE,{
+ ac_italyan:'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d4 exd4',
+ ac_ispanyol:'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7',
+ ac_sicilya:'e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6',
+ ac_fransiz:'e4 e6 d4 d5 Nc3 Nf6 Bg5 Be7 e5 Nfd7',
+ ac_carokann:'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 Ng3 Bg6',
+ ac_iskandinav:'e4 d5 exd5 Qxd5 Nc3 Qa5 d4 Nf6 Nf3 c6',
+ ac_vezirgambit:'d4 d5 c4 e6 Nc3 Nf6 Bg5 Be7 e3 O-O',
+ ac_slav:'d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 a4 Bf5',
+ ac_kralhint:'d4 Nf6 c4 g6 Nc3 Bg7 e4 d6 Nf3 O-O',
+ ac_nimzo:'d4 Nf6 c4 e6 Nc3 Bb4 e3 O-O Bd3 d5',
+ ac_ingiliz:'c4 e5 Nc3 Nf6 g3 d5 cxd5 Nxd5 Bg2 Nb6',
+ ac_londra:'d4 d5 Nf3 Nf6 Bf4 e6 e3 c5 c3 Nc6'
+});
+Object.assign(KUTUP_ANLATI,{
+ ac_italyan:{g:['İtalyan Oyunu: merkez, hızlı gelişim ve f7 karesine baskı.','The Italian Game: centre, quick development and pressure on f7.'],h:[
+  ['Beyaz merkez piyonunu iki kare sürer, vezir ve file yol açar.','White pushes the centre pawn two squares, opening lines for the queen and bishop.'],
+  ['Siyah da merkezde aynı hakkı ister.','Black claims the same right in the centre.'],
+  ['At gelişir ve e5 piyonuna saldırır.','The knight develops and attacks the e5 pawn.'],
+  ['Siyah e5\'i atla korur.','Black defends e5 with the knight.'],
+  ['Fil c4\'e çıkar ve siyahın en zayıf karesi f7\'ye bakar.','The bishop goes to c4, aiming at Black\'s weakest square, f7.'],
+  ['Siyah da filini aynı biçimde c5\'e çıkarır.','Black mirrors with the bishop to c5.'],
+  ['c3, d4 ile merkezi tam kurmaya hazırlanır.','c3 prepares d4 to build a full centre.'],
+  ['Siyah atını çıkarıp e4\'e baskı yapar.','Black develops the knight and presses on e4.'],
+  ['Beyaz merkezde d4 ile hamle eder.','White strikes in the centre with d4.'],
+  ['Siyah alır; şimdi beyaz cxd4 ile güçlü bir merkez kurar.','Black captures; now White builds a strong centre with cxd4.']]},
+ ac_ispanyol:{g:['İspanyol: fil b5\'ten e5\'i koruyan atı sıkıştırır.','The Ruy Lopez: the bishop on b5 squeezes the knight that guards e5.'],h:[
+  ['Merkez piyonu ileri.','The centre pawn steps forward.'],
+  ['Siyah merkezde eşitliği korur.','Black keeps the balance in the centre.'],
+  ['At e5\'e saldırır.','The knight attacks e5.'],
+  ['At e5\'i korur.','The knight defends e5.'],
+  ['Fil b5: e5\'in bekçisi olan atı hedef alır.','Bishop to b5: it targets the knight that guards e5.'],
+  ['a6 ile siyah fili sorgular.','With a6 Black asks the bishop a question.'],
+  ['Fil geri çekilir ama baskıyı bırakmaz.','The bishop retreats but keeps the pressure.'],
+  ['Siyah atını çıkarıp e4\'e saldırır.','Black develops the knight and attacks e4.'],
+  ['Beyaz rok yapar; şah güvende, kale merkeze yaklaşır.','White castles; the king is safe and the rook nears the centre.'],
+  ['Fil e7: siyah da rok için hazırlanır. Klasik kapalı İspanyol.','Bishop to e7: Black prepares to castle. The classical Closed Ruy Lopez.']]},
+ ac_sicilya:{g:['Sicilya Najdorf: siyah dengesiz bir oyunla kazanmaya oynar.','The Sicilian Najdorf: Black plays for a win with an unbalanced game.'],h:[
+  ['Beyaz e4 ile başlar.','White starts with e4.'],
+  ['c5: siyah d4 karesini kenardan kontrol eder.','c5: Black controls d4 from the side.'],
+  ['At gelişir, d4 hazırlanır.','The knight develops and prepares d4.'],
+  ['d6 e5 karesini korur ve file yol açar.','d6 guards e5 and frees the bishop.'],
+  ['Beyaz merkezi d4 ile açar.','White opens the centre with d4.'],
+  ['Siyah kenar piyonunu merkez piyonuyla takas eder.','Black trades a wing pawn for a centre pawn.'],
+  ['At d4\'te güçlü bir merkez kurar.','The knight takes back with a strong central post.'],
+  ['Siyah atı e4\'e saldırarak gelişir.','Black develops while attacking e4.'],
+  ['Beyaz e4\'ü atla korur.','White defends e4 with the knight.'],
+  ['a6: Najdorf. b5 karesini kontrol eder, esnek bir hamledir.','a6: the Najdorf. It controls b5 and keeps options open.']]},
+ ac_fransiz:{g:['Fransız: siyah e6 ve d5 ile sağlam bir zincir kurar.','The French: Black builds a solid chain with e6 and d5.'],h:[
+  ['Beyaz merkezde başlar.','White starts in the centre.'],
+  ['e6: d5\'i hazırlayan sakin bir hamle.','e6: a quiet move preparing d5.'],
+  ['Beyaz iki piyonla ideal merkezi kurar.','White builds the ideal two-pawn centre.'],
+  ['d5 ile siyah e4\'e meydan okur.','With d5 Black challenges e4.'],
+  ['At e4\'ü korur.','The knight defends e4.'],
+  ['Siyah atla e4\'e baskıyı artırır.','Black adds pressure on e4 with the knight.'],
+  ['Fil g5 atı bağlar.','The bishop on g5 pins the knight.'],
+  ['Fil e7 bağı çözer.','Bishop to e7 breaks the pin.'],
+  ['e5 ile beyaz alan kazanır ve atı geri iter.','With e5 White gains space and pushes the knight back.'],
+  ['At d7\'ye çekilir; siyah ileride c5 ile zinciri vuracak.','The knight drops to d7; later Black will hit the chain with c5.']]},
+ ac_carokann:{g:['Caro-Kann: sağlam yapı, fil dışarıda.','The Caro-Kann: solid structure, bishop outside.'],h:[
+  ['Beyaz e4.','White plays e4.'],
+  ['c6: d5\'i destekleyecek.','c6: it will support d5.'],
+  ['Beyaz merkezi tamamlar.','White completes the centre.'],
+  ['d5 ile merkez sorgulanır.','d5 challenges the centre.'],
+  ['At gelişip e4\'ü korur.','The knight develops and defends e4.'],
+  ['Siyah merkezde alır.','Black captures in the centre.'],
+  ['At geri alır, güzel bir merkez karesine yerleşir.','The knight recaptures on a fine central square.'],
+  ['Fil f5: Caro-Kann\'ın fikri, fil piyon zincirinin dışında gelişir.','Bishop to f5: the Caro-Kann idea, the bishop develops outside the pawn chain.'],
+  ['At file saldırarak tempo kazanır.','The knight gains time by attacking the bishop.'],
+  ['Fil g6\'ya çekilir; siyahın yapısı çok sağlam.','The bishop drops to g6; Black\'s structure is very solid.']]},
+ ac_iskandinav:{g:['İskandinav: siyah merkezi hemen sorgular.','The Scandinavian: Black questions the centre at once.'],h:[
+  ['Beyaz e4.','White plays e4.'],
+  ['d5: siyah anında saldırır.','d5: Black attacks at once.'],
+  ['Beyaz alır.','White captures.'],
+  ['Vezir geri alır; erken çıktı ama aktif.','The queen recaptures; out early but active.'],
+  ['At veziri vurarak gelişir.','The knight develops with an attack on the queen.'],
+  ['Vezir a5\'e, güvenli ve aktif bir kareye çekilir.','The queen steps to a5, safe and active.'],
+  ['Beyaz merkezi d4 ile alır.','White takes the centre with d4.'],
+  ['Siyah atını çıkarır.','Black develops the knight.'],
+  ['Beyaz da gelişir.','White develops too.'],
+  ['c6: veziri koruyacak bir kaçış yolu ve sağlam bir yapı.','c6: an escape route for the queen and a solid structure.']]},
+ ac_vezirgambit:{g:['Vezir Gambiti: beyaz c4 piyonunu merkez için önerir.','The Queen\'s Gambit: White offers the c4 pawn for the centre.'],h:[
+  ['d4: vezir piyonu ile başlangıç.','d4: the queen\'s pawn opening.'],
+  ['Siyah merkezde karşılık verir.','Black answers in the centre.'],
+  ['c4: gambit. Beyaz d5\'i söküp merkezi almak ister.','c4: the gambit. White wants to undermine d5 and take the centre.'],
+  ['e6 ile siyah reddeder ve d5\'i sağlam tutar.','With e6 Black declines and keeps d5 firm.'],
+  ['At d5\'e baskı yapar.','The knight presses on d5.'],
+  ['Siyah atla d5\'i korur.','Black guards d5 with the knight.'],
+  ['Fil g5 atı bağlar.','The bishop on g5 pins the knight.'],
+  ['Fil e7 bağı çözer.','Bishop to e7 breaks the pin.'],
+  ['e3 sağlam bir destek ve filin yolu.','e3 gives solid support and frees the bishop.'],
+  ['Siyah rok yapar. Klasik, sağlam bir yapı.','Black castles. A classical, solid setup.']]},
+ ac_slav:{g:['Slav: d5 c6 ile korunur, fil serbest kalır.','The Slav: d5 is protected by c6, the bishop stays free.'],h:[
+  ['d4 ile başlar.','White starts with d4.'],
+  ['d5.','Black plays d5.'],
+  ['c4 ile gambit.','The gambit with c4.'],
+  ['c6: Slav. d5 korunur, açık renk fil kapanmaz.','c6: the Slav. d5 is protected and the light bishop stays open.'],
+  ['At gelişir.','The knight develops.'],
+  ['Siyah da gelişir.','Black develops too.'],
+  ['İkinci at d5\'e baskı yapar.','The second knight presses on d5.'],
+  ['Siyah c4\'te piyonu alır.','Black takes the pawn on c4.'],
+  ['a4: siyahın b5 ile piyonu tutmasını engeller.','a4: it stops Black from holding the pawn with b5.'],
+  ['Fil f5: Slav\'ın amacı gerçekleşti, fil zincirin dışında.','Bishop to f5: the Slav\'s goal achieved, the bishop is outside the chain.']]},
+ ac_kralhint:{g:['Kral Hint: siyah merkezi bırakır, sonra saldırır.','The King\'s Indian: Black gives up the centre, then strikes.'],h:[
+  ['d4.','White plays d4.'],
+  ['At f6: esnek bir başlangıç.','Knight to f6: a flexible start.'],
+  ['c4 ile beyaz alan alır.','White grabs space with c4.'],
+  ['g6: fil uzun çapraza hazırlanır.','g6: the bishop prepares for the long diagonal.'],
+  ['At gelişir.','The knight develops.'],
+  ['Fil g7: güçlü uzun çapraz.','Bishop to g7: the powerful long diagonal.'],
+  ['e4: beyaz büyük bir merkez kurar.','e4: White builds a big centre.'],
+  ['d6 sağlam bir dayanak ve e5 hazırlığı.','d6 is a solid base and prepares e5.'],
+  ['Beyaz gelişmeyi sürdürür.','White keeps developing.'],
+  ['Siyah rok yapar; sırada e5 ya da c5 ile merkeze karşı saldırı var.','Black castles; next comes a counterstrike with e5 or c5.']]},
+ ac_nimzo:{g:['Nimzo-Hint: fil b4\'ten atı bağlar.','The Nimzo-Indian: the bishop pins the knight from b4.'],h:[
+  ['d4.','White plays d4.'],
+  ['At f6.','Knight to f6.'],
+  ['c4.','White plays c4.'],
+  ['e6: filin yolu açılır.','e6: the bishop\'s path opens.'],
+  ['At e4 için hazırlanır.','The knight prepares e4.'],
+  ['Fil b4: atı bağlar, e4\'ü zorlaştırır.','Bishop to b4: it pins the knight and makes e4 hard.'],
+  ['e3: sakin, sağlam bir yol.','e3: a calm, solid approach.'],
+  ['Siyah önce rok yapar.','Black castles first.'],
+  ['Fil d3 gelişir ve şah tarafına bakar.','The bishop develops to d3, eyeing the kingside.'],
+  ['d5 ile siyah merkezde yerini alır.','With d5 Black takes its place in the centre.']]},
+ ac_ingiliz:{g:['İngiliz: ters Sicilya.','The English: a reversed Sicilian.'],h:[
+  ['c4: kenardan merkeze bakan bir başlangıç.','c4: a start that eyes the centre from the side.'],
+  ['e5 ile siyah merkezi alır.','With e5 Black takes the centre.'],
+  ['At d5 karesini kontrol eder.','The knight controls d5.'],
+  ['Siyah atını çıkarır.','Black develops the knight.'],
+  ['g3: fil uzun çapraza.','g3: the bishop heads for the long diagonal.'],
+  ['d5 ile siyah merkezi açar.','With d5 Black opens the centre.'],
+  ['Beyaz alır.','White captures.'],
+  ['At geri alır.','The knight recaptures.'],
+  ['Fil g2: uzun çapraz d5\'teki ata baskı yapar.','Bishop to g2: the long diagonal presses the knight on d5.'],
+  ['At b6\'ya çekilir; Sicilya\'yı beyaz renkle ve bir tempo fazlasıyla oynuyoruz.','The knight retreats to b6; it is a Sicilian with colours reversed and an extra tempo.']]},
+ ac_londra:{g:['Londra Sistemi: her zaman aynı sağlam kurgu.','The London System: the same solid setup every time.'],h:[
+  ['d4.','White plays d4.'],
+  ['d5.','Black plays d5.'],
+  ['At f3 gelişir.','The knight develops to f3.'],
+  ['Siyah da gelişir.','Black develops too.'],
+  ['Fil f4: Londra\'nın imzası, fil piyon zincirinden önce dışarı çıkar.','Bishop to f4: the London\'s signature, the bishop gets out before the pawn chain.'],
+  ['e6: siyah sağlam kalır.','e6: Black stays solid.'],
+  ['e3 zinciri kurar.','e3 builds the chain.'],
+  ['c5 ile siyah merkeze meydan okur.','With c5 Black challenges the centre.'],
+  ['c3: beyazın sağlam üçgeni c3, d4, e3.','c3: White\'s solid triangle c3, d4, e3.'],
+  ['Siyah gelişir. Beyaz sırada Ad2, Fd3 ve rok ile kurguyu tamamlar.','Black develops. White will finish with Nbd2, Bd3 and castling.']]}
+});
+
+/* Açılış kartındaki küçük tahta: hamleler oynandıktan sonraki konum; alt satır: hamle dizisi */
+const KUTUP_ACILIS_SON={"ac_italyan": "r1bqk2r/pppp1ppp/2n2n2/2b5/2BpP3/2P2N2/PP3PPP/RNBQK2R", "ac_ispanyol": "r1bqk2r/1pppbppp/p1n2n2/4p3/B3P3/5N2/PPPP1PPP/RNBQ1RK1", "ac_sicilya": "rnbqkb1r/1p2pppp/p2p1n2/8/3NP3/2N5/PPP2PPP/R1BQKB1R", "ac_fransiz": "rnbqk2r/pppnbppp/4p3/3pP1B1/3P4/2N5/PPP2PPP/R2QKBNR", "ac_carokann": "rn1qkbnr/pp2pppp/2p3b1/8/3P4/6N1/PPP2PPP/R1BQKBNR", "ac_iskandinav": "rnb1kb1r/pp2pppp/2p2n2/q7/3P4/2N2N2/PPP2PPP/R1BQKB1R", "ac_vezirgambit": "rnbq1rk1/ppp1bppp/4pn2/3p2B1/2PP4/2N1P3/PP3PPP/R2QKBNR", "ac_slav": "rn1qkb1r/pp2pppp/2p2n2/5b2/P1pP4/2N2N2/1P2PPPP/R1BQKB1R", "ac_kralhint": "rnbq1rk1/ppp1ppbp/3p1np1/8/2PPP3/2N2N2/PP3PPP/R1BQKB1R", "ac_nimzo": "rnbq1rk1/ppp2ppp/4pn2/3p4/1bPP4/2NBP3/PP3PPP/R1BQK1NR", "ac_ingiliz": "rnbqkb1r/ppp2ppp/1n6/4p3/8/2N3P1/PP1PPPBP/R1BQK1NR", "ac_londra": "r1bqkb1r/pp3ppp/2n1pn2/2pp4/3P1B2/2P1PN2/PP3PPP/RN1QKB1R"};   /* hamlelerden sonraki konum (önceden hesaplandı) */
+function kutupAcilisFen(id){ return KUTUP_ACILIS_SON[id]||'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR'; }
+function kutupAcilisNot(id){
+  const l=(KUTUP_HAMLE[id]||'').split(' ').filter(Boolean); let t='';
+  for(let i=0;i<Math.min(l.length,6);i++) t+=(i%2===0?((i/2+1)+'.'):'')+l[i]+' ';
+  return t.trim()+(l.length>6?' …':'');
+}
+/* Kural / varyant dersini Öğren oynatıcısında başlat (index.html: ozelDersBaslat) */
+function kutupDersGoster(sekme,i){
+  const en=(typeof uygDil!=='undefined' && uygDil && uygDil!=='tr');
+  const L=x=>Array.isArray(x)?(en?x[1]:x[0]):x;
+  const kaynak=(sekme==='kural')?KUTUP_KURAL:KUTUP_VARYANT;
+  const adimlar=((sekme==='kural')?KUTUP_DERS_KURAL:KUTUP_DERS_VARYANT)[i]; if(!adimlar) return;
+  const ders={ id:'kutup_'+sekme+'_'+i, ad:kutupDil(kaynak[i])[0], kutup:true,
+    a:adimlar.map(a=>Object.assign({},a,{m:L(a.m), ok:L(a.ok), no:L(a.no)})) };
+  kutupKapat();
+  if(typeof ozelDersBaslat==='function') ozelDersBaslat(ders);
 }

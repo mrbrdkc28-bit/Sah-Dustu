@@ -288,36 +288,36 @@ exports.qrAl = onCall({ region: 'europe-west1', maxInstances: 10, serviceAccount
    Hepsini kaldırmak: BOTLAR listesini boşalt, iki işlevi sil, oyuncular'daki bu kayıtları sil (bot:true). */
 const { onSchedule } = require('firebase-functions/v2/scheduler');
 const BOTLAR = [
-  { uid: 'gKby1KpvP1cllle2yyqOTjuaU343', ad: "qaraambar", ulke: 'TR', avatar: '♜', guc: 1250 },
-  { uid: 'EC2bvpCyBSZx59W32Z0ooxaSk2jI', ad: "darkknight", ulke: 'TR', avatar: '♞', guc: 1550 },
-  { uid: '5wIJiebWGs6TronqXK45uEb0rWtr', ad: "foxxmulder", ulke: 'TR', avatar: '♝', guc: 1100 },
-  { uid: 'SGP67meK3aDejqAPrOvFI05dOAmX', ad: "Heisennberg", ulke: 'DE', avatar: '♚', guc: 1800 },
-  { uid: '1dv4rVR8vM8SDhPkLlcQrjKcT6lE', ad: "trueelove", ulke: 'US', avatar: '♛', guc: 950 },
-  { uid: '08W65AfcqyGv35zJTrvuz5Avc2ef', ad: "realcastle", ulke: 'ES', avatar: '♜', guc: 1650 },
-  { uid: 'KDIdhweMXKkAP0HJVn9XOwgTEeyM', ad: "leooomate", ulke: 'BR', avatar: '♟', guc: 1350 },
-  { uid: '10g8KGZxxvgCwimpvopKVGQ5q70c', ad: "icecream", ulke: 'IT', avatar: '♕', guc: 1000 },
-  { uid: 'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad: "malatyalıı", ulke: 'TR', avatar: '⚔', guc: 1450 },
-  { uid: 'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad: "statics", ulke: 'GB', avatar: '♗', guc: 2000 },
-  { uid: 'hUljJig0bF5CRHzGw0xjzTBR0dJs', ad: "kocabeyy", ulke: 'TR', avatar: '♜', guc: 1200 },
-  { uid: 'bHCc4emaXKBZRVX1s0zFOZmBHk3U', ad: "mrtcn34", ulke: 'TR', avatar: '♞', guc: 1500 },
-  { uid: '0mBBNNiawVaSSrPJJ4UwWUyvTqSn', ad: "zeyno.d4", ulke: 'TR', avatar: '♛', guc: 1050 },
-  { uid: 'ev5W9EEl7WwGO2RM8veOXHbN7pno', ad: "umutpiyon", ulke: 'TR', avatar: '♟', guc: 1300 },
-  { uid: 'sjyELSIUKgO8ph64nEULD68tKSO9', ad: "srhtkale", ulke: 'TR', avatar: '♜', guc: 1700 },
-  { uid: 'rAwWdZ3c0kiIDDmo6nPvjFT1eqRU', ad: "efsanefil", ulke: 'TR', avatar: '♝', guc: 900 },
-  { uid: 'oE99NZeUurpwXU9c350kLLGjY0SD', ad: "elif_e4", ulke: 'TR', avatar: '♕', guc: 1150 },
-  { uid: 'NctnBdFxRiQsNWgYMGUfTflZz9D8', ad: "lena_rook", ulke: 'DE', avatar: '♜', guc: 1600 },
-  { uid: 'NiEJyIPNhQakFEDVOqOSikyjH1Kc', ad: "pawnstorm88", ulke: 'US', avatar: '♟', guc: 1400 },
-  { uid: 'LLMjjg8A4IU7dJJ7U2HJCqZdH9sA', ad: "sasha_v", ulke: 'RU', avatar: '♚', guc: 1900 },
-  { uid: 'UFVZQdJnwGnBm0ssWNE95sppcmsd', ad: "ilkinn", ulke: 'AZ', avatar: '♞', guc: 1350 },
-  { uid: 'Al1lQP82ZgXyegsfuKUfRC3VTgep', ad: "rafa_e5", ulke: 'BR', avatar: '♟', guc: 1250 },
-  { uid: 'tS7nWhMezuGxOTWjGyqJDnqCzdZy', ad: "elalfil", ulke: 'ES', avatar: '♝', guc: 1550 },
-  { uid: 'bfjLtHRacUwAPqVQd6hYRNMnaGBX', ad: "mathiss", ulke: 'FR', avatar: '♞', guc: 1100 },
-  { uid: 'KPkRFWTYtZeHlCmdF4TrixHwjouW', ad: "arjun_k7", ulke: 'IN', avatar: '♚', guc: 2100 },
-  { uid: 'xCToeGPp2TLYqEYkqesZ0KYgV7Bs', ad: "budi_catur", ulke: 'ID', avatar: '♟', guc: 980 },
-  { uid: 'wUQ08fL1PPhJ1V2O9vHarNGWrpVg', ad: "omarnasr_", ulke: 'EG', avatar: '♜', guc: 1450 },
-  { uid: 'CsSW2aOjGMxApmZxKvk6c1zN3bQ9', ad: "rezaaa", ulke: 'IR', avatar: '♝', guc: 1750 },
-  { uid: 'Xct96L2dTUJDJNrqaDCUPIdFJX6j', ad: "kacper_h", ulke: 'PL', avatar: '♞', guc: 1320 },
-  { uid: '0m8A7ScKWWx6bE7ocCWkpzdkAnZP', ad: "jeroenv", ulke: 'NL', avatar: '♗', guc: 1600 },
+  { uid: 'gKby1KpvP1cllle2yyqOTjuaU343', ad: "qaraambar", ulke: 'TR', avatar: '♜', guc: 1130 },
+  { uid: 'EC2bvpCyBSZx59W32Z0ooxaSk2jI', ad: "darkknight", ulke: 'TR', avatar: '♞', guc: 1360 },
+  { uid: '5wIJiebWGs6TronqXK45uEb0rWtr', ad: "foxxmulder", ulke: 'TR', avatar: '♝', guc: 1010 },
+  { uid: 'SGP67meK3aDejqAPrOvFI05dOAmX', ad: "Heisennberg", ulke: 'DE', avatar: '♚', guc: 1560 },
+  { uid: '1dv4rVR8vM8SDhPkLlcQrjKcT6lE', ad: "trueelove", ulke: 'US', avatar: '♛', guc: 890 },
+  { uid: '08W65AfcqyGv35zJTrvuz5Avc2ef', ad: "realcastle", ulke: 'ES', avatar: '♜', guc: 1440 },
+  { uid: 'KDIdhweMXKkAP0HJVn9XOwgTEeyM', ad: "leooomate", ulke: 'BR', avatar: '♟', guc: 1210 },
+  { uid: '10g8KGZxxvgCwimpvopKVGQ5q70c', ad: "icecream", ulke: 'IT', avatar: '♕', guc: 930 },
+  { uid: 'umAJGzNzkfKLW1bRVJG7m6ZpMKzR', ad: "malatyalıı", ulke: 'TR', avatar: '⚔', guc: 1290 },
+  { uid: 'AuASIQXz8SubhMxLBeMDB7O0c8pf', ad: "statics", ulke: 'GB', avatar: '♗', guc: 1720 },
+  { uid: 'hUljJig0bF5CRHzGw0xjzTBR0dJs', ad: "kocabeyy", ulke: 'TR', avatar: '♜', guc: 1090 },
+  { uid: 'bHCc4emaXKBZRVX1s0zFOZmBHk3U', ad: "mrtcn34", ulke: 'TR', avatar: '♞', guc: 1320 },
+  { uid: '0mBBNNiawVaSSrPJJ4UwWUyvTqSn', ad: "zeyno.d4", ulke: 'TR', avatar: '♛', guc: 970 },
+  { uid: 'ev5W9EEl7WwGO2RM8veOXHbN7pno', ad: "umutpiyon", ulke: 'TR', avatar: '♟', guc: 1170 },
+  { uid: 'sjyELSIUKgO8ph64nEULD68tKSO9', ad: "srhtkale", ulke: 'TR', avatar: '♜', guc: 1480 },
+  { uid: 'rAwWdZ3c0kiIDDmo6nPvjFT1eqRU', ad: "efsanefil", ulke: 'TR', avatar: '♝', guc: 850 },
+  { uid: 'oE99NZeUurpwXU9c350kLLGjY0SD', ad: "elif_e4", ulke: 'TR', avatar: '♕', guc: 1050 },
+  { uid: 'NctnBdFxRiQsNWgYMGUfTflZz9D8', ad: "lena_rook", ulke: 'DE', avatar: '♜', guc: 1400 },
+  { uid: 'NiEJyIPNhQakFEDVOqOSikyjH1Kc', ad: "pawnstorm88", ulke: 'US', avatar: '♟', guc: 1250 },
+  { uid: 'LLMjjg8A4IU7dJJ7U2HJCqZdH9sA', ad: "sasha_v", ulke: 'RU', avatar: '♚', guc: 1640 },
+  { uid: 'UFVZQdJnwGnBm0ssWNE95sppcmsd', ad: "ilkinn", ulke: 'AZ', avatar: '♞', guc: 1210 },
+  { uid: 'Al1lQP82ZgXyegsfuKUfRC3VTgep', ad: "rafa_e5", ulke: 'BR', avatar: '♟', guc: 1130 },
+  { uid: 'tS7nWhMezuGxOTWjGyqJDnqCzdZy', ad: "elalfil", ulke: 'ES', avatar: '♝', guc: 1360 },
+  { uid: 'bfjLtHRacUwAPqVQd6hYRNMnaGBX', ad: "mathiss", ulke: 'FR', avatar: '♞', guc: 1010 },
+  { uid: 'KPkRFWTYtZeHlCmdF4TrixHwjouW', ad: "arjun_k7", ulke: 'IN', avatar: '♚', guc: 1800 },
+  { uid: 'xCToeGPp2TLYqEYkqesZ0KYgV7Bs', ad: "budi_catur", ulke: 'ID', avatar: '♟', guc: 910 },
+  { uid: 'wUQ08fL1PPhJ1V2O9vHarNGWrpVg', ad: "omarnasr_", ulke: 'EG', avatar: '♜', guc: 1290 },
+  { uid: 'CsSW2aOjGMxApmZxKvk6c1zN3bQ9', ad: "rezaaa", ulke: 'IR', avatar: '♝', guc: 1520 },
+  { uid: 'Xct96L2dTUJDJNrqaDCUPIdFJX6j', ad: "kacper_h", ulke: 'PL', avatar: '♞', guc: 1180 },
+  { uid: '0m8A7ScKWWx6bE7ocCWkpzdkAnZP', ad: "jeroenv", ulke: 'NL', avatar: '♗', guc: 1400 },
 ];
 /* Bot fotoğrafları (5 Aralık 2026): Unsplash lisanslı, yüzsüz görseller; 256×256 JPEG, gerçek oyuncu yüklemesiyle aynı biçim */
 const BOT_FOTO = require('./bot-foto.json');
@@ -450,6 +450,12 @@ exports.botNabiz = onSchedule({ schedule: 'every 120 minutes', region: 'europe-w
       y.sonOyunlar = gecmiseEkle(q, { sonuc: harf(gercek), renk: Math.random() < 0.5 ? 'w' : 'b', hamle: 18 + Math.floor(Math.random() * 45),
         tarih: Date.now() - Math.floor(Math.random() * 100) * 60000, rk: 'o', rAd: rastgeleRakip(), rUid: '' });
       q = Object.assign(q, y); yaz = Object.assign(yaz, y);
+    }
+    /* 15 Aralık 2026 (sahibin isteği): güçler 850–1800'e indirildi; puan bir turda en fazla 20 değişir (kademeli iniş) */
+    if (typeof yaz.puan === 'number') {
+      const eski = p.puan || 800, sinir = 20;
+      if (yaz.puan < eski - sinir) yaz.puan = eski - sinir;
+      if (yaz.puan > eski + sinir) yaz.puan = eski + sinir;
     }
     await ref.set(yaz, { merge: true });
   }
