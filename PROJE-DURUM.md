@@ -705,8 +705,8 @@ Bu konu bir kez yanlışlıkla "eksik" diye açıldı (7.7). **Lisanslar tamam.*
    `C:\Users\Emre\Desktop\SahDustu` — zip bayatlar, klasör bayatlamaz.
 3. Derleme, imzalama ve GitHub'a yükleme **sende**: asistan senin makinende
    Gradle/keytool/git çalıştıramıyor.
-4. Sıradaki mantıklı iş: **8.2** (Three.js'i gömerek çevrimdışı çalışır hale
-   getirmek), ardından Bölüm 9'daki yayın engelleri.
+4. **GÜNCEL DURUM için dosyanın EN SONUNDAKİ "13. OTURUM DEVRİ" bölümünü oku** (en yeni bilgi orada;
+   bu bölümdeki eski maddeler Ekim 2026'dan kalma).
 
 ### 8.25 Değerlendirme düzeltmesi (4 Ekim 2026)
 - Doğruluk formülü Lichess ile aynı; dokunulmadı.
@@ -1081,3 +1081,90 @@ Bu konu bir kez yanlışlıkla "eksik" diye açıldı (7.7). **Lisanslar tamam.*
   Artifact temizlik kuralı: 1 günden eski imajlar silinir. Telefona 1.7 (7) imzalı APK kuruldu, açıldı.
 - **28 Ekim 2026 oturum sonu:** 1.7 (vc7) AAB hazır, Play'e yüklenmedi (sahibi yükleyecek). iOS 1.7 Codemagic'te derlenmedi.
   Ayrıntılı sıradaki işler: chess64-ios/OTURUM-DEVIR.md "28 Ekim 2026 (akşam) — OTURUM SONU".
+
+---
+
+## 13. OTURUM DEVRİ — 15 Aralık 2026, sürüm 2.3.9 (EN GÜNCEL BİLGİ BURADA)
+
+Yeni oturum: bu klasörde (`C:\Users\Emre\Desktop\SahDustu`) açılmalı. iOS kopyası `C:\Users\Emre\Desktop\chess64-ios`.
+Çalışma kuralları Claude'un hafıza notlarında (otomatik yüklenir): Türkçe, kısa; kod değişikliğinden önce plan + onay;
+yayın/commit/APK öncesi "Başka isteğin var mı?"; mağaza yükleme, firebase deploy, silme öncesi sor; Android canlı,
+mevcut animasyonlara/dizilişe dokunmadan önce sor; şifre/PIN girme, girişleri Emre yapar.
+
+### 13.1 Mağaza durumu (15 Aralık 2026, 05:45)
+- **Android:** Play üretim, sürüm kodu 24 / 2.3.9, notlar tr+en → "İncelenmekte". Yönetilen yayınlama kapalı; onaylanınca
+  %100 kendiliğinden çıkar. AAB: `Desktop\Chess64-2.3.9-vc24.aab`. Önceki canlı: vc23 / 2.3.8.
+- **iOS:** 2.3.9 derleme 133 (Codemagic #33) → "Waiting for Review", onayda otomatik yayın. 2.3.8 (build 132) yayında.
+  Yaş derecelendirmesi yeni sorular (konum paylaşımı / flört) "Hayır" kaydedildi, 9+ değişmedi.
+- **Firebase functions** deploy edildi (bot puanları, aşağıda).
+- **Commit:** SahDustu `abd130b`, chess64-ios `6fb5ad3` (GitHub'a push'landı). SahDustu'nun uzak deposu yok/push yok.
+- Onaydan sonra yapılacak bir şey yok; yalnız iki mağazada "yayında" olduğunu kontrol et.
+
+### 13.2 2.3.9'da yapılanlar (nerede)
+1. **Kütüphane** (`kutuphane.js`): Kurallar ve Varyantlar maddelerinde "▶ Tahtada göster" (Öğren oynatıcısını kullanır:
+   `ozelDersBaslat(ders)`, `window._ozelDers`; bitince Kütüphane'ye döner). Yeni 4. sekme **Açılışlar** (12 açılış,
+   `KUTUP_ACILIS`, `KUTUP_ACILIS_SON` son FEN'ler doğrulanmış). Efsane maçlar `kutupHikayeIzle`.
+2. **Ayarlar kategorili** (chess.com gibi): `ayarAc` → Menü tasarımı / Tahta ve taşlar / Oyun / Ses / Titreşim / Bildirimler /
+   Ekran ve grafik (`kategori`, `kategoriAc`, `anahtar`, `vekilAnahtar`). Oyun içi `#secenekModal` da kategorili (`secKatKur`).
+3. **Google otomatik giriş (yalnız Android):** `MainActivity.kt` Credential Manager köprüsü `AndroidGoogle` /
+   `googleKimlikIste`; index.html `googleGiris(yerelJeton)`, `googleOtoDene` (`#girisEkran` açılınca dener).
+   iOS'ta YOK (istenirse Swift tarafı yazılmalı). Web client ID kodda (gizli değil).
+4. **Bot maçları izlenemez:** `varlikYaz` bot maçında izlenebilir oda yazmaz.
+5. **Bot puanları:** `CV_BOTLAR` (index.html) + `BOTLAR` (functions/index.js) 850–1800 aralığına çekildi; `botNabiz`
+   değişimi tur başına ±20 ile sınırlı. (Üç liste aynı kalmalı: index CV_BOTLAR, functions BOTLAR, firestore.rules botMu.)
+6. **Modern menü tasarımı** (ikinci, seçilebilir tasarım; chess.com düzeni) — YENİ DOSYALAR `app/src/main/assets/modern.js`,
+   `modern.css` (index.html sonunda yüklenir):
+   - `html[data-tasarim="modern"]` + `data-mrenk` (palet). localStorage: `c64_tasarim` ('klasik'|'modern', varsayılan klasik),
+     `c64_mrenk` (varsayılan 'yesil' = chess.com renkleri; diğerleri klasik temaların adları). Klasik tema ayrı: `c64_tema`.
+   - Menü yerine `#mdKabuk` (Ana sayfa / Oyna / Daha Fazla sayfaları + alt sekmeler). Düğmeler gizli eski kartlara vekil
+     tıklar (`data-tik`), yani özellik mantığı tek yerde.
+   - index.html `<style>` içindeki altın/lacivert sabit renkler `var(--g*,#eski)` / `var(--n*,#eski)` yapıldı; geri dönüş
+     değerleri aynı olduğundan Klasik değişmedi. Yalnız Modern+Yeşil menü ekranlarında bu değişkenler yeşil/gri olur.
+     Oyun ekranı (tahta) iki tasarımda aynı.
+   - **Tek dokunuşla geçiş tuşu:** Klasik'te sağ üst `#tasarimBtn`, Modern'de üst çubukta. **Bir kerelik tanıtım**
+     (spot ışığı, "Dene / Şimdi değil"): `c64_tasarimTanit`; geri tuşu `mdTanitimGeri`.
+   - Modern'e özel görünümler: ana sayfada Oyun Geçmişi (son 5, `bulutIst.sonOyunlar`) + sonuç kare şeridi,
+     Bulmaca Hücumu kartı; süre seçiminde Kurşun/Yıldırım/Hızlı/Süresiz başlıklı 3'lü ızgara (`sureGrupla`, `.mdSureGrup`,
+     Klasik'te CSS ile gizli); Öğren'de zikzak yol haritası (`ogrenYolKur`, `window.ogrenAc` sarmalı) + "Sonraki Ders".
+   - **EMRE'NİN KURALI:** görünüm/tasarım değişiklikleri YALNIZ Modern'e; Klasik'in görünümüne dokunma. Yeni ÖZELLİKLER
+     iki tasarıma da eklenir (Klasik'te kendi mevcut görünümüyle). İki tasarımda özellik farkı bırakma.
+7. **Bulmaca Hücumu** (iki tasarımda): Bulmacalar sayfasında Günün Bulmacası altında. 3 dk, 3 hata, Lichess puanına göre
+   kolaydan zora (`hucumListe`), skor + rekor `c64_hucumRekor`. Kod index.html'de `hucumBaslat`, `hucumSonuc`,
+   `hucumSonlandir`; `bulmacaSonuc` hücum modundaysa `hucumSonuc`'a yönlenir.
+8. Çeviriler: yeni metinler CEVM'e eklendi (index.html "Bulmaca Hücumu (15 Aralık 2026)" bloğu; modern.js içi `T` nesnesi).
+
+### 13.3 Telefonda test (Xiaomi, USB)
+- adb: `C:\Users\Emre\AppData\Local\Android\Sdk\platform-tools\adb.exe`.
+  JAVA_HOME: `C:\Program Files\Android\Android Studio\jbr`; Gradle: `~/.gradle/wrapper/dists/gradle-8.7-bin/*/gradle-8.7/bin/gradle`.
+  Derleme sonrası `gradle --stop` (PC 16 GB).
+- **Test sürümü** mağaza uygulamasının yanına kurulur: geçici olarak `app/build.gradle.kts` buildTypes içine
+  `debug { applicationIdSuffix = ".test" }` ve `app/google-services.json`'a `com.emre.sahdustu.test` istemcisi eklenir
+  (Google girişi için Firebase'de test paketi + SHA-1 kayıtlı). **Sürüm derlemesinden önce ikisi de geri alınmalı**
+  (2.3.9'da geri alındı). Telefonda `com.emre.sahdustu.test` hâlâ kurulu (istenirse kaldır).
+- Debug derlemede WebView hata ayıklama açık. Canlı JS: `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>`
+  (`adb shell pidof com.emre.sahdustu.test`), sonra `node araclar/telefon-cdp.mjs "<js ifadesi>"`. Ekran: `adb exec-out screencap -p > x.png`.
+- Tarayıcı önizleme: `.claude/launch.json` "chess64-oyun" (port 8790). Bu dosyayı commit etme.
+- Sözdizimi kontrolü (her index.html değişikliğinden sonra): `node araclar/sozdizimi-kontrol.js app/src/main/assets/index.html`
+  → "bad 0" olmalı.
+
+### 13.4 Yayın adımları (özet)
+1. versionCode/versionName artır (`app/build.gradle.kts`); test eklerini (yukarıda) geri al.
+2. Sözdizimi kontrolü → `gradle bundleRelease` → AAB'yi `Desktop\Chess64-<sürüm>-vc<kod>.aab` olarak kopyala.
+3. iOS: `cd chess64-ios && python araclar/www-hazirla.py` (index.html'deki belirli satırları birebir arar; eşleşmezse
+   HATA verir ve www'yi siler → sonra `www/index.html` var mı bak). `project.yml` MARKETING_VERSION = Android versionName.
+   Önce ASC'de mevcut sürümün durumuna bak (onaylanmış numarayla yeni build yüklenemez).
+4. İki repoda commit (gizli dosyalar ve ilgisiz dosyalar hariç), chess64-ios'u push'la.
+5. Codemagic'te chess64-ios → "Start new build" (otomatik tetik yok). "post-processing failed" normaldir (dış TestFlight
+   bilgisi eksik); derleme ASC'ye düşer.
+6. ASC: yeni sürüm (+), "Yenilikler", derlemeyi bağla, Add for Review → Submit. Play: Üretim → Yeni sürüm; AAB 110 MB
+   olduğu için **Emre sürükler** (Chrome eklentisi sınırı); notlar `<tr-TR>…</tr-TR><en-US>…</en-US>`; "kod gösterme dosyası"
+   uyarısı zararsız; Kaydet → Yayın özeti → incelemeye gönder.
+7. functions değiştiyse: `firebase deploy --only functions --non-interactive` (önce sor).
+
+### 13.5 Açık işler / hatırlatmalar
+- iOS'ta yerel Google otomatik giriş yok (istenirse yapılacak).
+- Çin: Güvenlik değerlendirmesi son tarih 31 Ocak 2027 (sohbet + görüntülü görüşme kapsama girebilir; karar Emre'de).
+- Codemagic: Nisan 2027'den itibaren iOS 27 SDK zorunlu (şu an Xcode 27.2 kullanılıyor, sorun yok).
+- Modern tasarımda olası sonraki işler (istenirse): diğer ekranların (profil, lobi, oyun kur) düzenini de chess.com'a
+  yaklaştırmak — şimdilik yalnız renk/yazı tipi değişiyor. Bulmacalar için seviyeli harita (chess.com'daki gibi) yapılmadı.
+
