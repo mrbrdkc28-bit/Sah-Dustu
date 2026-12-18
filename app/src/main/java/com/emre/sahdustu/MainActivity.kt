@@ -1007,6 +1007,37 @@ class MainActivity : AppCompatActivity() {
                     runOnUiThread { Toast.makeText(this@MainActivity, "Paylaşılamadı", Toast.LENGTH_SHORT).show() }
                 }
             }
+            /* Mac videosu (17 Aralik 2026): sayfa videoyu (mp4/webm) base64 parcalar halinde yollar,
+               parcalar onbellekteki gecici dosyaya eklenir; sonra paylas menusu acilir. */
+            @JavascriptInterface
+            fun videoParca(base64: String, ilk: Boolean) {
+                try {
+                    val klasor = java.io.File(cacheDir, "paylas").apply { mkdirs() }
+                    val gecici = java.io.File(klasor, "video.tmp")
+                    if (ilk) { klasor.listFiles()?.forEach { it.delete() } }
+                    java.io.FileOutputStream(gecici, !ilk).use { it.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT)) }
+                } catch (e: Exception) { }
+            }
+            @JavascriptInterface
+            fun videoPaylas(uzanti: String, metin: String) {
+                try {
+                    val klasor = java.io.File(cacheDir, "paylas")
+                    val gecici = java.io.File(klasor, "video.tmp")
+                    val uz = if (uzanti == "webm") "webm" else "mp4"
+                    val dosya = java.io.File(klasor, "chess64-" + System.currentTimeMillis() + "." + uz)
+                    if (!gecici.renameTo(dosya)) throw Exception("tasima")
+                    val uri = androidx.core.content.FileProvider.getUriForFile(this@MainActivity, "$packageName.paylas", dosya)
+                    val niyet = Intent(Intent.ACTION_SEND).apply {
+                        type = "video/" + uz
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        if (metin.isNotEmpty()) putExtra(Intent.EXTRA_TEXT, metin)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    runOnUiThread { startActivity(Intent.createChooser(niyet, null)) }
+                } catch (e: Exception) {
+                    runOnUiThread { Toast.makeText(this@MainActivity, "Paylaşılamadı", Toast.LENGTH_SHORT).show() }
+                }
+            }
         }, "AndroidPaylas")
 
         /* Ekran yonu koprusu. Menuler hep dikey; oyun ekraninda oyuncunun sectigi yon

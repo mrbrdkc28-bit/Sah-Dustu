@@ -279,3 +279,122 @@ html[data-tasarim="modern"] #ogrenEkran .mdSonrakiDers{display:block;position:st
   background:linear-gradient(180deg,transparent,var(--mb) 30%);z-index:5}
 html[data-tasarim="modern"] #ogrenEkran .mdSonrakiDers button{width:100%;min-height:56px;border:none;border-radius:12px;background:var(--ma);color:var(--mat);
   font:800 20px Manrope,system-ui,sans-serif;box-shadow:0 5px 0 var(--ma2);cursor:pointer}
+
+/* ---------- Bulmaca seviye haritası (17 Aralık 2026): Öğren yol haritasıyla aynı dil ---------- */
+html[data-tasarim="modern"] #bulmacaZorluk .svOzet{background:var(--mk)!important;border:none!important;border-radius:14px!important;box-shadow:0 3px 0 var(--mgol)}
+html[data-tasarim="modern"] #bulmacaZorluk .svOzet .svOzSol b{font:800 18px Manrope,system-ui,sans-serif!important;color:var(--my)}
+html[data-tasarim="modern"] #bulmacaZorluk .svBolum{letter-spacing:.06em!important;color:var(--ms)!important}
+html[data-tasarim="modern"] #bulmacaZorluk .svCizgi path{stroke:var(--mc);stroke-width:10;stroke-dasharray:1 18}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum{width:66px;height:62px;margin-left:calc(50% - 33px);border:none!important;background:var(--mk2)!important;color:var(--ms)!important;
+  font:800 22px Manrope,system-ui,sans-serif!important;box-shadow:0 6px 0 var(--mgol)!important;opacity:1}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum:nth-of-type(4n+2){margin-left:calc(50% - 33px - 78px)}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum:nth-of-type(4n){margin-left:calc(50% - 33px + 78px)}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum.tamam{background:var(--ma)!important;color:var(--mat)!important;box-shadow:0 6px 0 var(--ma2)!important}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum.sira{background:var(--ma)!important;color:var(--mat)!important;
+  box-shadow:0 6px 0 var(--ma2),0 0 0 7px color-mix(in srgb,var(--ma) 28%,transparent)!important;animation:mdYolNabiz 1.8s ease-in-out infinite}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum.sira::before{background:var(--my);color:var(--mb);font:800 13px Manrope,system-ui,sans-serif;padding:4px 10px;border-radius:8px;letter-spacing:0}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum.sira small{color:var(--ms)!important;font-weight:800!important}
+html[data-tasarim="modern"] #bulmacaZorluk .svDugum.kilit svg{stroke:var(--ms)}
+html[data-tasarim="modern"] #bulmacaZorluk .svDevam{min-height:56px;border-radius:12px;background:var(--ma)!important;color:var(--mat)!important;
+  font:800 20px Manrope,system-ui,sans-serif!important;box-shadow:0 5px 0 var(--ma2),0 -14px 22px var(--mb)!important;letter-spacing:0}
+html[data-tasarim="modern"] #bulmacaZorluk .svDevam:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ma2)!important}
+
+/* ---------- Profil, Oyun kur, Çevrimiçi lobi: chess.com düzeni (17 Aralık 2026, yalnız Modern) ----------
+   Ortalanmış sade başlık, büyük harf/aralıklı etiketler yerine normal kalın başlıklar, düz kartlar. İşlev aynı. */
+html[data-tasarim="modern"] :is(#istBaslik,#kurulumUst,#cevrimiciUst,#liderEkran .ldUst,#ogrenEkran .ogUst){position:relative;min-height:46px;display:flex;align-items:center}
+html[data-tasarim="modern"] :is(#istBaslik,#kurulumUst,#cevrimiciUst,#liderEkran .ldUst,#ogrenEkran .ogUst)>span{position:absolute;left:64px;right:64px;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none;
+  font:800 19px Manrope,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--my)!important;text-transform:lowercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-tasarim="modern"] :is(#istBaslik,#kurulumUst,#cevrimiciUst,#liderEkran .ldUst,#ogrenEkran .ogUst)>span::first-letter{text-transform:uppercase}
+html[data-tasarim="modern"] :is(#istGeri,#kurulumGeri,#cevrimiciGeri,#liderGeri,#ogGeri){border:none!important;background:transparent!important;box-shadow:none!important;color:var(--my)!important;font-size:30px!important}
+/* bölüm başlıkları */
+html[data-tasarim="modern"] :is(#kurulumEkran .blok-baslik,#cevrimiciEkran .cvSureBaslik,#istEkran .istBaslik2,#digerAyarlar>summary){
+  font:800 16px Manrope,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--my)!important;text-transform:lowercase!important}
+html[data-tasarim="modern"] :is(#kurulumEkran .blok-baslik,#cevrimiciEkran .cvSureBaslik,#istEkran .istBaslik2,#digerAyarlar>summary)::first-letter{text-transform:uppercase}
+html[data-tasarim="modern"] :is(#kurulumEkran .blok-baslik,#cevrimiciEkran .cvSureBaslik,#istEkran .istBaslik2)::before,
+html[data-tasarim="modern"] :is(#kurulumEkran .blok-baslik,#cevrimiciEkran .cvSureBaslik,#istEkran .istBaslik2)::after{display:none!important}
+html[data-tasarim="modern"] #istEkran .istBaslik2{display:block!important;margin:20px 16px 10px!important}
+/* küçük etiketler: büyük harf ve harf aralığı kalkar */
+html[data-tasarim="modern"] :is(#istEkran .etiket,#istEkran .ihS span,#istEkran .istHalkaOrta span,.tkBas small,.tkBas ~ * em,.cvSesEt,#cvSureler .cvSure small){
+  text-transform:none!important;letter-spacing:0!important}
+html[data-tasarim="modern"] #istEkran .etiket{font-size:11.5px!important;font-weight:700!important;color:var(--ms)!important}
+html[data-tasarim="modern"] #istEkran .ihS span{font-size:14px!important;font-weight:700!important;color:var(--my)!important}
+html[data-tasarim="modern"] #istEkran .istHalkaOrta span{font-size:11px!important;font-weight:700!important}
+html[data-tasarim="modern"] :is(.tkBas b,.csEt){text-transform:lowercase!important;letter-spacing:0!important;font-weight:800!important}
+html[data-tasarim="modern"] :is(.tkBas b,.csEt)::first-letter{text-transform:uppercase}
+html[data-tasarim="modern"] .tkBas b{font-size:15px!important;color:var(--my)!important}
+html[data-tasarim="modern"] .csEt{font-size:14px!important;color:var(--ms)!important}
+/* ana düğme: "Savaş başlasın" */
+html[data-tasarim="modern"] #basla{text-transform:lowercase;letter-spacing:0!important;font-size:21px!important;min-height:58px}
+html[data-tasarim="modern"] #basla::first-letter{text-transform:uppercase}
+/* Profil başı: kartsız, büyük kare avatar (chess.com) */
+html[data-tasarim="modern"] #istEkran #istProfil{background:transparent!important;border:none!important;box-shadow:none!important;margin:4px 16px 10px!important;padding:6px 0 10px!important;border-radius:0!important}
+html[data-tasarim="modern"] #istEkran #istProfil::before,html[data-tasarim="modern"] #istEkran #istProfil::after{display:none!important}
+html[data-tasarim="modern"] #istEkran #istAvKutu{flex:0 0 84px;width:84px!important;height:84px!important}
+html[data-tasarim="modern"] #istEkran #istAvKutu::before{display:none!important}
+html[data-tasarim="modern"] #istEkran #istAvDuzenle{right:-6px!important;bottom:-6px!important}
+html[data-tasarim="modern"] #istEkran #istAvatar{width:84px!important;height:84px!important;flex-basis:84px!important;border-radius:12px!important;border:none!important;font-size:46px!important;
+  box-shadow:0 4px 0 var(--mgol)!important}
+html[data-tasarim="modern"] #istEkran #istAvatar img{border-radius:12px}
+html[data-tasarim="modern"] #istEkran #istAd{font:800 24px Manrope,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--my)!important}
+html[data-tasarim="modern"] #istEkran #istSekme{background:var(--mk);border-radius:12px;padding:4px!important;margin:0 16px 14px;gap:4px}
+html[data-tasarim="modern"] #istEkran #istSekme .istS{border:none!important;border-radius:9px!important;background:transparent!important;color:var(--ms)!important;font:800 14px Manrope,system-ui,sans-serif!important;box-shadow:none!important}
+html[data-tasarim="modern"] #istEkran #istSekme .istS.secili{background:var(--mk2)!important;color:var(--my)!important;box-shadow:0 2px 0 var(--mgol)!important}
+html[data-tasarim="modern"] #digerAyarlar>summary{display:block!important}
+html[data-tasarim="modern"] #bulmacaZorluk .pzUst h2{font:800 21px Manrope,system-ui,sans-serif!important;letter-spacing:0!important;color:var(--my)!important}
+
+/* ---------- Oyun sonu ekranı (18 Aralık 2026, yalnız Modern; yerleşim ve animasyonlar aynı) ----------
+   Klasik'in altın/Cinzel görünümü yerine seçili Modern paletin düz kartları, vurgu rengi ve Manrope. */
+html[data-tasarim="modern"] #son{
+  --brass:var(--ma); --g1:var(--ma); --txt:var(--my); --dim:var(--ms); --bone:var(--my); --line:var(--mc); --ink:var(--mb);
+  background:rgba(0,0,0,.62)!important;
+}
+html[data-tasarim="modern"] #son, html[data-tasarim="modern"] #son *{font-family:Manrope,system-ui,sans-serif!important}
+html[data-tasarim="modern"] #sonKart{background:var(--mb)!important;border:1px solid var(--mc)!important;border-radius:18px!important;
+  box-shadow:0 22px 60px rgba(0,0,0,.55)!important}
+html[data-tasarim="modern"] #sonUst{background:none!important;border-bottom:1px solid var(--mc)!important}
+html[data-tasarim="modern"] #sonUst .tac{display:none}
+html[data-tasarim="modern"] #son h2{color:var(--my)!important;font-weight:800!important;letter-spacing:.01em!important;font-size:clamp(26px,7vw,34px)!important}
+html[data-tasarim="modern"] #son .alt{color:var(--ms)!important;letter-spacing:0!important}
+html[data-tasarim="modern"] .karne{background:var(--mk)!important;border:none!important;border-radius:16px!important;box-shadow:0 3px 0 var(--mgol,rgba(0,0,0,.28))!important}
+html[data-tasarim="modern"] #son :is(.krDogEt,.krDogAlt,.krBilgi,.krKAd,.krEvreAd,.krDogNot,.krAcilis){color:var(--ms)!important}
+html[data-tasarim="modern"] #son .krBilgi i{background:var(--ma)}
+html[data-tasarim="modern"] #son .krHalka .hz{stroke:var(--mc)}
+html[data-tasarim="modern"] #son .krHalka:not(.gri) .hd{stroke:var(--ma)}
+html[data-tasarim="modern"] #son .krHalka::before{box-shadow:none}
+html[data-tasarim="modern"] #son .krDogPuan{color:var(--my)!important;font-weight:800!important}
+html[data-tasarim="modern"] #son :is(.krKutu,.krEvre){background:var(--mk2)!important;box-shadow:none!important}
+html[data-tasarim="modern"] #son .krKutu b{font-weight:800}
+html[data-tasarim="modern"] #son :is(.krKoc,.krReyting,.kaBlok){background:var(--mk2)!important;border:none!important}
+html[data-tasarim="modern"] #son .krKocIkon{background:color-mix(in srgb,var(--ma) 18%,transparent)!important;box-shadow:none!important;color:var(--ma)!important}
+html[data-tasarim="modern"] #son .krKocMetin{color:var(--my)!important}
+html[data-tasarim="modern"] #son .krKocMetin .ozKBas{color:var(--ma)!important}
+html[data-tasarim="modern"] #son .krReySay{color:var(--ma)!important;font-weight:800!important}
+html[data-tasarim="modern"] #son :is(.krSatir,.krAcilis){border-color:var(--mc)!important}
+html[data-tasarim="modern"] #son .krEt{color:var(--my)!important}
+html[data-tasarim="modern"] #sonAlan{background:none!important;border-top:1px solid var(--mc)!important}
+/* Ana düğme (Analiz et): Modern ana düğmesi */
+html[data-tasarim="modern"] #tahtadaIncele{background:var(--ma)!important;color:var(--mat)!important;border:none!important;border-radius:11px!important;
+  box-shadow:0 4px 0 var(--ma2)!important;font-weight:800!important;letter-spacing:.02em!important;font-size:17px!important;text-shadow:0 1px 0 rgba(0,0,0,.14)}
+html[data-tasarim="modern"] #tahtadaIncele:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ma2)!important}
+/* İkincil düğmeler: düz kart, hafif alt gölge */
+html[data-tasarim="modern"] #son :is(.sonIkili button,#sonMenu,#sonVideo,#sonRovans:not(.dolu)){background:var(--mk)!important;color:var(--my)!important;border:none!important;
+  border-radius:11px!important;box-shadow:0 3px 0 var(--mgol,rgba(0,0,0,.28))!important;letter-spacing:.02em!important;font-weight:800!important}
+html[data-tasarim="modern"] #son :is(.sonIkili button,#sonMenu,#sonVideo):active{transform:translateY(2px);box-shadow:0 1px 0 var(--mgol,rgba(0,0,0,.28))!important}
+html[data-tasarim="modern"] #son .btnlar .sbtn{letter-spacing:.02em!important;font-size:13px!important}
+html[data-tasarim="modern"] #sonKapat{background:var(--mk)!important;border:none!important;color:var(--my)!important}
+html[data-tasarim="modern"] #son h2{text-shadow:none!important;filter:none!important}
+
+/* ---------- Bulmaca / Bulmaca Hücumu / Seviye kartı (oyun içi alt kart, 18 Aralık 2026, yalnız Modern) ---------- */
+html[data-tasarim="modern"] #bulmacaSerit{
+  --brass:var(--ma); --g1:var(--ma); --txt:var(--my); --dim:var(--ms); --line:var(--mc); --panel:var(--mk2);
+  background:var(--mk)!important;border:1px solid var(--mc)!important;border-radius:16px!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.45),0 3px 0 var(--mgol,rgba(0,0,0,.28))!important;font-family:Manrope,system-ui,sans-serif}
+html[data-tasarim="modern"] #bulmacaSerit *{font-family:Manrope,system-ui,sans-serif!important}
+html[data-tasarim="modern"] #bulmacaSerit .bsBaslik{color:var(--my)!important;font-weight:800!important;letter-spacing:.02em!important;font-size:15px!important}
+html[data-tasarim="modern"] #bulmacaSerit :is(.hcSkor b,.hcSonuc b){color:var(--ma)!important;font-weight:800!important}
+html[data-tasarim="modern"] #bulmacaSerit .hcBas em{font-weight:800}
+html[data-tasarim="modern"] #bulmacaSerit :is(#svSonraki,#hcTekrar){background:var(--ma)!important;color:var(--mat)!important;border-radius:11px!important;
+  box-shadow:0 3px 0 var(--ma2)!important;font-weight:800!important}
+html[data-tasarim="modern"] #bulmacaSerit #bulmacaCik{background:var(--mk2)!important;border:none!important;color:var(--my)!important;border-radius:11px!important;
+  box-shadow:0 3px 0 var(--mgol,rgba(0,0,0,.28))!important;font-weight:800!important}
+html[data-tasarim="modern"] #bulmacaSerit :is(#svSonraki,#hcTekrar,#bulmacaCik):active{transform:translateY(2px)}
