@@ -119,3 +119,21 @@ Cinzel (Natanael Gama) ve Manrope (Mikhail Sharanda) yazı tipleri
 
 Kakma tahtalar (Gül Ağacı, Meşe ve Abanoz, Duman): Poly Haven (polyhaven.com) CC0 dokuları — white_maple_veneer,
 rosewood_veneer1, oak_veneer_01, lacquered_cherry_wood, smoked_walnut_veneer, flamed_black_veneer. Kareler bu dokulardan dizildi.
+
+Sinematik başlangıçtaki kütüphane (gelis/), hepsi CC0:
+  Modeller — Poly Haven (polyhaven.com): round_wooden_table_01, GreenChair_01, Chandelier_03, tea_set_01, mantel_clock_01,
+  marble_bust_01, horse_head, lion_head, brass_candleholders, antique_ceramic_vase_01, brass_vase_03, brass_goblets,
+  vintage_grandfather_clock_01, side_table_tall_01.
+  Dokular — Poly Haven: herringbone_parquet, european_walnut_veneer_04, floral_jacquard, marble_01, brick_wall_04, bark_brown_01, brown_leather.
+  Halı — The Metropolitan Museum of Art, Silk Kashan Carpet (DT5436). Tablo — Thomas Eakins, The Chess Players, 1876 (The Met, DT1506).
+
+Şimşir & Abanoz ve Bordo & Fildişi taş setleri: kendi modelimiz (araclar/kutuphane-seti); atın başı Poly Haven "horse_head" (CC0).
+
+Boğaz Köşkü (gelis/kosk/) ve Boğaziçi taş seti: oda ve taşlar kendi modelimiz (araclar/gelis-kosk).
+  Pencere manzarası — "Evening in Istanbul", Tevfik Teker, CC BY 3.0 (https://creativecommons.org/licenses/by/3.0),
+  Wikimedia Commons "File:Evening in Istanbul - panoramio.jpg". Renk düzeltildi, sağ kenarı uzatıldı.
+  Çiniler — The Metropolitan Museum of Art, Tile Panel LC-17.190.2084 ve LC-17.190.2085 (CC0); Gulbenkian Müzesi İznik çini pano
+  (fotoğraf: Lark Ascending, kamu malı); İznik karosu, 1560 (Google Art Project, kamu malı).
+  Halı — The Met, Ottoman Court Carpet DP331134 (CC0, renklendirildi). Yastık — The Met, çintemani kadife DP229988 (CC0).
+  Modeller — Poly Haven, CC0: ArmChair_01, brass_vase_01, brass_vase_02, brass_vase_04, antique_ceramic_vase_01, food_pomegranate_01,
+  carved_wooden_plate, horse_head. Dokular — Poly Haven, CC0: laminate_floor_02, european_walnut_veneer_04, marble_01, white_plaster_02.

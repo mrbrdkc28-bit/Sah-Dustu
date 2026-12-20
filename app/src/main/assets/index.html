@@ -427,6 +427,13 @@ body.erkekSesYok :is(#inceleCins,#cinsSecSeg,#cinsSec){display:none!important}
 #girisEkran.gizli{display:none}
 #lisansEkran.gizli{display:none}
 /* Çevrimiçi maç başlangıcı v4 (cvVsGoster): tahta orta çizgisinden bölünür (chess.com gibi) */
+body.gelisVar :is(#hud,#esirler,#notPanel,#notPanelSag,#cevrimiciSerit,#rakipIzle,#sonPuan,#gizleBtn,#notSeritUst,#notSeritAlt,#saatKutu,#yonBtn,#ilkHamleSayac){opacity:0!important;pointer-events:none!important}
+#gelis{position:fixed;inset:0;z-index:59;touch-action:none;transition:opacity .45s ease}
+#gelis canvas{position:absolute;inset:0;width:100%;height:100%;display:none}
+#gelis.kare canvas{display:block}
+#gelis i{position:absolute;inset:0;background:var(--n0,#06070b);transition:opacity .45s ease}
+#gelis.acik i{opacity:0}
+#gelis.sil{opacity:0}
 body.cvTanitimda :is(#hud,#esirler,#notPanel,#cevrimiciSerit,#rakipIzle,#sonPuan,#gizleBtn,#notSeritUst,#notSeritAlt,#saatKutu,#yonBtn){opacity:0!important;pointer-events:none!important;transition:opacity .3s}
 #cvVs{position:fixed;inset:0;z-index:58;overflow:hidden;touch-action:none;font-family:'Manrope',system-ui,sans-serif;color:#F2E9D4;--orta:50%}
 #cvVs .vsOrtu{position:absolute;inset:0;background:var(--n0,#06070b);transition:opacity .35s ease}
@@ -2033,6 +2040,41 @@ body.azHareket .lobiBtn.izleBtn{animation:none}
 #izleEkran .izRkKutu{width:300px;height:250px;flex:0 0 auto;border-radius:12px}
 #izleEkran .izRkKutu:not(.yer){display:none}
 #izleEkran .izRkKutu.yer{background:rgba(255,255,255,.03);border:1px solid rgba(var(--g1r,232,182,76),.14)}
+/* Canlı izlemede kütüphane masası + taktik okları (20 Aralık 2026) */
+#izleEkran .izOda{position:absolute;left:50%;z-index:-1;pointer-events:none;transform:translate(-50%,-50%);background:url(gelis/masa_ust.webp) center/100% 100% no-repeat}
+#izleEkran .izOda.kosk{background-image:url(gelis/kosk/masa_ust.webp)}
+#izleEkran.oda{background:#160a07;overflow:hidden;gap:8px;padding-bottom:10px}
+body:has(#izleEkran) #kisaBilgi{z-index:99995}
+#izleEkran.oda::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(8,4,3,.55),rgba(8,4,3,0) 22%,rgba(8,4,3,0) 62%,rgba(8,4,3,.5))}
+#izleEkran.oda .izUst,#izleEkran.oda .izOy{position:relative;background:rgba(14,11,13,.82);border-radius:14px;padding:4px 12px}
+#izleEkran.oda .izDurum{background:rgba(14,11,13,.82);border-radius:999px;padding:3px 16px;color:#EDE6D6}
+#izleEkran.oda .izTahta{overflow:visible;border-radius:2px;box-shadow:0 0 0 7px #3a1a0e,0 0 0 8px rgba(240,196,130,.28),0 16px 30px 6px rgba(0,0,0,.6);margin:7px 0}
+#izleEkran .izTahta{position:relative}
+#izleEkran .izOk{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;overflow:visible}
+#izleEkran .izOk .ok{animation:izOkCik .42s cubic-bezier(.2,.8,.3,1) both}
+@keyframes izOkCik{from{opacity:0;stroke-dashoffset:1}to{opacity:1;stroke-dashoffset:0}}
+#izleEkran .izK.tehdit::before{content:'';position:absolute;inset:7%;border-radius:50%;border:2.5px solid #E0201C;background:rgba(255,59,46,.2);z-index:0}
+#izleEkran .izK.tehdit.sah::before{background:rgba(255,40,30,.5)}
+#izleEkran .izTus{width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;padding:0;cursor:pointer;border:1px solid rgba(255,255,255,.2);background:transparent;color:#8d877c;position:relative}
+#izleEkran .izTus::after{content:'';position:absolute;inset:-5px}
+#izleEkran .izTus svg{width:17px;height:17px}
+#izleEkran .izTus.acik{color:var(--g1,#E8B64C);border-color:rgba(var(--g1r,232,182,76),.6);background:rgba(var(--g1r,232,182,76),.12)}
+#izleEkran .izTahta.doku{background-size:100% 100%}#izleEkran .izTahta.doku .izK.a,#izleEkran .izTahta.doku .izK.k{background:transparent}
+#izleEkran .izPano{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+#izleEkran .izPk{width:100%;max-width:560px;box-sizing:border-box;background:rgba(18,14,15,.97);border-radius:22px 22px 0 0;border-top:1px solid rgba(240,196,130,.25);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px));box-shadow:0 -14px 40px rgba(0,0,0,.5);animation:izPAc .28s cubic-bezier(.2,.8,.3,1)}
+@keyframes izPAc{from{transform:translateY(60%);opacity:0}}
+#izleEkran .izPb{display:flex;align-items:center;justify-content:space-between;padding:0 10px 0 18px;font-size:16px}
+#izleEkran .izPx{width:44px;height:44px;border:0;background:transparent;color:#cfc9ba;font-size:26px;cursor:pointer}
+#izleEkran .izPh{padding:2px 18px 6px;font-size:13px;font-weight:700;color:var(--g1,#E8B64C)}
+#izleEkran .izPs{display:flex;gap:8px;overflow-x:auto;padding:0 18px 10px;scrollbar-width:none;position:relative}#izleEkran .izPs::-webkit-scrollbar{display:none}
+#izleEkran .izPi{flex:0 0 auto;width:78px;padding:6px 4px;border-radius:14px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:#cfc9ba;font:600 11.5px Manrope,sans-serif;cursor:pointer}
+#izleEkran .izPi.secili{border-color:var(--g1,#E8B64C);color:#fff}
+#izleEkran .izPi i{display:flex;align-items:center;justify-content:center;height:40px;border-radius:8px;margin-bottom:5px;background:#B99A72}#izleEkran .izPi i.t{width:40px;margin:0 auto 5px}
+#izleEkran .izPi i img{width:32px;height:32px}
+#izleEkran .izPi span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#izleEkran .izTaktik{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;pointer-events:none;font:800 20px Manrope,sans-serif;color:#fff;padding:8px 20px;border-radius:999px;background:rgba(14,11,13,.86);animation:izTaktikAd 2.2s both}
+#izleEkran .izTahta.ters .izTaktik{transform:translate(-50%,-50%) rotate(180deg)}
+@keyframes izTaktikAd{0%{opacity:0}12%,75%{opacity:1}100%{opacity:0}}
 /* İzleyici rozeti (9 Aralık 2026): düğmelerin üstüne binmez — dikeyde rakip şeridinin içinde, yatayda sıra göstergesinin yanında.
    Basınca izleyenlerin listesi; isme basınca profil kartı. */
 #izleyiciRozet{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;margin:0 6px;cursor:pointer;pointer-events:auto;
@@ -3656,6 +3698,7 @@ function gizlilikKapat(){ document.getElementById('gizlilikEkran').classList.add
     <p><b>Cinzel</b> — © 2020 The Cinzel Project Authors<br><b>Manrope</b> — © 2019 The Manrope Project Authors<br><b>Great Vibes</b> — © 2015 The Great Vibes Pro Project Authors<br><b>Cormorant Garamond</b> — © 2015 The Cormorant Project Authors<br><b>Amiri</b> — © 2010-2022 The Amiri Project Authors<br><b>Aref Ruqaa</b> — © 2015-2020 The Aref Ruqaa Project Authors<br><b>Ma Shan Zheng</b> — © 2018 The Ma Shan Zheng Project Authors</p>
 
     <h3 style="font-family:'Cinzel',Georgia,serif;color:#E8E2D2;margin:26px 0 10px;letter-spacing:.06em;font-size:15px">Ses efektleri</h3>
+    <p>Boğaz Köşkü'nün pencere manzarası: "Evening in Istanbul" — <b>Tevfik Teker</b>, CC BY 3.0 (renk düzeltildi, kenarı uzatıldı)<br><span style="color:#7d7868;font-size:11px">commons.wikimedia.org · creativecommons.org/licenses/by/3.0</span></p>
     <p>Ordu ses paketindeki kayıtlar <b>Kenney.nl</b> ("RPG Audio", "Impact Sounds") ve <b>BigSoundBank.com</b> arşivlerinden alınmıştır; hepsi CC0 kamu malıdır. Ahşap paket ve hamle sesi oyunun içinde üretilir. Teşekkürler.</p>
 
     <h3 style="font-family:'Cinzel',Georgia,serif;color:#E8E2D2;margin:26px 0 10px;letter-spacing:.06em;font-size:15px">Bulmacalar</h3>
@@ -4802,7 +4845,7 @@ const Motor = (() => {
    Yeni değerler: taş/kare oranı >= 1.90, iki ordunun birbirinden ayrımı >= 4.5.
    Ton (hue) korundu — siyah ordu hâlâ arenanın rengini taşır. */
 const ARENALAR = [
-  { id:'gulmasa', ad:'Gül Ağacı', desc:'Akçaağaç ve gül ağacı kakma turnuva tahtası.',
+  { id:'gulmasa', oda:true, ad:'Gül Ağacı', desc:'Akçaağaç ve gül ağacı kakma turnuva tahtası.',
     gok:0x15100C, sis:0x1E1712, sisYog:0.012, zemin:0x1A130E,
     acikKare:0xE3D3B7, koyuKare:0x75340E, isik:0xFFF0DC, ortam:0x8A7660,
     aksan:'#C98A4E', parcacik:'yildiz', acikTas:0xF0E6D4, koyuTas:0x4A2A1A,
@@ -4842,67 +4885,67 @@ const ARENALAR = [
     gok:0x0B0814, sis:0x140E24, sisYog:0.028, zemin:0x0E0A1A,
     acikKare:0x3A2E5C, koyuKare:0x1A1230, isik:0xD4B3FF, ortam:0x3E2A6E,
     aksan:'#C9A227', parcacik:'yildiz', acikTas:0xFBEFC8, koyuTas:0x4D388C, grad:'linear-gradient(160deg,#2A1A52,#0B0814 72%)' },
-  { id:'gercekci', ad:'Gerçek Masa', desc:'Gerçek deri tahta, sade ışık. Gerçekçi taşlar için.',
+  { id:'gercekci', oda:true, ad:'Gerçek Masa', desc:'Gerçek deri tahta, sade ışık. Gerçekçi taşlar için.',
     gok:0x1A1714, sis:0x252019, sisYog:0.014, zemin:0x2A2018,
     acikKare:0xC9A86E, koyuKare:0x6B4A2E, isik:0xFFF2DC, ortam:0x8A7A66,
     aksan:'#C8964A', parcacik:'yildiz', acikTas:0xF0E8D8, koyuTas:0x4F483C,
     tahtaDoku:'dokular/tahta_deri.jpg', cerceveDoku:'dokular/cerceve_abanoz.jpg', dokuTon:[.42,.34,.28], tahtaDon:Math.PI/2, grad:'linear-gradient(160deg,#3A2E20,#1A130C 72%)',
     kareAcik:0x8D2402, kareKoyu:0x2A1508   /* deri dokusundan ölçüldü */},
-  { id:'ahsapmasa', ad:'Ahşap Turnuva', desc:'Klasik ahşap satranç tahtası. Sade, zarif.',
+  { id:'ahsapmasa', oda:true, ad:'Ahşap Turnuva', desc:'Klasik ahşap satranç tahtası. Sade, zarif.',
     gok:0x18140F, sis:0x221C15, sisYog:0.012, zemin:0x251E16,
     acikKare:0xB08552, koyuKare:0x2A1F16, isik:0xFFEFD8, ortam:0x826048,
     aksan:'#A87838', parcacik:'yildiz', acikTas:0xE0C9A0, koyuTas:0x4D382C,
     tahtaDoku:'dokular/tahta_ahsap.jpg', cerceveDoku:'dokular/cerceve_abanoz.jpg', dokuTon:[.7,.6,.5], grad:'linear-gradient(160deg,#352A1C,#15110C 72%)',
     kareAcik:0x683917, kareKoyu:0x000000   /* ahşap dokusundan ölçüldü */},
-  { id:'mermersalon', ad:'Mermer Salon', desc:'Gerçek siyah-beyaz mermer satranç tahtası.',
+  { id:'mermersalon', oda:true, ad:'Mermer Salon', desc:'Gerçek siyah-beyaz mermer satranç tahtası.',
     gok:0x16161A, sis:0x202024, sisYog:0.013, zemin:0x1C1C20,
     acikKare:0xD8D8DC, koyuKare:0x1C1C1E, isik:0xF5F5FA, ortam:0x8A8A92,
     aksan:'#B8A868', parcacik:'yildiz', acikTas:0xEDEDF0, koyuTas:0x46464B,
     tahtaDoku:'dokular/tahta_mermer.jpg', cerceveDoku:'dokular/cerceve_duman.jpg', dokuTon:[.62,.62,.65], grad:'linear-gradient(160deg,#2A2A30,#101012 72%)',
     kareAcik:0xDBDEE5, kareKoyu:0x14181B   /* mermer dokusundan ölçüldü */},
-  { id:'oymamasa', ad:'Oyma Tahta', desc:'Tik ve gül ağacı kaplama, kalın blok tahta.',
+  { id:'oymamasa', oda:true, kaide:true, ad:'Oyma Tahta', desc:'Tik ve gül ağacı kaplama, kalın blok tahta.',
     gok:0x171008, sis:0x201709, sisYog:0.012, zemin:0x1A130A,
     acikKare:0xB07A42, koyuKare:0x241108, isik:0xFFE8C8, ortam:0x8A6844,
     aksan:'#A8703A', parcacik:'yildiz', acikTas:0xE2C9A2, koyuTas:0x5C3329,
     tahtaGLB:'models/tahta_oyma.glb', tahtaDon:Math.PI/2, grad:'linear-gradient(160deg,#3A2510,#140C05 72%)',
     kareAcik:0xB4784A, kareKoyu:0x6E2814   /* 5 Ekim 2026: tik + gül ağacı kaplama (ekrandan ölçüldü) */},
-  { id:'ustamasa', ad:'Ustanın Masası', desc:'Altın şeritli koyu ahşap çerçeve — Verfassen masası.',
+  { id:'ustamasa', oda:true, ad:'Ustanın Masası', desc:'Altın şeritli koyu ahşap çerçeve — Verfassen masası.',
     gok:0x120E08, sis:0x1A1408, sisYog:0.012, zemin:0x161009,
     acikKare:0xCFCFCF, koyuKare:0x141414, isik:0xFFF2D8, ortam:0x8A7A58,
     aksan:'#C89A4A', parcacik:'yildiz', acikTas:0xE8E8E4, koyuTas:0x3D3D3D,
     tahtaGLB:'models/tahta_usta.glb', tahtaDon:Math.PI/2, grad:'linear-gradient(160deg,#33270F,#0E0A05 72%)',
     kareAcik:0xCCCCCC, kareKoyu:0x020202   /* GLB malzemesinden okundu */},
-  { id:'lewismasa', ad:'Lewis Tahtası', desc:'Ortaçağ Lewis taşlarının sade ahşap tahtası.',
+  { id:'lewismasa', oda:true, kaide:true, ad:'Lewis Tahtası', desc:'Ortaçağ Lewis taşlarının sade ahşap tahtası.',
     gok:0x13100B, sis:0x1B160E, sisYog:0.012, zemin:0x17120B,
     acikKare:0xC9B48C, koyuKare:0x3A2A1A, isik:0xFFEFD6, ortam:0x8A7A5E,
     aksan:'#B89A62', parcacik:'yildiz', acikTas:0xE6D8BC, koyuTas:0x5A3A2A,
     tahtaGLB:'models/tahta_lewis.glb', tahtaDon:0, grad:'linear-gradient(160deg,#3A2C18,#120D06 72%)',
     kareAcik:0xC9B48C, kareKoyu:0x3A2A1A},
-  { id:'zarifmasa', ad:'Zarif Masa', desc:'Kademeli çerçeveli ince işçilik tahta.',
+  { id:'zarifmasa', oda:true, ad:'Zarif Masa', desc:'Kademeli çerçeveli ince işçilik tahta.',
     gok:0x100E0B, sis:0x18140F, sisYog:0.012, zemin:0x14110C,
     acikKare:0xD8CDB8, koyuKare:0x2B241C, isik:0xFFF2DE, ortam:0x857862,
     aksan:'#C2A06A', parcacik:'yildiz', acikTas:0xEDE6D6, koyuTas:0x3A322A,
     tahtaGLB:'models/tahta_klasikset.glb', tahtaDon:Math.PI/2, grad:'linear-gradient(160deg,#3A2E1E,#110D08 72%)',
     kareAcik:0xD8CDB8, kareKoyu:0x2B241C},
-  { id:'yanezmasa', ad:'Siyah Mermer Masa', desc:'Siyah mermer çerçeveli, ahşap kenarlı tahta.',
+  { id:'yanezmasa', oda:true, ad:'Siyah Mermer Masa', desc:'Siyah mermer çerçeveli, ahşap kenarlı tahta.',
     gok:0x101012, sis:0x18181B, sisYog:0.012, zemin:0x131315,
     acikKare:0xD8D2C4, koyuKare:0x2A2620, isik:0xFFF4E4, ortam:0x858070,
     aksan:'#B8A070', parcacik:'yildiz', acikTas:0xF0EAE0, koyuTas:0x3A3632,
     tahtaGLB:'models/tahta_yanez.glb', tahtaDon:Math.PI/2, grad:'linear-gradient(160deg,#2E2A22,#0E0D0B 72%)',
     kareAcik:0xD8D2C4, kareKoyu:0x2A2620},
-  { id:'mermermasa', ad:'Mermer Tahta', desc:'Beyaz ve siyah mermer satranç tahtası.',
+  { id:'mermermasa', oda:true, ad:'Mermer Tahta', desc:'Beyaz ve siyah mermer satranç tahtası.',
     gok:0x121214, sis:0x1A1A1E, sisYog:0.012, zemin:0x141417,
     acikKare:0xE2E2E0, koyuKare:0x202022, isik:0xF6F6FA, ortam:0x8A8A92,
     aksan:'#B8B4A8', parcacik:'yildiz', acikTas:0xEDEDEA, koyuTas:0x3E3E42,
     tahtaGLB:'models/tahta_mermer.glb', tahtaDon:0, grad:'linear-gradient(160deg,#2C2C30,#0F0F11 72%)',
     kareAcik:0xE2E2E0, kareKoyu:0x202022},
-  { id:'abanozmasa', ad:'Meşe ve Abanoz', desc:'Bal rengi meşe, koyu abanoz. Ağır, sıcak bir tahta.',
+  { id:'abanozmasa', oda:true, ad:'Meşe ve Abanoz', desc:'Bal rengi meşe, koyu abanoz. Ağır, sıcak bir tahta.',
     gok:0x120E0A, sis:0x1A1510, sisYog:0.012, zemin:0x16110C,
     acikKare:0xB0875B, koyuKare:0x2B190C, isik:0xFFEDD4, ortam:0x84705A,
     aksan:'#B88A50', parcacik:'yildiz', acikTas:0xEADCC4, koyuTas:0x3E2E22,
     tahtaDoku:'dokular/tahta_abanoz.jpg', cerceveDoku:'dokular/cerceve_abanoz.jpg', dokuTon:[.5,.4,.3], grad:'linear-gradient(160deg,#36261A,#100B07 72%)',
     kareAcik:0xB0875B, kareKoyu:0x2B190C},
-  { id:'dumanmasa', ad:'Duman', desc:'Desenli açık ceviz ve füme kaplama. Modern ve sakin.',
+  { id:'dumanmasa', oda:true, ad:'Duman', desc:'Desenli açık ceviz ve füme kaplama. Modern ve sakin.',
     gok:0x111112, sis:0x19191B, sisYog:0.012, zemin:0x141415,
     acikKare:0xCBA88A, koyuKare:0x35312E, isik:0xF8F2EA, ortam:0x86807A,
     aksan:'#BFA58A', parcacik:'yildiz', acikTas:0xEEE6DC, koyuTas:0x3A3836,
@@ -5041,6 +5084,7 @@ function kur(){
     isikDikeyAyar();
     panelYerlesimGuncelle();
     try{ if(typeof duzGorunum!=='undefined' && duzGorunum) duzKatmanKur(); }catch(e){}
+    if(_gelis) _gelis.tazele();   // geliş sürüyorsa yeni ölçüyle devam etsin
     cizimIste();
   };
   addEventListener('resize', ()=>{
@@ -5075,6 +5119,7 @@ function bloomKur(){
 
 function arenaKur(a){
   try{ if(typeof kalintiTemizle==='function') kalintiTemizle(); }catch(e){}
+  odaKaldir();   // gerekiyorsa sonraki karede yeniden kurulur
   aktifArena=a;
   document.documentElement.style.setProperty('--vinyet-renk', a.aksan);
   scene.background = new THREE.Color(a.gok);
@@ -5181,6 +5226,7 @@ function diyarDekorKur(a){
       px=nx; pz=nz;
     }
   }
+  grup.userData.gelisteGizle=true;   // sinematik gelişte bloklar masayı örtmesin
   grup.add(damarlar);
   // kor parıltısı: damarların üstünde yumuşak turuncu halo (yere yatık)
   const halo=_sisDoku();
@@ -5470,6 +5516,14 @@ const ORDULAR=[
     w:0xE8C99A, b:0x4A2A14, glb:true, koyuCarpan:.4},
   {id:'ronildo', ad:'Siyah İnci', desc:'Parlak siyah ve inci beyazı, yumuşak hatlı set.',
     w:0xEDEDEA, b:0x101010, glb:true},
+  /* 20 Aralık 2026: Sinematik geliş odasıyla aynı dünyadan, kendi modelimiz (araclar/kutuphane-seti); at başı Poly Haven "horse_head" (CC0) */
+  {id:'kutuphane', ad:'Şimşir & Abanoz', desc:'Antika kütüphane seti: pirinç halkalar, heykel gibi oyma atlar.',
+    w:0xE0BC85, b:0x1C1411, glb:true, cila:.45, olcekAyar:{p:.85, r:.85, n:.98, b:1.07, q:1.07, k:1.08}},
+  {id:'fildisi', ad:'Bordo & Fildişi', desc:'Fildişi rengine karşı bordo gül ağacı; pirinç halkalı, oyma atlı set.',
+    w:0xEFE3CA, b:0x4A0F12, glb:true, cila:.45, olcekAyar:{p:.85, r:.85, n:.98, b:1.07, q:1.07, k:1.08}},
+  /* 20 Aralık 2026: Boğaz Köşkü'nün takımı, kendi modelimiz (araclar/gelis-kosk); at başı Poly Haven "horse_head" (CC0), çini kuşak Met Müzesi (CC0) */
+  {id:'bogazici', ad:'Boğaziçi', desc:'Osmanlı çizgisinde sırlı porselen: kavuklu şah, lale vezir, çini kuşak.',
+    w:0xF4ECDA, b:0x0E2A5E, glb:true, cila:.45, olcekAyar:{p:.85, r:.85, n:.98, b:1.07, q:1.07, k:1.08}},
   {id:'cizgigoz', ad:'Oynak Gözler', desc:'Çizgi Film taşları canlandı: sana bakar, göz kırpar, tehlikede korkar.',
     w:0xF4F0E6, b:0x2B2B33, glb:true, model:'cizgi'},
   /* 17 Aralık 2026: Hayalet seti — MrEliptik (CC0), evajurman'ın "Cute Ghost Chess Set" tasarımından (CC BY) */
@@ -6009,7 +6063,15 @@ function tasParcaBirlestir(g){
 /* ---- Mini GLB çözücü: dış kütüphane gerektirmez ----
    models/<ordu>_<tas>_<renk>.glb yoksa models/klasik_<tas>_<renk>.glb denenir;
    o da yoksa prosedürel taş kalır. */
+/* Aynı dosya aynı anda birden çok istenirse tek yükleme paylaşılır (20 Aralık 2026): maç kurulurken 32 taş 32 ayrı
+   kopya yüklüyor, dokular ekran belleğine 32 kez çıkıyordu. Sonuç zaten modelOnbellek'te paylaşılan türden. */
+const _glbYolda={};
 function glbYukle(url){
+  if(_glbYolda[url]) return _glbYolda[url];
+  const p=_glbYolda[url]=glbOku(url), sil=()=>{ delete _glbYolda[url]; };
+  p.then(sil,sil); return p;
+}
+function glbOku(url){
   return new Promise((res,rej)=>{
     const x=new XMLHttpRequest();
     x.open('GET',url,true); x.responseType='arraybuffer';
@@ -6165,7 +6227,7 @@ function modelDene(g,t,c){
        kamera hangi taraftaysa (beyaz/siyah oynarken) o yöne çevrilir. */
     if(aktifOrdu.id==='hayalet') m.rotation.y = Math.cos(kamYaw)>=0 ? -Math.PI/2 : Math.PI/2;
     else if(t==='n'){
-      const A={gercek3:0, gercek4:Math.PI, gercek6:-Math.PI/2, gercek7:-Math.PI/2, retropc:Math.PI, c2:-Math.PI/2, metal:Math.PI, lowpoly:0, sade:-Math.PI/2, scifi:-Math.PI/2,
+      const A={bogazici:-Math.PI/2, kutuphane:-Math.PI/2, fildisi:-Math.PI/2, gercek3:0, gercek4:Math.PI, gercek6:-Math.PI/2, gercek7:-Math.PI/2, retropc:Math.PI, c2:-Math.PI/2, metal:Math.PI, lowpoly:0, sade:-Math.PI/2, scifi:-Math.PI/2,
         lewis:Math.PI/2, samuray:Math.PI, gercektam:Math.PI/2, klasikset:-Math.PI/2, cizgi:Math.PI, cizgigoz:Math.PI, hayalet:Math.PI/2, camtas:-Math.PI/2, yanez:Math.PI, mermer:Math.PI, guzel:Math.PI/2, oleks:Math.PI, ronildo:0}[aktifOrdu.id];
       const taban=(A!==undefined)?A:Math.PI/2;
       m.rotation.y = c==='w' ? taban : taban+Math.PI;
@@ -6229,6 +6291,7 @@ function modelDene(g,t,c){
         if(METAL_ORTAM && 'metalness' in mat && mat.metalness>0.5){
           const env=ortamHaritasi(); if(env){ mat.envMap=env; mat.envMapIntensity=1.0; }
         }
+        else if(aktifOrdu.cila && 'metalness' in mat && mat.map){ const env=ortamHaritasi(); if(env){ mat.envMap=env; mat.envMapIntensity=aktifOrdu.cila; } }   // cilalı ahşap
         mat.needsUpdate = true;
         ch.material = mat;
         ch.castShadow = true;
@@ -13192,6 +13255,9 @@ function esirParca(t, c){
   }
   const g=tasYap(t,c); g.userData.tas={t,c}; return g;
 }
+/* Maç arkasında oda varken yenen taşlar masanın üstünde durur (masa, tahtanın üstünden alçakta) */
+function esirY(){ return _oda ? -.345 : 0; }
+function esirYukseklik(){ if(esirGrup) for(const m of esirGrup.children) if(!m.userData.paylasilanGeo) m.position.y=esirY(); }
 function esirOlcek(m, s){ if(m.userData.paylasilanGeo) m.scale.set(s,s,1); else m.scale.set(s,s,s); }
 function esirGrubuHazirla(){
   if(!esirGrup){ esirGrup=new THREE.Group(); esirGrup.userData.esir=true; }
@@ -13205,11 +13271,11 @@ function esirTemizle(){
 function esirYiginiKur(){
   try{
     if(typeof scene==='undefined' || !scene) return;
-    esirGrubuHazirla(); esirTemizle();
+    esirGrubuHazirla(); esirTemizle(); odaHavuz();
     const L=esirListesi();
     for(const r of ['w','b']) L[r].forEach((t,i)=>{
       const m=esirParca(t,r); const v=esirKonum(r,i);
-      m.position.set(v.x, m.userData.paylasilanGeo ? .06 : 0, v.z); esirOlcek(m, ESIR_OLCEK);
+      m.position.set(v.x, m.userData.paylasilanGeo ? .06 : esirY(), v.z); esirOlcek(m, ESIR_OLCEK);
       esirGrup.add(m);
     });
     cizimIste();
@@ -13229,7 +13295,7 @@ function esireGonder(m, kaybedenRenk){
     const i=Math.max(0, esirListesi()[kaybedenRenk].length-1);
     const hedef=esirKonum(kaybedenRenk, i);
     const duz=!!m.userData.paylasilanGeo;
-    if(duz) hedef.y=.06;
+    hedef.y = duz ? .06 : esirY();
     if(m.parent) m.parent.remove(m);
     esirGrup.add(m);
     const bas=m.position.clone(), s0=m.scale.x, s1=ESIR_OLCEK, ry0=m.rotation.y;
@@ -13494,7 +13560,7 @@ function cevrimiciOyunBaslat(rakipAd){
   sahneSimgeGuncelle();
   if(!aktifArena) aktifArena=ARENALAR[0];
   try{ sonSecimKaydet(); }catch(e){}   // çevrimiçi maçta da son seçim kalıcı
-  arenaKur(aktifArena);
+  arenaKur(aktifArena); _odaOyun=true;
   yeniOyun(); // içinde taslariDiz çağrılıyor (klasik için modeller hazır değilse animasyonsuz)
   // Siyah oyuncuysam tahtayı kendi tarafıma çevir
   const siyahMi=(Cevrimici.benimRenk==='b');
@@ -13904,6 +13970,314 @@ function cvVsGoster(v, rakipAd){
   window.cvVsBitir=bitir;
   el.addEventListener('pointerdown',e=>{ e.preventDefault(); e.stopPropagation(); bitir(false); });
   akis().catch(e=>{ console.log('cvVs akış:',e); try{ bitir(true); }catch(_){} });
+}
+
+/* ===== SİNEMATİK GELİŞ (20 Aralık 2026, sahibin isteği) =====
+   Oyun başında kamera, karşılıklı iki sandalyenin durduğu masayı uzaktan ve yandan gösterir, sonra oyuncunun yerine
+   oturur. Oda yalnız geliş sırasında vardır; oyun ekranı değişmez (son kare donmuş
+   görüntü olarak yumuşakça silinir). Dokununca biter. 2B'de yol 3B taşlarla gidilir, tam tepede 2B'ye dönülür.
+   Çevrimiçi: tahta boş gelir, ardından bölünmüş ekran (cvVsGoster) başlar, taşlar her zamanki gibi orada iner. */
+function gelisAcik(){ try{ return localStorage.getItem('c64_gelis')!=='0'; }catch(e){ return true; } }
+function gelisAyarla(v){ try{ localStorage.setItem('c64_gelis', v?'1':'0'); }catch(e){} }
+let _gelis=null;
+const _gelisDoku={};
+function _gelisTuval(ad, w, h, ciz){   // elle çizilen dokular bir kez çizilir
+  if(_gelisDoku[ad]) return _gelisDoku[ad];
+  const c=document.createElement('canvas'); c.width=w; c.height=h; ciz(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; t.userData={paylasilanDoku:true}; _gelisDoku[ad]=t; return t;
+}
+function _gelisRnd(s){ return ()=>{ s=(s*16807)%2147483647; return (s-1)/2147483646; }; }
+/* Oda (20 Aralık 2026): şömineli kütüphane. Blender'da kuruldu, ışığı Cycles ile önceden hesaplandı (kaynak: araclar/gelis-oda);
+   oyunda ışık hesabı yapılmaz: yüzeyler ışık haritasından (lm_*) ya da köşe renginden aydınlanır, parlaklık ve
+   yansımalar odanın kendi küresel görüntüsünden (cevre.bin) gelir. Modeller Poly Haven CC0, halı ve tablo Met Müzesi CC0. */
+const GELIS_ALEV={"avize":[[0.202,2.728,0.116],[0.201,2.728,-0.117],[-0.001,2.728,-0.233],[-0.202,2.728,-0.116],[-0.201,2.728,0.117],[0.001,2.728,0.233],[0.093,2.651,0.334],[0.247,2.651,0.243],[0.336,2.651,0.087],[0.334,2.651,-0.093],[0.243,2.651,-0.247],[0.087,2.651,-0.336],[-0.093,2.651,-0.334],[-0.247,2.651,-0.243],[-0.336,2.651,-0.087],[-0.334,2.651,0.093],[-0.243,2.651,0.247],[-0.087,2.651,0.336]],"mum":[[-0.596,1.527,-2.507],[-0.692,1.511,-2.507],[-0.501,1.51,-2.507],[-0.644,1.348,-2.51],[-0.548,1.345,-2.51],[0.604,1.527,-2.507],[0.508,1.511,-2.507],[0.699,1.51,-2.507],[0.556,1.348,-2.51],[0.652,1.345,-2.51],[-1.613,1.477,-2.017],[-1.634,1.411,-1.88],[-1.501,1.409,-1.926],[-1.737,1.409,-2.101],[-1.597,1.409,-2.171],[-1.479,1.405,-2.074],[-1.748,1.405,-1.961]]};
+let _gelisMal=null, _gelisYuk=null;
+const GELIS_OLCEK=1/.055, GELIS_YER=-.36-.734/.055;                  // 1 birim = 5,5 cm; masa üstü tahtanın altına gelir
+const GELIS_MLZ={   // doku adı, normal, pürüz/metal (a: ORM), ek ayar
+  parke:{d:'parke_d',n:'parke_n',a:'parke_a'}, hali:{d:'hali_d',n:'hali_n',r:1}, round_wooden_table_01:{d:'masa_d',n:'masa_n',a:'masa_a'}, GreenChair_01:{c:[.80,.76,.76],d:'koltuk_d',n:'koltuk_n',a:'koltuk_a'},
+  siva:{c:[.62,.56,.46],r:.95}, ahsap:{c:[.84,.86,.90],d:'ahsap_d',r:.36,iki:1}, kagit:{d:'kagit_d',r:.75}, kadife:{c:[.13,.014,.022],r:1}, mermer:{d:'mermer_d',r:.35}, tugla:{d:'tugla_d',r:.95},
+  altin:{c:[.80,.52,.20],r:.30,m:1,iki:1}, tablo:{d:'tablo_d',r:.5}, demir:{c:[.02,.02,.022],r:.5}, odun:{d:'odun_d',r:1}, kitap:{d:'kitap_d',a:'kitap_a'}, sayfa:{c:[.55,.45,.30],r:1}, caysivi:{c:[.20,.045,.006],r:.05},
+  Chandelier_03:{d:'avize_d',a:'avize_a',iki:1}, tea_set_01:{d:'cay_d',a:'cay_a'}, mantel_clock_01:{d:'masasaat_d',a:'masasaat_a'}, marble_bust_01:{d:'bust_d',r:.5,n:'bust_n'}, antique_ceramic_vase_01:{d:'vazo_d',a:'vazo_a'},
+  brass_vase_03:{d:'pirinc_d',a:'pirinc_a'}, brass_goblets_01:{d:'kadeh1_d',a:'kadeh1_a'}, brass_goblets_02:{d:'kadeh2_d',a:'kadeh2_a'}, brass_goblets_03:{d:'kadeh3_d',a:'kadeh3_a'}, horse_head:{d:'at_d',a:'at_a',n:'at_n'}, lion_head:{d:'aslan_d',a:'aslan_a',n:'aslan_n'},
+  vintage_grandfather_clock_01:{d:'saat_d',a:'saat_a'}, brass_candleholders_02:{d:'mum2_d',a:'mum2_a'}, brass_candleholders_03:{d:'mum3_d',a:'mum3_a'}, brass_candleholders_candles:{c:[.80,.70,.52],r:.6}, side_table_tall_01:{d:'sehpa_d',a:'sehpa_a'}
+};
+/* İkinci mekân (20 Aralık 2026): gün batımında Boğaz Köşkü (kaynak: araclar/gelis-kosk). Çini, halı ve kumaş müze eserlerinin
+   CC0/kamu malı fotoğraflarından; pencere manzarası "Evening in Istanbul", Tevfik Teker, CC BY 3.0 (Lisanslar ekranında). */
+const KOSK_MLZ={
+  doseme:{d:'doseme_d',n:'doseme_n',a:'doseme_a'}, hali:{d:'hali_d',n:'hali_n',r:1}, siva:{d:'siva_d',r:.95}, ceviz:{d:'ceviz_d',r:.40,iki:1}, mermer:{c:[.78,.77,.75],d:'mermer_d',r:.35,iki:1},
+  yildizik:{d:'yildizik_d',r:.15}, cinar:{d:'cinar_d',r:.15}, vazo:{d:'vazo_d',r:.15}, bordur:{d:'bordur_d',r:.15}, kalem:{d:'kalem_d',r:.9},
+  kapak:{d:'kapak_d',n:'kapak_n',a:'kakma_a'}, kakma:{d:'kakma_d',n:'kakma_n',a:'kakma_a'}, tavan:{d:'tavan_d',n:'tavan_n',a:'tavan_a'}, masaust:{c:[1.0,1.6,1.95],d:'masaust_d',a:'masaust_a'},
+  cintemani:{d:'cintemani_d',r:.95}, kadife:{c:[.015,.15,.18],r:1}, altin:{c:[.80,.52,.20],r:.28,m:1,iki:1}, cay:{c:[.30,.045,.004],r:.05}, porselen:{c:[.82,.80,.76],r:.14}, kirmizi:{c:[.45,.012,.015],r:.5,iki:1}, yesil:{c:[.06,.16,.04],r:.6,iki:1},
+  is:{c:[.035,.028,.024],r:1}, odun:{c:[.10,.055,.03],r:1}, Armchair_01:{c:[2.0,2.0,2.0],d:'koltuk_d',n:'koltuk_n',a:'koltuk_a'}, antique_ceramic_vase_01:{d:'cvazo_d',a:'cvazo_a'},
+  brass_vase_001:{d:'pirinc1_d',a:'pirinc1_a'}, brass_vase_02:{d:'pirinc2_d',a:'pirinc2_a',iki:1}, brass_vase_04:{d:'pirinc4_d',a:'pirinc4_a'}, food_pomegranate_01:{d:'nar_d',r:.35}, carved_wooden_plate:{d:'tabak_d',r:.6}
+};
+const MEKANLAR={
+  kutuphane:{ ad:'Kütüphane', yol:'gelis/', mlz:GELIS_MLZ, alev:GELIS_ALEV, avizeBoy:.19, avizeOp:.62, ust:[2.9,3.3,3.7], alt:[-2.9,0,-3.0], ates:{p:[0,.47,-2.75],b:[.86,.62],y:0}, sicak:[0,.35,-2.55], isik:1.75, yansi:1.5, isiltilar:{} },
+  kosk:{ ad:'Boğaz Köşkü', yol:'gelis/kosk/', mlz:KOSK_MLZ, alev:{mum:[],avize:[[0,2.52,0],[0.439,2.66,-0.136],[0.102,2.86,-0.449],[-0.337,2.66,-0.313],[-0.439,2.86,0.136],[-0.102,2.66,0.449],[0.337,2.86,0.313],[-0.9,2.36,-2.58],[0.9,2.36,-2.58],[-2.35,2.35,1.0],[2.35,2.35,0.75]]}, avizeBoy:.85, avizeOp:.30, ust:[2.9,3.75,3.7], alt:[-2.9,0,-3.0], ates:{p:[-3.02,.33,-.10],b:[.66,.50],y:Math.PI/2}, sicak:[-2.75,.30,-.10], isik:1.75, yansi:1.5, taban:.055,
+    isiltilar:{bogaz:['bogaz_d',1.45],fener:['fener_d',2.6],revzen:['revzen_d',1.7]} }
+};
+/* Tercih: 'sira' (her maçta öbürü), 'kutuphane', 'kosk'. Bellekte tek mekân durur; değişince eskisi ekran kartından silinir. */
+let _mekan=null, _mekanKullanildi=false;
+function mekanTercih(){ try{ const v=localStorage.getItem('c64_mekan'); return MEKANLAR[v]?v:'sira'; }catch(e){ return 'sira'; } }
+function mekanId(){ if(!_mekan){ const t=mekanTercih(); let son=null; try{ son=localStorage.getItem('c64_mekanSon'); }catch(e){} _mekan=t!=='sira'?t:(son==='kosk'?'kutuphane':'kosk'); } return _mekan; }
+function mekanDegistir(id){
+  if(!MEKANLAR[id] || id===mekanId()) return;
+  odaKaldir(); const R=_gelisMal, H=_gelisHam; _gelisMal=null; _gelisHam=null; _gelisYuk=null; _mekan=id; _mekanKullanildi=false;
+  if(R) try{ R.kok.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); R.kok.traverse(o=>{ if(o.material) o.material.dispose(); }); R.env.dispose(); }catch(e){}
+  if(H) for(const k in H.D){ const t=H.D[k]; try{ t.dispose(); if(t.image && t.image.close) t.image.close(); }catch(e){} }
+  try{ if((gelisAcik() || odaArkaAcik()) && grafikKademe!=='dusuk') gelisYukle(); }catch(e){}
+  cizimIste();
+}
+function mekanAyarla(v){ try{ localStorage.setItem('c64_mekan',v); }catch(e){} if(MEKANLAR[v]) mekanDegistir(v); }
+/* 'Sırayla': oyundan menüye dönülünce sıradaki mekân arka planda hazırlanır */
+(function(){ const kur=()=>{ const h=document.getElementById('hud'); if(!h) return; let z=0;
+  new MutationObserver(()=>{ clearTimeout(z); if(h.classList.contains('acik') || !_mekanKullanildi || mekanTercih()!=='sira') return;
+    z=setTimeout(()=>{ if(!h.classList.contains('acik') && !_gelis && _mekanKullanildi && mekanTercih()==='sira') mekanDegistir(mekanId()==='kosk'?'kutuphane':'kosk'); },900); }).observe(h,{attributes:true,attributeFilter:['class']}); };
+  if(document.readyState==='loading') addEventListener('DOMContentLoaded',kur); else kur(); })();
+let _gelisHam=null;
+/* Dosyalar indi ve çizici kurulduysa odayı hazırla. Çizici ilk oyunda kurulur; o zaman gelisOynat çağırır (perde arkasında). */
+function _gelisHazir(){
+  if(_gelisMal && _gelisMal.rd===renderer) return true;
+  if(!_gelisHam || typeof renderer==='undefined' || !renderer) return false;
+  const h=_gelisHam; _gelisMal=_gelisKur(h.D,h.bas,h.bin,h.cev); _gelisMal.rd=renderer;
+  _gelisMal.sira=Object.values(h.D);   // gelisOynat perde arkasında sırayla yükler
+  return true;
+}
+function gelisYukle(){
+  if(_gelisYuk) return _gelisYuk;
+  const yer=mekanId(), Y=MEKANLAR[yer], yol=Y.yol, al=(u,t)=>new Promise((r,j)=>{ const x=new XMLHttpRequest(); x.open('GET',yol+u,true); x.responseType=t; x.onload=()=>(x.status===200||x.status===0)&&x.response?r(x.response):j(new Error(u)); x.onerror=()=>j(new Error(u)); x.send(); });
+  const D={}, tl=new THREE.TextureLoader(), adlar=new Set(['lm_A','lm_B','lm_C']);
+  for(const k in Y.mlz) for(const h of 'dna') if(Y.mlz[k][h]) adlar.add(Y.mlz[k][h]);
+  for(const k in Y.isiltilar) adlar.add(Y.isiltilar[k][0]);
+  const isler=[...adlar].map(k=>new Promise((r,j)=>{ const t=D[k]=tl.load(yol+k+'.webp',()=>{ if(typeof createImageBitmap!=='function'){ r(); return; }   // çözme işi arka planda bitsin, oyun takılmasın
+      createImageBitmap(t.image,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).then(b=>{ t.image=b; t.needsUpdate=true; r(); },()=>r()); },undefined,()=>j(new Error(k))); t.flipY=false; t.anisotropy=4; t.userData={paylasilanDoku:true};
+    if(/_d$/.test(k)) t.encoding=THREE.sRGBEncoding; if(!/^lm_/.test(k)) t.wrapS=t.wrapT=THREE.RepeatWrapping; else { t.generateMipmaps=false; t.minFilter=THREE.LinearFilter; } }));
+  let bas, bin, cev; isler.push(al('oda.json','json').then(v=>{ bas=v; }), al('oda.bin','arraybuffer').then(v=>{ bin=v; }), al('cevre.bin','arraybuffer').then(v=>{ cev=v; }));
+  const benim=_gelisYuk=Promise.all(isler).then(()=>{ if(_gelisYuk!==benim){ for(const k in D) D[k].dispose(); return false; }   // bu arada mekân değişti
+    _gelisHam={D,bas,bin,cev}; _gelisHazir(); return true; })
+    .catch(e=>{ console.log('geliş odası:',e); if(_gelisYuk===benim) _gelisYuk=null; return false; });
+  return _gelisYuk;
+}
+setTimeout(()=>{ try{ if((gelisAcik() || odaArkaAcik()) && grafikKademe!=='dusuk') gelisYukle(); }catch(e){} }, 3500);
+function _gelisKur(D, bas, bin, cev){
+  const Y=MEKANLAR[mekanId()], v3=a=>new THREE.Vector3(a[0],a[1],a[2]);
+  const ort=new THREE.DataTexture(new Uint8Array(cev),1024,512,THREE.RGBEFormat,THREE.UnsignedByteType); ort.encoding=THREE.RGBEEncoding; ort.mapping=THREE.EquirectangularReflectionMapping;
+  ort.minFilter=ort.magFilter=THREE.NearestFilter; ort.generateMipmaps=false; ort.flipY=false; ort.needsUpdate=true;
+  const pm=new THREE.PMREMGenerator(renderer), env=pm.fromEquirectangular(ort).texture; pm.dispose(); ort.dispose(); env.userData={paylasilanDoku:true};
+  const U={ odaYon:{value:new THREE.Matrix3()}, isikK:{value:Y.isik}, yansiK:{value:Y.yansi}, titre:{value:1}, taban:{value:Y.taban||0}, odaUst:{value:v3(Y.ust)}, odaAlt:{value:v3(Y.alt)}, atesYer:{value:v3(Y.sicak)}, lmA:{value:D.lm_A}, lmB:{value:D.lm_B}, lmC:{value:D.lm_C} };
+  const yama=(m,grup)=>{ m.defines=Object.assign({},m.defines,{ODA:1},grup==='V'?{ODA_KOSE:1}:{}); m.customProgramCacheKey=()=>'oda'+(grup==='V'?'V':'L');
+    m.onBeforeCompile=sh=>{ for(const k of ['odaYon','isikK','yansiK','titre','taban','odaUst','odaAlt','atesYer']) sh.uniforms[k]=U[k]; if(grup!=='V') sh.uniforms.lmH=U['lm'+grup];
+      sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vOda;\n#ifdef ODA_KOSE\nattribute vec3 isikc; varying vec3 vIsik;\n#else\nattribute vec2 lmuv; varying vec2 vLm;\n#endif')
+        .replace('#include <begin_vertex>','#include <begin_vertex>\nvOda=position;\n#ifdef ODA_KOSE\nvIsik=isikc*isikc*6.0;\n#else\nvLm=lmuv;\n#endif');
+      sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vOda; uniform mat3 odaYon; uniform vec3 odaUst,odaAlt,atesYer; uniform float isikK,yansiK,titre,taban;\n#ifdef ODA_KOSE\nvarying vec3 vIsik;\n#else\nvarying vec2 vLm; uniform sampler2D lmH;\n#endif')
+        .replace('#include <lights_fragment_begin>',`GeometricContext geometry; geometry.position=-vViewPosition; geometry.normal=normal; geometry.viewDir=normalize(vViewPosition);
+          #ifdef ODA_KOSE
+            vec3 odaI=vIsik;
+          #else
+            vec3 odaI=texture2D(lmH,vLm).rgb; odaI=odaI*odaI*6.0;
+          #endif
+          float atesP=smoothstep(2.4,.2,distance(vOda,atesYer));
+          odaI+=vec3(1.0,.85,.75)*taban; odaI*=isikK*mix(1.0,titre,atesP);
+          vec3 iblIrradiance=vec3(0.0), clearcoatRadiance=vec3(0.0), radiance=vec3(0.0), irradiance=odaI*PI;`)
+        .replace('#include <lights_fragment_maps>',`vec3 yv=reflect(-geometry.viewDir,normal); yv=normalize(mix(yv,normal,material.specularRoughness*material.specularRoughness));
+          yv=normalize(odaYon*inverseTransformDirection(yv,viewMatrix));
+          vec3 k1=(odaUst-vOda)/yv, k2=(odaAlt-vOda)/yv, kk=max(k1,k2); yv=vOda+yv*min(kk.x,min(kk.y,kk.z))-vec3(0.0,1.15,.05);
+          float kap=dot(odaI,vec3(.33)); kap=clamp(kap/(kap+.10)*1.15,.04,1.0);
+          radiance+=textureCubeUV(envMap,normalize(vec3(-yv.z,yv.y,yv.x)),material.specularRoughness).rgb*yansiK*kap;`); }; return m; };
+  const kok=new THREE.Group(), M={}, pay=m=>{ m.userData=Object.assign(m.userData||{},{paylasilanDoku:true}); return m; };
+  const cam=pay(new THREE.MeshStandardMaterial({color:0xffffff,roughness:.06,transparent:true,opacity:.14,envMap:env,depthWrite:false,fog:false}));
+  const alevM=pay(new THREE.MeshBasicMaterial({color:new THREE.Color(3,1.7,.6),fog:false})), korM=pay(new THREE.MeshBasicMaterial({color:new THREE.Color(1.6,.32,.05),fog:false}));
+  for(const h of bas){
+    const g=new THREE.BufferGeometry(), n=h.nv, oku=(T,a)=>new T(bin,a[0],a[1]), p=oku(Uint16Array,h.p), P=new Float32Array(n*3), u=oku(Uint16Array,h.u), V=new Float32Array(n*2);
+    for(let i=0;i<n;i++){ for(let k=0;k<3;k++) P[i*3+k]=h.lo[k]+p[i*3+k]/65535*(h.hi[k]-h.lo[k]); for(let k=0;k<2;k++) V[i*2+k]=h.ul[k]+u[i*2+k]/65535*(h.uh[k]-h.ul[k]); }
+    if(h.m==='bogaz') for(let i=0;i<n;i++){ P[i*3]=.8+(P[i*3]-.8)*.56; P[i*3+1]=1.6+(P[i*3+1]-1.6)*.56; P[i*3+2]=1.9+(P[i*3+2]-1.9)*.56; }   // görüş mesafesine (camera.far) sığsın: bakış noktasına doğru küçültülür, aynı görünür
+    if(h.m==='gece') for(let i=0;i<n*2;i++) V[i]=u[i]/65535;   // manzara pencereye bir kez, tam otursun
+    g.setAttribute('position',new THREE.BufferAttribute(P,3)); g.setAttribute('normal',new THREE.BufferAttribute(oku(Int8Array,h.n),3,true)); g.setAttribute('uv',new THREE.BufferAttribute(V,2));
+    if(h.c) g.setAttribute('isikc',new THREE.BufferAttribute(oku(Uint8Array,h.c),3,true)); else g.setAttribute('lmuv',new THREE.BufferAttribute(oku(Uint16Array,h.l),2,true));
+    g.setIndex(new THREE.BufferAttribute(oku(h.b===4?Uint32Array:Uint16Array,h.i),1));
+    let m; const isl=Y.isiltilar[h.m]; if(isl) m=M[h.m]||(M[h.m]=pay(new THREE.MeshBasicMaterial({map:D[isl[0]],color:new THREE.Color(isl[1],isl[1],isl[1]),fog:false}))); else if(h.m==='gece') m=pay(new THREE.MeshBasicMaterial({map:_gelisGece(),fog:false})); else if(/_glass$/.test(h.m)) m=cam; else if(/_flame$/.test(h.m)) m=alevM; else if(h.m==='kor') m=korM;
+    else { const a=Y.mlz[h.m]||{c:[.5,.4,.3],r:.7}, key=h.m+h.g; m=M[key]||(M[key]=yama(pay(new THREE.MeshStandardMaterial({ color:a.c?new THREE.Color(a.c[0],a.c[1],a.c[2]):0xffffff, map:a.d?D[a.d]:null, normalMap:a.n?D[a.n]:null,
+        roughnessMap:a.a?D[a.a]:null, metalnessMap:a.a?D[a.a]:null, roughness:a.a?1:a.r, metalness:a.a?1:(a.m||0), envMap:env, side:a.iki?THREE.DoubleSide:THREE.FrontSide, fog:false })),h.g)); if(a.n) m.normalScale.set(1,-1); }
+    const o=new THREE.Mesh(g,m); o.userData.paylasilanGeo=true; o.frustumCulled=true; kok.add(o);
+  }
+  /* alevler: mum ve avize ışıltısı (tek nokta bulutu) + şöminede canlı ateş */
+  const hl=_gelisTuval('mumhale',128,128,g=>{ const q=g.createRadialGradient(64,64,0,64,64,64); q.addColorStop(0,'rgba(255,236,200,1)'); q.addColorStop(.10,'rgba(255,205,135,.62)'); q.addColorStop(.34,'rgba(255,160,75,.15)'); q.addColorStop(1,'rgba(255,140,60,0)'); g.fillStyle=q; g.fillRect(0,0,128,128); });
+  const nokta=(L,boy,op)=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(L.flat(),3)); const o=new THREE.Points(g,pay(new THREE.PointsMaterial({map:hl,size:boy,opacity:op,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}))); o.userData.paylasilanGeo=true; kok.add(o); return o; };
+  const hA=nokta(Y.alev.avize,Y.avizeBoy*GELIS_OLCEK,Y.avizeOp), hM=Y.alev.mum.length?nokta(Y.alev.mum,.17*GELIS_OLCEK,.85):{material:{}};
+  const ates=new THREE.Mesh(new THREE.PlaneGeometry(Y.ates.b[0],Y.ates.b[1]), pay(new THREE.ShaderMaterial({ transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, uniforms:{t:{value:0}},
+    vertexShader:'varying vec2 u; void main(){ u=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }',
+    fragmentShader:`varying vec2 u; uniform float t; float h(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
+      float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float fb(vec2 p){ return n(p)*.55+n(p*2.1+3.1)*.28+n(p*4.3+7.7)*.17; }
+      void main(){ vec2 p=u; p.x+=(fb(vec2(u.x*3.0,u.y*2.2-t*1.1))-.5)*.34*u.y; float dil=.62+.38*sin(p.x*17.0+1.3)*sin(p.x*7.0+t*.7);
+        float e=1.0-abs(p.x-.5)*2.0; float b=smoothstep(0.0,.42,e)*dil; float a=fb(vec2(p.x*9.0,p.y*3.4-t*2.3)); float k=b*1.28-p.y*1.22+(a-.5)*1.45; k=smoothstep(.22,.74,k)*smoothstep(0.0,.07,u.y);
+        vec3 c=mix(vec3(1.0,.16,.015),vec3(1.0,.50,.09),smoothstep(.15,.6,k)); c=mix(c,vec3(1.0,.84,.42),smoothstep(.55,1.0,k)); gl_FragColor=vec4(c*k*1.5,k); }` })));
+  ates.position.set(Y.ates.p[0],Y.ates.p[1],Y.ates.p[2]); ates.rotation.y=Y.ates.y; ates.userData.paylasilanGeo=true; ates.renderOrder=2; kok.add(ates);
+  return {kok,U,ates,hA,hM,korM,M,env};
+}
+function _gelisGece(){   // pencerenin dışı: ay ışığı, uzakta ağaç karaltıları
+  const t=_gelisTuval('gece',256,512,(g,w,h)=>{ const q=g.createLinearGradient(0,0,0,h); q.addColorStop(0,'#1a2c58'); q.addColorStop(.55,'#4a69a6'); q.addColorStop(.8,'#7f9bc9'); q.addColorStop(1,'#31476f'); g.fillStyle=q; g.fillRect(0,0,w,h);
+    const r=_gelisRnd(5); for(let i=0;i<70;i++){ g.fillStyle='rgba(235,242,255,'+(.25+r()*.6)+')'; g.fillRect(r()*w,r()*h*.5,1.4,1.4); }
+    const m=g.createRadialGradient(176,120,8,176,120,90); m.addColorStop(0,'rgba(255,255,245,1)'); m.addColorStop(.16,'rgba(250,250,240,.9)'); m.addColorStop(.2,'rgba(200,215,245,.35)'); m.addColorStop(1,'rgba(160,185,235,0)'); g.fillStyle=m; g.fillRect(0,0,w,h);
+    g.filter='blur(2px)'; for(const [y,c,k] of [[.74,'#33497a',60],[.82,'#1c2b4c',90]]){ g.fillStyle=c; for(let x=-20;x<w+20;x+=16){ const b=k*(.5+r()*.7); g.beginPath(); g.moveTo(x-14,h); g.lineTo(x,h*y-b*.5); g.lineTo(x+14,h); g.fill(); } g.fillRect(0,h*(y+.06),w,h); } });
+  t.flipY=false; return t;
+}
+/* Çerçevesiz küçük tahtaların altına ince ahşap kaide (masada tahtaya ayrılan yer açıkta kalmasın) */
+let _kaide=null;
+function gelisKaide(){
+  if(_kaide) return _kaide;
+  const t=new THREE.TextureLoader().load('dokular/cerceve_abanoz.jpg', ()=>cizimIste()); t.encoding=THREE.sRGBEncoding; t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,1);
+  const m=new THREE.MeshStandardMaterial({map:t,color:0x9a7a62,roughness:.55,metalness:0,fog:false}); m.userData.paylasilanDoku=true;
+  _kaide=new THREE.Mesh(new THREE.BoxGeometry(9.15,.2,9.15), m); _kaide.receiveShadow=true; _kaide.userData.paylasilanGeo=true;
+  _kaide.scale.setScalar(1/GELIS_OLCEK); _kaide.position.y=(-.27-GELIS_YER)/GELIS_OLCEK; return _kaide;
+}
+/* Odayı sahneye kurar: modeller ortak, her gelişte yalnız yönü (oyuncunun tarafı) değişir */
+function gelisDekorKur(a, yaw){
+  const R=_gelisMal, G=new THREE.Group(); _mekanKullanildi=true; try{ localStorage.setItem('c64_mekanSon',mekanId()); }catch(e){} G.userData.arena=true; G.rotation.y=yaw||0; G.position.y=GELIS_YER; G.scale.setScalar(GELIS_OLCEK); G.add(R.kok); if(a && a.kaide) G.add(gelisKaide());
+  R.U.odaYon.value.setFromMatrix4(new THREE.Matrix4().makeRotationY(-(yaw||0)));
+  G.userData.canli=z=>{ const t=z/1000, f=.86+.10*Math.sin(t*9.1)+.07*Math.sin(t*17.3+1)+.05*Math.sin(t*31.7+2); R.ates.material.uniforms.t.value=t%1000; R.U.titre.value=f+.1; R.korM.color.setRGB(1.6*f,.32*f,.05*f); R.hM.material.opacity=.78+.1*Math.sin(t*13)*Math.sin(t*5.3); };
+  G.userData.canli(0); return G;
+}
+/* MAÇ ARKASINDA ODA (20 Aralık 2026, deneme): geliş bitince masa ve oda yerinde kalır. Yalnız 'oda' işaretli masa tahtalarında ve
+   oyun sırasında; inceleme, bulmaca ve dersler sade kalır. Ateş ve mumlar sabittir: tahta dururken çizim istemez (pil). */
+let _oda=null, _odaOyun=false;
+function odaArkaAcik(){ try{ return localStorage.getItem('c64_oda')!=='0'; }catch(e){ return true; } }
+function odaArkaAyarla(v){ try{ localStorage.setItem('c64_oda', v?'1':'0'); }catch(e){} if(v) try{ gelisYukle(); }catch(e){} cizimIste(); }
+function odaGerek(){ return !!(_odaOyun && aktifArena && aktifArena.oda && !_gelis && !inceleAktif && !bulmacaModu && !ogrenModu && !isiKoruma && grafikKademe!=='dusuk' && odaArkaAcik()); }
+/* Siyah oynarken alınan koyu taşlar masanın karanlık ucunda kalır: altlarına yumuşak mum ışığı düşer */
+function odaHavuz(){
+  if(!_oda) return;
+  if(_oda.havuz){ scene.remove(_oda.havuz); _oda.havuz.geometry.dispose(); _oda.havuz.material.dispose(); _oda.havuz=null; }
+  if(duzGorunum || !oyuncuSiyahMi()) return;
+  const a=esirKonum('b',0), b=esirKonum('b',15), yatay=Math.abs(a.x-b.x)<.01, L=a.distanceTo(b)+3.2;
+  const t=_gelisTuval('havuz',128,128,g=>{ const q=g.createRadialGradient(64,64,0,64,64,64); q.addColorStop(0,'rgba(255,186,120,1)'); q.addColorStop(.5,'rgba(255,170,100,.55)'); q.addColorStop(1,'rgba(255,150,80,0)'); g.fillStyle=q; g.fillRect(0,0,128,128); });
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(yatay?3:L, yatay?L:3), new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.42,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));
+  m.rotation.x=-Math.PI/2; m.position.set((a.x+b.x)/2,-.35,(a.z+b.z)/2); _oda.havuz=m; scene.add(m);
+}
+function odaKaldir(){
+  if(!_oda) return; const o=_oda; if(o.havuz){ scene.remove(o.havuz); o.havuz.geometry.dispose(); o.havuz.material.dispose(); } _oda=null;
+  scene.remove(o.G); o.G.clear(); scene.remove(o.golge); o.golge.geometry.dispose(); o.golge.material.dispose();
+  o.gizli.forEach(x=>{ x.visible=true; }); esirYukseklik(); cizimIste();
+}
+function odaKur(){
+  if(!_gelisHazir()){ gelisYukle(); return; }
+  const q=_gelisMal.sira||[]; if(q.length){ try{ renderer.initTexture(q.shift()); }catch(e){} return; }   // geliş oynamadıysa dokular kare kare yüklensin
+  const G=gelisDekorKur(aktifArena, Math.cos(kamYaw)>=0?0:Math.PI);
+  const gizli=scene.children.filter(o=>o.visible && o.userData.arena && o.isMesh && o.geometry && o.geometry.type==='CircleGeometry'); gizli.forEach(o=>{ o.visible=false; });
+  const golge=new THREE.Mesh(new THREE.CircleGeometry(9.2,48), new THREE.ShadowMaterial({opacity:.34}));   // taşların ve tahtanın gölgesi masaya düşsün
+  golge.rotation.x=-Math.PI/2; golge.position.y=-.345; golge.receiveShadow=true;
+  _oda={G,golge,gizli}; scene.add(G); scene.add(golge); odaHavuz(); esirYukseklik(); cizimIste();
+}
+function odaGuncelle(){ try{ const g=odaGerek(); if(g && !_oda) odaKur(); else if(!g && _oda) odaKaldir(); }catch(e){ console.log('oda:',e); _odaOyun=false; } }
+/* ops: {bos:true} tahta boş gelir (çevrimiçi; taşlar bölünmüş ekranda iner), {onizleme:true} ayar önizlemesi.
+   Dönen söz biter: 'tam' | 'gec' (dokunuldu) | 'hemen' (hamle geldi / ekrandan çıkıldı). Oynamayacaksa null döner. */
+function gelisOynat(ops){
+  ops=ops||{};
+  if(_gelis){ const y=kamYaw,p=kamPitch,u=kamUzak; _gelis.bitir(true); kamYaw=y; kamPitch=p; kamUzak=u; }   // yeni oyunun kamerası eskisine dönmesin
+  if(!ops.onizleme && (!gelisAcik() || grafikKademe==='dusuk' || isiKoruma)) return null;
+  if(typeof scene==='undefined' || !scene || !renderer) return null;
+  const son={yaw:kamYaw, pitch:kamPitch, uzak:kamUzak}, duz=!!duzGorunum, hud=document.getElementById('hud');
+  try{ if(!_gelisHazir()){ gelisYukle(); return null; } }catch(e){ console.log('geliş odası:',e); return null; }   // modeller henüz inmediyse oyun bekletilmez
+  odaKaldir();
+  let dekor; try{ dekor=gelisDekorKur(aktifArena, son.yaw); }catch(e){ console.log('geliş dekoru:',e); return null; }
+  const gizli=scene.children.filter(o=>o.userData.arena && o.isMesh && o.geometry && o.geometry.type==='CircleGeometry');   // arena zemini: masanın altında kalmasın
+  gizli.forEach(o=>{ o.visible=false; });
+  const bloklar=scene.children.filter(o=>o.userData.gelisteGizle); bloklar.forEach(o=>{ o.visible=false; });
+  scene.add(dekor);
+  /* Işık: oda loş, avize aydınlatır; kamera otururken oyunun kendi ışığına döner. Işık sayısı değişmez (malzemeler
+     yeniden derlenmesin): gün ışığı avizenin yerine taşınır, sahnedeki hazır efekt ışığı mumların sıcaklığını verir. */
+  const isiklar=scene.children.filter(o=>o.isLight && o.userData.arena && o!==efektIsik).map(o=>({o, b:o.intensity, p:o.position.clone()}));
+  const gunRenk=gunRef?gunRef.color.clone():null, sicak=new THREE.Color(0xFFD9A6);
+  const ef0=efektIsik?{i:efektIsik.intensity,d:efektIsik.distance,c:efektIsik.color.clone(),p:efektIsik.position.clone(),k:efektIsik.decay}:null;
+  if(scene.fog) scene.fog.density=aktifArena.sisYog*.07;
+  if(efektIsik){ efektIsik.color.set(0xFFB566); efektIsik.distance=110; efektIsik.decay=1.2; efektIsik.position.set(0,21,0); }
+  const isikAyar=e=>{ for(const {o,b,p} of isiklar){ if(o===gunRef){ o.intensity=b*(1.25-.25*e); o.position.set(p.x*e+3*(1-e), p.y*e+34*(1-e), p.z*e+4*(1-e)); o.color.copy(sicak).lerp(gunRenk,e); } else o.intensity=b*(.2+.8*e); }
+    if(efektIsik) efektIsik.intensity=1.5*ISIK_OLCEK*(1-e); };
+  const isikGeri=()=>{ for(const {o,b,p} of isiklar){ o.intensity=b; o.position.copy(p); } if(gunRef) gunRef.color.copy(gunRenk); if(scene.fog) scene.fog.density=aktifArena.sisYog*Math.min(1,13/Math.max(son.uzak,1));
+    if(ef0){ efektIsik.intensity=ef0.i; efektIsik.distance=ef0.d; efektIsik.decay=ef0.k; efektIsik.color.copy(ef0.c); efektIsik.position.copy(ef0.p); } };
+  const el=document.createElement('div'); el.id='gelis'; el.innerHTML='<canvas></canvas><i></i>'; document.body.appendChild(el);
+  document.body.classList.add('gelisVar');
+  saatDurduran++;                                                   // yerel maçta saat bu sırada işlemez
+  if(!ops.bos) try{ for(const a of dizilmeAnim) a.basla+=1900; }catch(e){}
+  const gorunum=ucbd=>{   // 2B'de yol boyunca 3B taşlar; tahta boş gelecekse taş yok
+    if(tasGrup) tasGrup.visible = ops.bos ? false : (ucbd || !duz);
+    if(duz){ if(duzGrup) duzGrup.visible=!ucbd; if(_t3Mesh) _t3Mesh.visible=ucbd; if(tepeIsik) tepeIsik.intensity=ucbd?tepeIsikBaz:0.12*ISIK_OLCEK; }
+    else if(!ucbd && tasGrup) tasGrup.visible=true; };
+  const dik0=innerHeight>innerWidth, fov0=camera.fov;   // önce bütün oda (geniş açı), sonra oyuncunun yerine
+  const bas={}, basKur=()=>{ const dik=innerHeight>innerWidth; Object.assign(bas,{yaw:son.yaw+(dik?.55:.62), pitch:dik?.16:.22, uzak:dik?61:54, fov:dik?62:50, hy:dik?9:5, hz:dik?6.4:3}); }; basKur();
+  let sonK=0;
+  const SURE=ops.sure||4200; let gecen=0, onceki=0, bitti=false, coz; const soz=new Promise(r=>{ coz=r; });
+  const yerles=k=>{ sonK=k; const e=k*k*k*(k*(k*6-15)+10)*.86+k*k*(3-2*k)*.14;   // ağır başlar, yumuşak oturur
+    kamYaw=bas.yaw+(son.yaw-bas.yaw)*e; kamPitch=bas.pitch+(son.pitch-bas.pitch)*(e*.55+e*e*.45);
+    kamUzak=Math.exp(Math.log(bas.uzak)+(Math.log(son.uzak)-Math.log(bas.uzak))*e);
+    const q=1-e; kamHedef.set(-Math.sin(son.yaw)*bas.hz*q, bas.hy*q, -Math.cos(son.yaw)*bas.hz*q);
+    camera.fov=fov0+(bas.fov-fov0)*q; camera.updateProjectionMatrix(); gorunum(true); isikAyar(e); if(scene.fog) scene.fog.density=aktifArena.sisYog*.07;
+    dekor.userData.canli(performance.now());
+    const t=performance.now(); for(const a of dizilmeAnim) a.mesh.visible=t>=a.basla;   // sırası gelmeyen taş havada asılı görünmesin
+    cizimIste(); };
+  const g={ soz, el, bitir:(hemen)=>{ if(bitti) return; bitti=true; if(_gelis===g) _gelis=null;
+    const ekranda=ops.onizleme || (hud && hud.classList.contains('acik'));
+    if(window.cvVsBitir===g.bitir) window.cvVsBitir=null;
+    const tam=gecen>=SURE && !hemen;
+    /* Son kare donmuş görüntü olarak üstte kalır; altında dekor kalkar, 2B kurulur, görüntü silinir → sıçrama yok */
+    if(!hemen && ekranda) try{ kameraGuncelle(); if(bloomKatman) bloomKatman.render(); else renderer.render(scene,camera);
+      const k=renderer.domElement, t=el.querySelector('canvas'); t.width=k.width; t.height=k.height; t.getContext('2d').drawImage(k,0,0); el.classList.add('kare'); }catch(e){}
+    scene.remove(dekor); dekor.clear(); isikGeri(); if(dik0!==(innerHeight>innerWidth)) try{ isikDikeyAyar(); }catch(e){} camera.fov=fov0; camera.updateProjectionMatrix();
+    gizli.concat(bloklar).forEach(o=>{ o.visible=true; });
+    if(ekranda){ kamYaw=son.yaw; kamPitch=son.pitch; kamUzak=son.uzak; } kamHedef.set(0,0,0);
+    for(const a of dizilmeAnim) a.mesh.visible=true;
+    gorunum(false); if(!duz && tasGrup) tasGrup.visible=true;
+    if(!hemen && !tam) try{ const t=performance.now(); for(const a of dizilmeAnim) a.basla=Math.min(a.basla, t-a.sure*.35); }catch(e){}   // atlandıysa taşlar çabuk otursun
+    odaGuncelle(); saatSurdur(); document.body.classList.remove('gelisVar'); cizimIste();   // oda kalacaksa aynı karede yerine geçer
+    el.style.pointerEvents='none';
+    const sil=()=>{ el.classList.add('sil'); setTimeout(()=>el.remove(), 520); };
+    if(hemen || !ekranda) el.remove(); else if(ops.bos) g.sil=sil; else requestAnimationFrame(()=>requestAnimationFrame(sil));
+    coz(hemen||!ekranda?'hemen':(tam?'tam':'gec')); } };
+  /* Ekran ölçüsü değişti (tam ekrana geçerken gezinme çubuğu gizlenir, telefon döner): ana yerleşim yeni açıyı hesapladı, yol ona göre sürer */
+  g.tazele=()=>{ if(bitti) return; son.pitch=kamPitch; son.uzak=kamUzak; basKur(); yerles(sonK); };
+  _gelis=g; if(ops.bos) window.cvVsBitir=g.bitir;                   // rakip hamle yaparsa hemen kapanır
+  el.addEventListener('pointerdown', e=>{ e.preventDefault(); e.stopPropagation(); if(gecen>250) g.bitir(false); });
+  let isin=0; const basT=performance.now();
+  const adim=z=>{ if(bitti) return;
+    if(!ops.onizleme && !(hud && hud.classList.contains('acik'))){ g.bitir(true); return; }
+    /* Isınma: perde kapalıyken dokular ve malzemeler ekran kartına yüklenir, sonra yol takılmadan akar (en çok 2,5 sn) */
+    if(isin<3){ const t0=performance.now();
+      if(isin===0){ const q=_gelisMal.sira||[]; while(q.length && performance.now()-t0<30){ try{ renderer.initTexture(q.shift()); }catch(e){} } if(!q.length || t0-basT>2500) isin=1; }
+      else { isin++; const hep=isin===2; dekor.traverse(o=>{ if(o.isMesh||o.isPoints) o.frustumCulled=!hep; }); }
+      yerles(0); if(isin===2) for(const a of dizilmeAnim) a.mesh.visible=true;
+      if(isin===3 && !ops.bos){ const d=performance.now()-basT; for(const a of dizilmeAnim) a.basla+=d; }
+      requestAnimationFrame(adim); return; }
+    gecen+=onceki?Math.min(90, z-onceki):0; onceki=z;
+    if(gecen>60) el.classList.add('acik');                          // ilk kare (malzeme derlemesi) perde arkasında
+    const k=Math.min(1, gecen/SURE); yerles(k);
+    if(k>=1){ g.bitir(false); return; }
+    requestAnimationFrame(adim); };
+  yerles(0); requestAnimationFrame(adim);
+  return soz;
+}
+/* Çevrimiçi maç girişi: geliş → bölünmüş ekran → oyun */
+function cvGirisGoster(veri, rakipAd){
+  const goster=()=>{ try{ cvVsGoster(veri, rakipAd); }catch(e){ console.log('cvVs:',e); } };
+  let soz=null; try{ soz=gelisOynat({bos:true}); }catch(e){ console.log('geliş:',e); }
+  if(!soz){ goster(); return; }
+  const g=_gelis, oda=Cevrimici.odaId;
+  document.body.classList.add('cvTanitimda');
+  try{ cvRakipModelleri(veri); }catch(e){}
+  soz.then(s=>{
+    if(s==='hemen' || !cevrimiciAktif || oyunBitti || cvHamleSayisi()>0 || Cevrimici.odaId!==oda){ document.body.classList.remove('cvTanitimda'); if(g.el.isConnected) g.el.remove(); return; }
+    goster();
+    /* donmuş son kare, bölünmüş ekran kurulana kadar üstte kalır: arada siyah ekran görünmez */
+    const t0=performance.now(); (function bak(){ const v=document.getElementById('cvVs');
+      if(!v || v.classList.contains('acik') || performance.now()-t0>5000){ if(g.sil) g.sil(); return; } requestAnimationFrame(bak); })();
+  });
+}
+/* Rakibin taş modelleri geliş sürerken yüklensin */
+function cvRakipModelleri(v){
+  const rs=(Cevrimici.benimRenk==='w'?v.siyahSecim:v.beyazSecim); if(!rs) return;
+  const o=ORDULAR.find(x=>x.id===rs.o), a=ARENALAR.find(x=>x.id===rs.a), y=[];
+  if(o && o.id!=='klasik') for(const t of 'pnbrqk') for(const r of 'wb') y.push('models/'+(o.model||o.id)+'_'+t+'_'+r+'.glb');
+  if(a && a.tahtaGLB) y.push(a.tahtaGLB);
+  y.filter(u=>modelOnbellek[u]===undefined).forEach(u=>glbYukle(u).then(m=>{ if(!modelOnbellek[u]) modelOnbellek[u]=m; }).catch(()=>{}));
 }
 
 /* Odanın ayarını tek satırda yaz: "3+2 · animasyonlu", "Süresiz" */
@@ -14741,7 +15115,7 @@ function cevrimiciGuncelle(veri){
     document.getElementById('cevrimiciEkran').classList.remove('acik');
     sonIslenenHamleSayac=0;
     if(typeof cevrimiciOyunBaslat==='function') cevrimiciOyunBaslat(rakipAd);
-    try{ cvVsGoster(veri, rakipAd); }catch(e){ console.log('cvVs:',e); }
+    cvGirisGoster(veri, rakipAd);
   }
   // Rakipten gelen hamleyi tahtaya uygula
   if(cevrimiciAktif && veri.sonHamle){
@@ -15587,7 +15961,7 @@ function oyunaBasla(){
   document.getElementById('notPanel').classList.add('acik'); panelYerlesimGuncelle();
   panelYerlesimGuncelle();
   sahneSimgeGuncelle();
-  arenaKur(aktifArena);
+  arenaKur(aktifArena); _odaOyun=true;
   yeniOyun();
   // AI moduysa rengi belirle (rastgele seçilmişse ata); insan siyahsa tahtayı çevir + AI ilk hamleyi yapsın
   let insanSiyahMi=false;
@@ -15601,11 +15975,15 @@ function oyunaBasla(){
   }
   kamYaw=insanSiyahMi?Math.PI:0; kamPitch=dikeyKamPitch(); kamUzak=uygunUzaklik(); kamHedef.set(0,0,0);
   tahtaTercihleriniUygula();
+  let gelisSozu=null;
+  try{ if(!_botDonus && localStorage.getItem('yardimGorundu')==='1' && !tusTanitimGerekli()) gelisSozu=gelisOynat(); }catch(e){ console.log('geliş:',e); }
   yardimIlkGirisKontrol();
   // İnsan siyahsa, beyaz olan AI ilk hamleyi yapar (diziliş animasyonu bitsin diye bekle)
   if(mod==='ai' && insanSiyahMi && !_botDonus){
     kilit=true;
+    const _kayit=oyunKaydi;   // geliş sürerken çıkılıp yeni oyun açılırsa eski hamle oynanmasın
     setTimeout(async()=>{
+      if(gelisSozu){ await gelisSozu; await bekle(350); if(oyunKaydi!==_kayit || !oyunAktif) return; }
       const aiH=await aiHamleBul(aiZorluk);
       if(aiH) await hamleOyna(aiH, true);
     }, 1900);
@@ -15872,6 +16250,7 @@ function gozdenGecirGit(idx){
 // ===== ANDROID GERİ TUŞU =====
 // Native taraf (onBackPressed) bunu çağırır. true=işledim (çıkma), false=çık.
 window.geriTusu=function(){
+  { const z=document.getElementById('izleEkran'); if(z){ const x=z.querySelector('.izPx'); if(x) x.click(); else izleKapat(); return true; } }   // canlı izleme
   const acik=(id)=>{ const e=document.getElementById(id); return e && (e.classList.contains('acik') || (!e.classList.contains('gizli') && getComputedStyle(e).display!=='none')); };
   try{
     if(window.cikisPopKapat && window.cikisPopKapat()) return true;
@@ -17694,7 +18073,7 @@ let _parcacikBirikim=0, _parcacikSon=0;
 function cizimIste(){ cizimGerek=true; }
 /* Vezir mücevherleri yalnız hareket varken döner (11 Aralık 2026, pil): dokunuştan / taş hareketinden 3 sn sonra durur.
    Dönerken tahta her karede çiziliyordu; hiçbir şey kıpırdamasa da ekran durmadan yeniden çiziliyordu. */
-let _sonHareket=0;
+let _sonHareket=0, _sonCanli=0;
 ['pointerdown','pointermove','touchstart'].forEach(t=>addEventListener(t, ()=>{ _sonHareket=performance.now(); }, {passive:true, capture:true}));
 /* ISINMA KORUMASI + YENİLEME HIZI (4 Ekim 2026)
    Android sıcaklık durumu "orta" (2) ve üstüne çıkınca parçacıklar kapanır, çizim
@@ -17804,6 +18183,7 @@ function mucevherleriTopla(){
 }
 function dongu(){
   requestAnimationFrame(dongu);
+  odaGuncelle();
   const ham=Math.min(saat.getDelta(),.05), dt=ham*zamanCarpani, t=saat.elapsedTime;
   saatTik();
 
@@ -17860,7 +18240,11 @@ function dongu(){
   matDususGuncelle(ham);
 
   // Yüksek: her karede çiz (ısınma korumasında değil)
-  if(!isiKoruma && KADEME[grafikKademe] && KADEME[grafikKademe].surekli && tahtaGorunur()) cizimGerek=true;
+  /* 20 Aralık 2026 (pil): 20 sn hiçbir şey kıpırdamaz ve dokunulmazsa 30 kareye iner; dokununca/hamlede tam hız.
+     Telefonda ölçüldü: 12-20 kareye inince işlemci kısılıyor, dönüşte ~1,5 sn takılıyordu; daha aşağı çekme. */
+  if(cizimGerek) _sonCanli=_simdi;
+  if(!isiKoruma && KADEME[grafikKademe] && KADEME[grafikKademe].surekli && tahtaGorunur()
+     && (_simdi-Math.max(_sonCanli,_sonHareket)<20000 || _simdi-sonCizim>=30)) cizimGerek=true;
   /* Güvenlik ağı: gözden kaçan bir sahne değişikliği olursa ekran donmasın.
      Hareketsizken saniyede 2 kare çizilir — 60 yerine 2, yani GPU yükü ~%97 az. */
   if(window._vidAktif) cizimGerek=true;   // video kaydı: her kare çizilsin
@@ -19352,7 +19736,7 @@ function izKareReklam(ac){
   if(!ac || (typeof premiumAktif!=='undefined' && premiumAktif)){ try{ K.kareReklam(false,0,0); }catch(e){} return; }
   const yerles=()=>{
     const m=document.getElementById('izleEkran'), k=m&&m.querySelector('.izRkKutu');
-    if(!k){ try{ K.kareReklam(false,0,0); }catch(e){} return; }
+    if(!k || m.querySelector('.izPano')){ try{ K.kareReklam(false,0,0); }catch(e){} return; }   // seçim penceresi açıkken ekran dönse de reklam üstüne binmez
     const alan=m.querySelector('.izReklam').getBoundingClientRect();
     const sigar = alan.height>=250 && innerWidth>=300;
     k.classList.toggle('yer', sigar);
@@ -19362,22 +19746,94 @@ function izKareReklam(ac){
   requestAnimationFrame(()=>requestAnimationFrame(yerles));
   if(!window._izRkDinle){ window._izRkDinle=1; addEventListener('resize', ()=>{ if(document.getElementById('izleEkran')) requestAnimationFrame(yerles); }); }
 }
+/* Canlı izlemede taktik okları ve tehdit halkaları (20 Aralık 2026, sahibin isteği): yalnız izleyicinin ekranında çizilir,
+   oyuncular görmez. Üstteki iki düğmeyle açılıp kapanır. */
+const izAyar=k=>{ try{ return localStorage.getItem(k)!=='0'; }catch(e){ return true; } };
+function izleTahtaB(tas){ return tas.map(t=>t?{c:t[0],t:t[1].toLowerCase()}:null); }
+function izleIsaretle(el, B, sh, sira, yeniHamle, bitti){
+  const eski=el.querySelector('.izOk'); if(eski) eski.remove();
+  const K=el.querySelectorAll('.izK'); K.forEach(k=>k.classList.remove('tehdit','sah'));
+  if(izAyar('c64_izleTehdit') && !bitti){
+    const rakip=sira==='w'?'b':'w';
+    B.forEach((p,i)=>{ if(!p || p.c!==sira) return; const sal=_saldiranlar(B,i,rakip); if(!sal.length) return;
+      if(p.t==='k'){ K[i].classList.add('tehdit','sah'); return; }
+      const kor=_saldiranlar(B,i,sira).length>0, enAz=Math.min(...sal.map(t=>_TDEG[t])); if(!kor || enAz<_TDEG[p.t]) K[i].classList.add('tehdit'); });
+  }
+  const eskiAd=el.querySelector('.izTaktik'); if(eskiAd) eskiAd.remove();
+  if(!izAyar('c64_izleTaktik') || sh.to===undefined || !B[sh.to]) return;
+  const tk=taktikBul(sh.to, B); if(!tk) return;
+  const renk = tk.tur==='catal' ? '#FF4A2A' : tk.tur==='sis' ? '#A35CFF' : '#2E8BFF', m=k=>[(k&7)+.5,(k>>3)+.5], [x0,y0]=m(tk.kok);
+  let h='';
+  tk.hedef.forEach(k=>{ const [x,y]=m(k); h+='<circle class="ok" cx="'+x+'" cy="'+y+'" r=".42" fill="none" stroke="'+renk+'" stroke-width=".07"/>'; });
+  (tk.tur==='catal'?tk.hedef:[tk.hedef[1]]).forEach((k,i)=>{ const [x,y]=m(k), dx=x-x0, dy=y-y0, d=Math.hypot(dx,dy), a=Math.atan2(dy,dx)*180/Math.PI, L=d-.52, b=.36, g=.075;
+    h+='<g transform="translate('+x0+' '+y0+') rotate('+a+')"><path class="ok" style="animation-delay:'+(i*.12)+'s" d="M.22 '+(-g)+'H'+(L-b)+'V'+(-g*2.9)+'L'+L+' 0L'+(L-b)+' '+(g*2.9)+'V'+g+'H.22Z" fill="'+renk+'" fill-opacity=".93" stroke="#140A06" stroke-opacity=".7" stroke-width=".035" stroke-linejoin="round"/></g>'; });
+  const sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('viewBox','0 0 8 8'); sv.setAttribute('class','izOk'); sv.innerHTML=h; el.appendChild(sv);
+  if(yeniHamle){ const ad=document.createElement('div'); ad.className='izTaktik'; ad.textContent=metniCevir(tk.tur==='catal'?'Çatal!':tk.tur==='sis'?'Şiş!':'Açmaz!'); el.appendChild(ad); setTimeout(()=>ad.remove(), 2300); }
+}
+/* İzleyicinin tahta ve taş seçimi (20 Aralık 2026, sahibin isteği): yalnız izleme ekranında geçerli, oyundaki seçimi değiştirmez.
+   'doku:' tahtaları 3B masaların gerçek ahşap/mermer dokusudur. */
+const IZ_DOKU={gulmasa:'tahta_gul', abanozmasa:'tahta_abanoz', mermersalon:'tahta_mermer', dumanmasa:'tahta_duman'};
+function izSet(){ let v=''; try{ v=localStorage.getItem('c64_izleSet')||''; }catch(e){} return DUZ_SETLER.includes(v)?v:(duzSet()==='klasik'?'chessnut':duzSet()); }
+function izTema(){ let v=''; try{ v=localStorage.getItem('c64_izleTema')||''; }catch(e){}
+  if(v.indexOf('doku:')===0 ? IZ_DOKU[v.slice(5)] : DUZ_TEMALAR[v]) return v; return DUZ_TEMALAR[duzTema()]?duzTema():'doku:gulmasa'; }
+function izTasHtml(t){ return duzTasImg(izSet(), t[0]+t[1]); }
+function izTahtaBoya(el){ const t=izTema(), d=t.indexOf('doku:')===0?IZ_DOKU[t.slice(5)]:null; el.classList.toggle('doku', !!d);
+  if(d){ el.style.backgroundImage=(t==='doku:gulmasa'?'':'linear-gradient(rgba(255,226,190,.20),rgba(255,226,190,.20)),')+'url(dokular/'+d+'.jpg)'; return; }
+  el.style.backgroundImage=''; const r=DUZ_TEMALAR[t]; el.style.setProperty('--izA', r[0]); el.style.setProperty('--izK', r[1]); }
+function izSecimAc(m, uygula){
+  const c=t=>metniCevir(t); if(m.querySelector('.izPano')) return;
+  try{ izKareReklam(false); }catch(e){}   // reklam yerel katmanda: açık kalsa pencerenin üstünü örter
+  const o=document.createElement('div'); o.className='izPano';
+  o.innerHTML='<div class="izPk"><div class="izPb"><b></b><button type="button" class="izPx">×</button></div><div class="izPh"></div><div class="izPs" data-s="tahta"></div><div class="izPh"></div><div class="izPs" data-s="tas"></div></div>';
+  o.querySelector('b').textContent=c('Tahta ve taşlar'); const H=o.querySelectorAll('.izPh'); H[0].textContent=c('Tahta'); H[1].textContent=c('Taşlar');
+  const kapat=()=>{ o.remove(); try{ if(document.getElementById('izleEkran')) izKareReklam(true); }catch(e){} };
+  const px=o.querySelector('.izPx'); px.setAttribute('aria-label',c('Kapat')); px.onclick=kapat; o.onclick=e=>{ if(e.target===o) kapat(); };
+  const serit=(s, liste, secili, anah, html, ad)=>{ const w=o.querySelector('[data-s='+s+']');
+    liste.forEach(id=>{ const b=document.createElement('button'); b.type='button'; b.className='izPi'+(id===secili?' secili':''); b.innerHTML=html(id)+'<span></span>'; b.querySelector('span').textContent=c(ad(id));
+      b.onclick=()=>{ try{ localStorage.setItem(anah,id); }catch(e){} w.querySelectorAll('.izPi').forEach(x=>x.classList.toggle('secili',x===b)); uygula(); }; w.appendChild(b); });
+    requestAnimationFrame(()=>{ const x=w.querySelector('.secili'); if(x) w.scrollLeft=x.offsetLeft-w.clientWidth/2+x.offsetWidth/2; }); };
+  serit('tahta', Object.keys(IZ_DOKU).map(k=>'doku:'+k).concat(Object.keys(DUZ_TEMALAR).filter(k=>k!=='arena')), izTema(), 'c64_izleTema',
+    id=>{ if(id.indexOf('doku:')===0) return '<i class="t" style="background:url(dokular/'+IZ_DOKU[id.slice(5)]+'.jpg) 0 0/400% 400%"></i>'; const r=DUZ_TEMALAR[id]; return '<i class="t" style="background:repeating-conic-gradient('+r[1]+' 0 25%,'+r[0]+' 0 50%) 0 0/50% 50%"></i>'; },
+    id=>id.indexOf('doku:')===0 ? ARENALAR.find(a=>a.id===id.slice(5)).ad : DUZ_TEMA_AD[id]);
+  serit('tas', DUZ_SETLER, izSet(), 'c64_izleSet', id=>'<i>'+duzTasImg(id,'wN')+duzTasImg(id,'bQ')+'</i>', DUZ_SET_AD);
+  m.appendChild(o);
+}
+/* Masa görüntüsünün ortası tahtanın ortasına gelir, ekranı tam kaplar */
+function izOdaYerlestir(){
+  const m=document.getElementById('izleEkran'), o=m&&m.querySelector('.izOda'); if(!o) return;
+  const t=m.querySelector('.izTahta').getBoundingClientRect(), cy=t.top+t.height/2, H=Math.max(cy,innerHeight-cy)*2+4, W=Math.max(innerWidth, t.width*1.2, H*824/1784);
+  o.style.top=cy+'px'; o.style.width=W+'px'; o.style.height=(W*1784/824)+'px';
+}
+addEventListener('resize', ()=>requestAnimationFrame(izOdaYerlestir));
 function izleAc(oda, uid){
   if(!fbDb || !fbKullanici || misafirMod){ kisaBilgi(metniCevir('İzlemek için giriş yapmalısın')); return; }
   izleKapat();
   const c=t=>metniCevir(t);
   const m=document.createElement('div'); m.id='izleEkran';
-  m.innerHTML='<div class="izUst"><button type="button" class="izGeri" aria-label="Kapat">‹</button><span class="izCanli"><i></i>'+lobiKac(c('CANLI'))+'</span><span class="izHamle"></span></div>'+
+  m.innerHTML='<div class="izUst"><button type="button" class="izGeri" aria-label="Kapat">‹</button><span class="izCanli"><i></i>'+lobiKac(c('CANLI'))+'</span><span class="izHamle"></span>'+
+      '<button type="button" class="izTus izSec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M12 4v16M4 12h16"/><path d="M4.5 5H12v7H4.5zM12 12h7.5v7H12z" fill="currentColor" stroke="none" opacity=".75"/></svg></button>'+
+      '<button type="button" class="izTus" data-k="c64_izleTaktik"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19L18 6M10 5.5h8.5V14M5 19v-6"/></svg></button>'+
+      '<button type="button" class="izTus" data-k="c64_izleTehdit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><path d="M12 2.5v5M12 16.5v5M2.5 12h5M16.5 12h5"/></svg></button></div>'+
     '<div class="izOy izUstOy"></div><div class="izTahta"></div><div class="izOy izAltOy"></div><div class="izDurum"></div>'+
     '<div class="izReklam"><div class="izRkKutu"></div></div>';
   document.body.appendChild(m);
+  if(odaArkaAcik()){ m.classList.add('oda'); const o=document.createElement('div'); o.className='izOda '+mekanId(); m.insertBefore(o,m.firstChild); }
+  let sonCiz=null;
+  { const b=m.querySelector('.izSec'), ad=c('Tahta ve taşlar'); b.setAttribute('aria-label',ad); b.title=ad; }
+  m.querySelectorAll('.izTus[data-k]').forEach(b=>{ const k=b.dataset.k, ad=c(k==='c64_izleTaktik'?'Taktik okları':'Tehdit görünümü');
+    const yaz=()=>{ const a=izAyar(k); b.classList.toggle('acik',a); b.setAttribute('aria-pressed',String(a)); }; b.setAttribute('aria-label',ad); b.title=ad; yaz();
+    b.onclick=()=>{ const a=!izAyar(k); try{ localStorage.setItem(k,a?'1':'0'); }catch(e){} yaz(); if(sonCiz) sonCiz(); kisaBilgi(ad+': '+c(a?'Açık':'Kapalı')); }; });
   try{ izKareReklam(true); }catch(e){}
   m.querySelector('.izGeri').onclick=izleKapat;
   const tahta=m.querySelector('.izTahta');
   let kare='';
   for(let i=0;i<64;i++) kare+='<div class="izK '+(((i>>3)+(i&7))%2?'k':'a')+'" data-i="'+i+'"></div>';
   tahta.innerHTML=kare;
-  { const r=DUZ_TEMALAR[duzTema()]; if(r){ tahta.style.setProperty('--izA', r[0]); tahta.style.setProperty('--izK', r[1]); } }
+  let sonTas=null;
+  const tasCiz=hep=>{ if(!sonTas) return; tahta.querySelectorAll('.izK').forEach((k,i)=>{ const t=sonTas[i]||''; if(hep || t!==(k.dataset.t||'')){ k.dataset.t=t; k.innerHTML=t?izTasHtml(t):''; } }); };
+  izTahtaBoya(tahta);
+  m.querySelector('.izSec').onclick=()=>izSecimAc(m, ()=>{ izTahtaBoya(tahta); tasCiz(true); });
+  izOdaYerlestir(); requestAnimationFrame(izOdaYerlestir);
   _izle={oda, uid, yon:null, dinle:null, kalp:null};
   const ref=fbDb.collection('oyunlar').doc(oda);
   const benAd=(bulutIst&&bulutIst.kullaniciAdi)||'Oyuncu';
@@ -19398,11 +19854,11 @@ function izleAc(oda, uid){
     const tas=new Array(64).fill(null);
     if(typeof v.fen==='string'){ let i=0; for(const ch of v.fen.split(' ')[0]){ if(ch==='/') continue; if(/\d/.test(ch)){ i+=+ch; continue; } tas[i++]=(ch===ch.toUpperCase()?'w':'b')+ch.toUpperCase(); } }
     const sh=v.sonHamle||{};
-    tahta.querySelectorAll('.izK').forEach((k,i)=>{
-      k.classList.toggle('son', i===sh.from || i===sh.to);
-      const t=tas[i]; const varolan=k.dataset.t||'';
-      if((t||'')!==varolan){ k.dataset.t=t||''; const st=duzSet()==='klasik'?'chessnut':duzSet(); k.innerHTML=t?'<img src="tas/'+st+'/'+t+'.svg" alt="">':''; }
-    });
+    tahta.querySelectorAll('.izK').forEach((k,i)=>{ k.classList.toggle('son', i===sh.from || i===sh.to); });
+    sonTas=tas; tasCiz(false);
+    const bittiMi=v.durum==='bitti' || v.durum==='terk' || v.durum==='iptal', hamleK=(v.hamleSayi||0)+':'+sh.from+'-'+sh.to;
+    try{ const B=izleTahtaB(tas), yeni=!!_izle.hamleK && _izle.hamleK!==hamleK; _izle.hamleK=hamleK;
+      sonCiz=()=>izleIsaretle(tahta, B, sh, v.sira, false, bittiMi); izleIsaretle(tahta, B, sh, v.sira, yeni, bittiMi); }catch(e){}
     const d=m.querySelector('.izDurum');
     if(typeof v.fen!=='string') d.textContent=c('Bu maç izlenemiyor (eski sürüm)');
     else if(v.durum==='bitti' || v.durum==='terk' || v.durum==='iptal'){
@@ -19636,7 +20092,7 @@ function gecmisOyunIncele(hamleler, renk){
   document.getElementById('istEkran').classList.remove('acik');
   document.getElementById('menu').classList.add('gizli');
   document.getElementById('hud').classList.add('acik');
-  arenaKur(aktifArena); taslariDiz();
+  _odaOyun=false; arenaKur(aktifArena); taslariDiz();
   /* Ana menünün arkasındaki sahnenin kamerası (yakın, eğik) kalıyordu; tahta orantısız büyük ve yarım görünüyordu */
   const _duz=(typeof duzGorunum!=='undefined' && duzGorunum);
   try{ panelYerlesimGuncelle(); }catch(e){}   // uygulama açılır açılmaz geçmiş oyuna girilince dikey düzen sınıfı yoktu
@@ -21212,6 +21668,18 @@ const DIL_EK={"sozluk":{"hazirlaniyor":{"fr":"PRÉPARATION","de":"VORBEREITUNG",
   CEVM["Hareketli kamera kapalı"]={"en":"Moving camera off","ru":"Подвижная камера выключена","ar":"الكاميرا المتحركة معطّلة","fr":"Caméra mobile désactivée","de":"Bewegte Kamera aus","it":"Telecamera mobile disattivata","zh":"动态镜头已关闭"};
   CEVM["(Sadece puansız maçlarda)"]={"en":"(Unrated games only)","ru":"(Только в играх без рейтинга)","ar":"(في المباريات غير المصنفة فقط)","fr":"(Parties non classées uniquement)","de":"(Nur in ungewerteten Partien)","it":"(Solo partite non classificate)","zh":"(仅限不计分对局)"};
   CEVM["Bu ayarlarla örnek bir yeme sahnesi izle"]={"en":"Watch a sample capture with these settings","ru":"Пример взятия с этими настройками","ar":"شاهد مشهد أسر تجريبيًا بهذه الإعدادات","fr":"Voir une prise d'exemple avec ces réglages","de":"Beispiel-Schlag mit diesen Einstellungen","it":"Guarda una cattura d'esempio con queste impostazioni","zh":"用这些设置观看吃子示例"};
+  CEVM["Sinematik başlangıç"]={"en":"Cinematic opening","ru":"Кинематографичное начало","ar":"بداية سينمائية","fr":"Ouverture cinématique","de":"Filmischer Spielbeginn","it":"Apertura cinematografica","zh":"电影式开场"};
+  CEVM["Oyun başında kamera masaya yaklaşıp yerine oturur"]={"en":"At the start, the camera glides to the table and takes its seat","ru":"В начале партии камера подлетает к столу и занимает место","ar":"في بداية المباراة تقترب الكاميرا من الطاولة وتستقر في مكانها","fr":"Au début, la caméra s'approche de la table et prend place","de":"Zu Beginn gleitet die Kamera zum Tisch und nimmt Platz","it":"All'inizio la telecamera si avvicina al tavolo e prende posto","zh":"开局时镜头滑向棋桌并就位"};
+  CEVM["Oda arka planı"]=Object.assign({"en": "Room background", "ru": "Фон комнаты", "ar": "خلفية الغرفة", "fr": "Décor de la pièce", "de": "Raum-Hintergrund", "it": "Sfondo della stanza", "zh": "房间背景"},CEVM["Oda arka planı"]||{});
+  CEVM["Masa tahtalarında maç, geliş mekânındaki masada oynanır"]=Object.assign({"en": "With table boards, the game is played at the table in that place", "ru": "С настольными досками партия идёт за столом в этом месте", "ar": "مع رقع الطاولة تُلعب المباراة على طاولة ذلك المكان", "fr": "Avec les échiquiers de table, la partie se joue à la table de ce lieu", "de": "Mit Tischbrettern wird am Tisch dieses Ortes gespielt", "it": "Con le scacchiere da tavolo si gioca al tavolo di quel luogo", "zh": "使用桌面棋盘时，对局在该场景的桌上进行"},CEVM["Masa tahtalarında maç, geliş mekânındaki masada oynanır"]||{});
+  CEVM["Geliş mekânı"]=Object.assign({"en": "Opening place", "ru": "Место начала", "ar": "مكان البداية", "fr": "Lieu d'ouverture", "de": "Ort der Eröffnungsszene", "it": "Luogo d'apertura", "zh": "开场场景"},CEVM["Geliş mekânı"]||{});
+  CEVM["Sırayla"]=Object.assign({"en": "Alternate", "ru": "По очереди", "ar": "بالتناوب", "fr": "En alternance", "de": "Abwechselnd", "it": "A turno", "zh": "轮流"},CEVM["Sırayla"]||{});
+  CEVM["Her maçta öbür mekân"]=Object.assign({"en": "The other place each game", "ru": "В каждой партии другое место", "ar": "مكان مختلف في كل مباراة", "fr": "L'autre lieu à chaque partie", "de": "In jeder Partie der andere Ort", "it": "A ogni partita l'altro luogo", "zh": "每局换另一场景"},CEVM["Her maçta öbür mekân"]||{});
+  CEVM["Boğaz Köşkü"]=Object.assign({"en": "Bosphorus Pavilion", "ru": "Павильон на Босфоре", "ar": "قصر البوسفور", "fr": "Pavillon du Bosphore", "de": "Bosporus-Pavillon", "it": "Padiglione sul Bosforo", "zh": "博斯普鲁斯亭阁"},CEVM["Boğaz Köşkü"]||{});
+  CEVM["Gün batımı, çiniler, Boğaz manzarası"]=Object.assign({"en": "Sunset, Iznik tiles, Bosphorus view", "ru": "Закат, изразцы, вид на Босфор", "ar": "غروب وخزف وإطلالة على البوسفور", "fr": "Coucher de soleil, faïences, vue sur le Bosphore", "de": "Sonnenuntergang, Fliesen, Bosporus-Blick", "it": "Tramonto, maioliche, vista sul Bosforo", "zh": "日落、瓷砖与海峡风光"},CEVM["Gün batımı, çiniler, Boğaz manzarası"]||{});
+  CEVM["Gece, şömine, deri ciltli kitaplar"]=Object.assign({"en": "Night, fireplace, leather-bound books", "ru": "Ночь, камин, книги в коже", "ar": "ليل ومدفأة وكتب مجلدة", "fr": "Nuit, cheminée, livres reliés", "de": "Nacht, Kamin, Lederbände", "it": "Notte, camino, libri rilegati", "zh": "夜晚、壁炉与皮面书"},CEVM["Gece, şömine, deri ciltli kitaplar"]||{});
+  CEVM["Boğaziçi"]=Object.assign({"en": "Bosphorus", "ru": "Босфор", "ar": "البوسفور", "fr": "Bosphore", "de": "Bosporus", "it": "Bosforo", "zh": "博斯普鲁斯"},CEVM["Boğaziçi"]||{});
+  CEVM["Osmanlı çizgisinde sırlı porselen: kavuklu şah, lale vezir, çini kuşak."]=Object.assign({"en": "Ottoman-style glazed porcelain: turbaned king, tulip queen, Iznik tile bands.", "ru": "Глазурованный фарфор в османском стиле: король в тюрбане, ферзь-тюльпан, изразцовые пояса.", "ar": "خزف مزجج بالطراز العثماني: ملك بعمامة ووزير كزهرة التوليب وأشرطة خزفية.", "fr": "Porcelaine émaillée de style ottoman : roi au turban, dame tulipe, frises d'Iznik.", "de": "Glasiertes Porzellan im osmanischen Stil: König mit Turban, Tulpen-Dame, Iznik-Bänder.", "it": "Porcellana smaltata in stile ottomano: re con turbante, donna tulipano, fasce di Iznik.", "zh": "奥斯曼风格釉瓷：缠头国王、郁金香王后、伊兹尼克瓷砖纹带。"},CEVM["Osmanlı çizgisinde sırlı porselen: kavuklu şah, lale vezir, çini kuşak."]||{});
   CEVM["Animasyonu önizle"]={"en":"Preview animation","ru":"Предпросмотр анимации","ar":"معاينة الرسوم المتحركة","fr":"Aperçu de l'animation","de":"Animation ansehen","it":"Anteprima animazione","zh":"预览动画"};
   CEVM["Hücum bitti"]=Object.assign(CEVM["Hücum bitti"]||{},{"en": "Rush over", "ru": "Штурм окончен", "ar": "انتهى الهجوم", "fr": "Ruée terminée", "de": "Ansturm beendet", "it": "Raffica finita", "zh": "冲刺结束"});
   CEVM["bulmaca çözdün"]=Object.assign(CEVM["bulmaca çözdün"]||{},{"en": "puzzles solved", "ru": "задач решено", "ar": "لغزًا محلولًا", "fr": "problèmes résolus", "de": "Aufgaben gelöst", "it": "problemi risolti", "zh": "道谜题已解"});
@@ -21685,6 +22153,10 @@ Object.assign(CEVM,{
 'Beyaz mermere karşı yeşil yeşim; pirinç halkalı gerçekçi set.':{en:'Green jade against white marble; a realistic set with brass rings.',ru:'Зелёный нефрит против белого мрамора; реалистичный набор с латунными кольцами.',ar:'يشم أخضر مقابل رخام أبيض؛ طقم واقعي بحلقات نحاسية.',fr:'Jade vert contre marbre blanc ; un jeu réaliste cerclé de laiton.',de:'Grüne Jade gegen weißen Marmor; realistisches Set mit Messingringen.',it:'Giada verde contro marmo bianco; set realistico con anelli in ottone.',zh:'绿翡翠对白大理石；带黄铜环的写实棋子。'},
 'Akçaağaç & Ceviz':{en:'Maple & Walnut',ru:'Клён и орех',ar:'قيقب وجوز',fr:'Érable et noyer',de:'Ahorn & Nussbaum',it:'Acero e noce',zh:'枫木与胡桃木'},
 'Cilalı ahşap: açık akçaağaca karşı koyu ceviz.':{en:'Polished wood: light maple against dark walnut.',ru:'Полированное дерево: светлый клён против тёмного ореха.',ar:'خشب مصقول: قيقب فاتح مقابل جوز داكن.',fr:'Bois verni : érable clair contre noyer foncé.',de:'Polierte Hölzer: helles Ahorn gegen dunklen Nussbaum.',it:'Legno lucidato: acero chiaro contro noce scuro.',zh:'抛光木材：浅色枫木对深色胡桃木。'},
+'Şimşir & Abanoz':{en:'Boxwood & Ebony',ru:'Самшит и эбен',ar:'بقس وأبنوس',fr:'Buis et ébène',de:'Buchsbaum & Ebenholz',it:'Bosso ed ebano',zh:'黄杨木与乌木'},
+'Antika kütüphane seti: pirinç halkalar, heykel gibi oyma atlar.':{en:'An antique library set: brass rings and sculpted knights.',ru:'Старинный кабинетный набор: латунные кольца и скульптурные кони.',ar:'طقم مكتبة عتيق: حلقات نحاسية وأحصنة منحوتة.',fr:'Un jeu ancien de bibliothèque : anneaux de laiton et cavaliers sculptés.',de:'Ein antikes Bibliotheksset: Messingringe und plastisch geschnitzte Springer.',it:'Un antico set da biblioteca: anelli in ottone e cavalli scolpiti.',zh:'古典书房棋具：黄铜环与雕刻马头。'},
+'Bordo & Fildişi':{en:'Burgundy & Ivory',ru:'Бордо и слоновая кость',ar:'عنابي وعاجي',fr:'Bordeaux et ivoire',de:'Bordeaux & Elfenbein',it:'Bordeaux e avorio',zh:'酒红与象牙白'},
+'Fildişi rengine karşı bordo gül ağacı; pirinç halkalı, oyma atlı set.':{en:'Burgundy rosewood against ivory white; brass rings and carved knights.',ru:'Бордовый палисандр против цвета слоновой кости; латунные кольца и резные кони.',ar:'خشب ورد عنابي مقابل لون عاجي؛ حلقات نحاسية وأحصنة منحوتة.',fr:'Palissandre bordeaux contre blanc ivoire ; anneaux de laiton et cavaliers sculptés.',de:'Bordeauxfarbenes Palisander gegen Elfenbeinweiß; Messingringe und geschnitzte Springer.',it:'Palissandro bordeaux contro bianco avorio; anelli in ottone e cavalli intagliati.',zh:'酒红色红木对象牙白；黄铜环与雕刻马头。'},
 'Siyah İnci':{en:'Black Pearl',ru:'Чёрная жемчужина',ar:'اللؤلؤة السوداء',fr:'Perle noire',de:'Schwarze Perle',it:'Perla nera',zh:'黑珍珠'},
 'Parlak siyah ve inci beyazı, yumuşak hatlı set.':{en:'Glossy black and pearl white, with soft lines.',ru:'Глянцевый чёрный и жемчужно-белый, мягкие линии.',ar:'أسود لامع وأبيض لؤلؤي بخطوط ناعمة.',fr:'Noir brillant et blanc nacré, aux lignes douces.',de:'Glänzendes Schwarz und Perlweiß, weiche Linien.',it:'Nero lucido e bianco perla, linee morbide.',zh:'亮黑与珍珠白，线条柔和。'},
 'Gerçek':{en:'Real',ru:'Настоящий',ar:'واقعي',fr:'Réel',de:'Echt',it:'Reale',zh:'真实'},
@@ -25002,6 +25474,9 @@ function devPanelAc(){
     if(window.tasarimSecenekleri) kategori('Menü tasarımı', window.tasarimAd(), ()=>{ window.tasarimSecenekleri(l); });
     /* 1 · Tahta ve taşlar */
     kategori('Tahta ve taşlar', c('Savaş animasyonu')+': '+acik(sahneAyari)+' · '+c('Tunç heykel')+': '+acik(typeof tuncAcik==='function' && tuncAcik()), ()=>{
+      onzDugme(anahtar('Sinematik başlangıç', c('Oyun başında kamera masaya yaklaşıp yerine oturur'), ()=>gelisAcik(), v=>gelisAyarla(v)), 'gelis');
+      grup('Geliş mekânı', [{id:'sira',ad:'Sırayla',alt:c('Her maçta öbür mekân')},{id:'kosk',ad:'Boğaz Köşkü',alt:c('Gün batımı, çiniler, Boğaz manzarası')},{id:'kutuphane',ad:'Kütüphane',alt:c('Gece, şömine, deri ciltli kitaplar')}], mekanTercih(), id=>mekanAyarla(id));
+      anahtar('Oda arka planı', c('Masa tahtalarında maç, geliş mekânındaki masada oynanır'), ()=>odaArkaAcik(), v=>odaArkaAyarla(v));
       onzDugme(anahtar('Savaş animasyonu', c('Taş alınınca kamera savaşa iner'), ()=>sahneAyari, v=>{ if(typeof sahneAyarla==='function') sahneAyarla(v); }), 'savas');
       onzDugme(anahtar('Tunç heykel', c('Yiyen taş kızarıp tunca döner'), ()=>(typeof tuncAcik==='function' && tuncAcik()), v=>{ if(typeof tuncAyarla==='function') tuncAyarla(v); }), 'tunc');
       onzDugme(anahtar('Güçlü vuruş efektleri', c('Darbe parlaması, kısa donma, vezirde siyah-beyaz an'), ()=>gucluEfektAcik(), v=>gucluEfektAyarla(v)), 'guclu');
@@ -26023,6 +26498,14 @@ const SOZLER=[
     if(tur==='omuz'){ onzSahne(); onzZorla(omuzKameraAcik, omuzKameraAyarla, true); return yemeOnizle('q', null); }
     if(tur==='tunc'){ onzSahne(); onzZorla(()=>tuncAcik(), v=>tuncAyarla(v), true); return yemeOnizle('n', null); }
     const n=onzBasla();
+    if(tur==='gelis'){
+      Motor.reset(); taslariDiz(true); kamHedef.set(0,0,0); kamYaw=0; kamPitch=dikeyKamPitch(); kamUzak=uygunUzaklik();
+      await gelisYukle(); if(n!==nesil) return;
+      const s=gelisOynat({onizleme:true}), g=_gelis; _onzGeri.push(()=>{ if(g) g.bitir(true); });
+      if(s) await s; if(n!==nesil) return;
+      await bekle(1400); if(n!==nesil) return;
+      return yemeBitir();
+    }
     if(tur==='sinema'){
       /* İncelemedeki sinematik tekrarın aynısı: sıradan hamlede hafif yörünge, alma/şahta kamera taşın arkasına iner */
       if(!(await konumKur([], n))) return yemeBitir();
