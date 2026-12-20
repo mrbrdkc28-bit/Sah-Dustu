@@ -27,8 +27,8 @@ android {
         applicationId = "com.emre.sahdustu"
         minSdk = 26
         targetSdk = 36
-        versionCode = 25
-        versionName = "2.4.0"
+        versionCode = 26
+        versionName = "2.5.0"
     }
 
     signingConfigs {
@@ -94,6 +94,8 @@ dependencies {
     implementation("com.google.android.gms:play-services-ads:24.0.0")
     // Google Play Faturalandırma: tek seferlik Premium (4 Ekim 2026)
     implementation("com.android.billingclient:billing-ktx:8.0.0")
+    // Magazada yeni surum var mi (20 Aralik 2026)
+    implementation("com.google.android.play:app-update:2.1.0")
     // Reklam onay penceresi (AEA/Ingiltere icin Google sarti).
     implementation("com.google.android.ump:user-messaging-platform:3.1.0")
     implementation("androidx.core:core-ktx:1.13.1")

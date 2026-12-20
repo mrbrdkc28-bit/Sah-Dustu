@@ -1114,6 +1114,42 @@ class MainActivity : AppCompatActivity() {
             }
         }, "AndroidTitresim")
 
+        /* GUNCELLEME (20 Aralik 2026): Play'e yeni surum var mi diye sorar; sonuc JS guncellemeSonuc(1|0|-1, kod).
+           "Guncelle" dugmesi uygulamanin Play sayfasini acar. */
+        webView.addJavascriptInterface(object {
+            private fun bildir(d: Int, kod: Int) {
+                runOnUiThread { webView.evaluateJavascript("window.guncellemeSonuc&&guncellemeSonuc($d,$kod)", null) }
+            }
+            @JavascriptInterface
+            fun denetle() {
+                try {
+                    com.google.android.play.core.appupdate.AppUpdateManagerFactory.create(applicationContext).appUpdateInfo
+                        .addOnSuccessListener { b ->
+                            val d = b.updateAvailability()
+                            val v = d == com.google.android.play.core.install.model.UpdateAvailability.UPDATE_AVAILABLE ||
+                                d == com.google.android.play.core.install.model.UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS
+                            bildir(if (v) 1 else 0, b.availableVersionCode())
+                        }
+                        .addOnFailureListener { bildir(-1, 0) }
+                } catch (t: Throwable) { bildir(-1, 0) }
+            }
+            @JavascriptInterface
+            fun ac() {
+                runOnUiThread {
+                    val kimlik = "com.emre.sahdustu"
+                    try {
+                        startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                            android.net.Uri.parse("market://details?id=$kimlik")).setPackage("com.android.vending"))
+                    } catch (t: Throwable) {
+                        try {
+                            startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+                                android.net.Uri.parse("https://play.google.com/store/apps/details?id=$kimlik")))
+                        } catch (t2: Throwable) {}
+                    }
+                }
+            }
+        }, "AndroidGuncelle")
+
         // Bildirim koprusu: JS'ten "sira sende" bildirimi goster
         olusturBildirimKanali()
         webView.addJavascriptInterface(object {

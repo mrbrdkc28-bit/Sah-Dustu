@@ -18,6 +18,7 @@ const yaz=(k,v)=>{ try{ localStorage.setItem(k,v); }catch(e){} };
 
 /* ---------- Renk paletleri ---------- */
 const RENKLER=[
+  {id:'yilbasi',  ad:'Yılbaşı',      z:'#0d1b33', v:'#c8323a'},
   {id:'yesil',    ad:'Yeşil',        z:'#312e2b', v:'#81b64c'},
   {id:'safran',   ad:'Safran',       z:'#f4d77a', v:'#16140e'},
   {id:'fildisi',  ad:'Fildişi',      z:'#efe8dc', v:'#1d2130'},
@@ -32,7 +33,7 @@ const tasarim=()=>oku('c64_tasarim','klasik');
 const mrenk=()=>oku('c64_mrenk','yesil');
 function temaOzniteligi(){
   let t;
-  if(tasarim()==='modern'){ const r=mrenk(); t=(r==='yesil')?'klasik':r; H.setAttribute('data-tasarim','modern'); H.setAttribute('data-mrenk',r); }
+  if(tasarim()==='modern'){ const r=mrenk(); t=(r==='yesil'||r==='yilbasi')?'klasik':r; H.setAttribute('data-tasarim','modern'); H.setAttribute('data-mrenk',r); }
   else { t=oku('c64_tema','safran'); H.removeAttribute('data-tasarim'); H.removeAttribute('data-mrenk'); }
   if(t==='klasik') H.removeAttribute('data-tema'); else H.setAttribute('data-tema',t);
 }
@@ -49,9 +50,9 @@ function durumRengi(){
   try{
     if(typeof AndroidEkran==='undefined' || !AndroidEkran.durumRengi) return;
     if(tasarim()!=='modern') return;
-    const r=RENKLER.find(x=>x.id===mrenk())||RENKLER[0];
+    const r=RENKLER.find(x=>x.id===mrenk())||RENKLER.find(x=>x.id==='yesil');
     const acik=(r.id==='safran'||r.id==='fildisi');
-    AndroidEkran.durumRengi(r.id==='yesil'?'#262421':r.z, !acik);
+    AndroidEkran.durumRengi(r.id==='yesil'?'#262421':r.id==='yilbasi'?'#060b17':r.z, !acik);
   }catch(e){}
 }
 
@@ -220,6 +221,8 @@ function anaSayfa(){
     h+='<button type="button" class="mdDevam" data-tik="botaDonKart">'+IK.devam+'<span><b>'+kac(c(t.trim()||'Oyuna dön'))+'</b><small>'+kac(c('Yarım kalan oyununa devam et'))+'</small></span><i class="mdOk">'+IK.ok+'</i></button>'; }
   /* öne çıkan kartlar (yatay kaydırma) */
   h+='<div class="mdKaydir">'+
+    (mrenk()==='yilbasi'?'<div class="mdHero mdHeroY"><div class="mdHeroUst"><b>'+kac(c('Yılbaşı Ekspresi'))+'</b><small>'+kac(c('Süslü vagon, ışıklı çam, yağan kar'))+'</small></div>'+
+      '<button type="button" class="mdBtn" data-git="ekspres">'+kac(c('Önizle'))+'</button></div>':'')+
     '<div class="mdHero mdHeroB"><div class="mdHeroUst"><b>'+kac(c('Günlük Bulmaca'))+'</b><small>'+kac(c('Bugünün taktiğini çöz'))+'</small></div>'+
       '<div class="mdHeroTahta">'+kucukTahta('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR')+'</div>'+
       '<button type="button" class="mdBtn" data-tik="bulmacaKart">'+kac(c('Bulmaca Çöz'))+'</button></div>'+
@@ -292,7 +295,7 @@ function oynaSayfa(){
 function dahaSayfa(){
   const sat=(ik,ad,ozn,alt)=>'<button type="button" class="mdListe" '+ozn+'><span class="mdListeIk">'+ik+'</span><b>'+kac(c(ad))+'</b>'+(alt?'<small>'+kac(alt)+'</small>':'')+'</button>';
   const dil=(($('dilAcBtn')||{}).innerText||'').replace(/[▾▼⌄]/g,'');
-  const renk=RENKLER.find(x=>x.id===mrenk())||RENKLER[0];
+  const renk=RENKLER.find(x=>x.id===mrenk())||RENKLER.find(x=>x.id==='yesil');
   let h='<div class="mdLogo">CHESS <span>64</span></div>';
   h+='<div class="mdGrupAd">'+kac(c('Hesap'))+'</div>';
   if(girisli()){
@@ -396,6 +399,7 @@ kabuk.addEventListener('click', e=>{
     case 'profil': profilAc(); break;
     case 'arkadas': if(typeof arkadasAc==='function') arkadasAc(); break;
     case 'pano': if(window.panoAc) window.panoAc(); break;
+    case 'ekspres': if(window.ayarOnizle){ b.classList.add('mdBekle'); b.textContent=c('Hazırlanıyor…'); window.ayarOnizle('gelis',{mekan:'yilbasi',arena:'gulmasa',ordu:'yilbasi'}).finally(()=>{ b.classList.remove('mdBekle'); b.textContent=c('Önizle'); }); } break;
     case 'kutuphane': if(typeof kutupAc==='function') kutupAc(); break;
     case 'tema': renkSec(); break;
     case 'tasarim': tasarimSec(); break;

@@ -36,3 +36,5 @@ destan_01: #138489 "Shield Hit 2" (JustInvoke) · destan_02: #370203 "shield gua
 destan_04: #486140 "taiko.wav" (Anuj_Shrestha1) · destan_05: #486141 "taiko2.wav" (Anuj_Shrestha1) · destan_06: #372877 "Iron-Wood Slam" (Hakren)
 destan_07: #394179 "Longbow Release 2.wav" (saturdaysoundguy) · destan_08: #60013 "Whoosh" (qubodup)
 destan_09: #179996 "Arrow Release and Hit.wav" (calvarychurchatlanta) · destan_10: #708223 "Arrow_Hit_1" (Mythmazter)
+
+yilbasi_01..18: Chess64 için üretildi (kendi sentezimiz, araclar/yilbasi-acilis/yil_ses.py)

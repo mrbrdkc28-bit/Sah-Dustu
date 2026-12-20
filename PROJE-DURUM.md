@@ -1168,3 +1168,14 @@ mevcut animasyonlara/dizilişe dokunmadan önce sor; şifre/PIN girme, girişler
 - Modern tasarımda olası sonraki işler (istenirse): diğer ekranların (profil, lobi, oyun kur) düzenini de chess.com'a
   yaklaştırmak — şimdilik yalnız renk/yazı tipi değişiyor. Bulmacalar için seviyeli harita (chess.com'daki gibi) yapılmadı.
 
+
+## 14. 2.5.0 (vc26) — 20 Aralık 2026
+- 2.4.0 iki mağazada da yayında. 2.5.0 içeriği: sinematik geliş (Kütüphane, Boğaz Köşkü, Ekspres Vagonu, Yılbaşı Ekspresi; `c64_mekan`),
+  12 masa tahtasında oda arka planı, yeni 3B setler (Şimşir & Abanoz, Bordo & Fildişi, Osmanlı porselen, Ekspres, Yılbaşı), 2B Yılbaşı,
+  Yılbaşı menü teması (iki tasarımda), müzikli yılbaşı açılışı (1 Ara–15 Oca varsayılan; `acilis/*.mp4`), yılbaşı taş sesleri,
+  yeni taş sürme stilleri, güncelleme bildirimi (Android `AndroidGuncelle` = Play app-update; iOS = App Store lookup, Swift),
+  izleme ekranında tahta/taş seçimi, profilde temaya göre sonuç renkleri (`--sG0/--sG1/--sGt/--sGr`, B ve M aynı),
+  takılma düzeltmeleri (menü/seçim/profil/önizleme/geliş).
+- Takılma dersi: CSS değişkeni (`--mkA`) ya da `left` ile dönen/kayan süs her karede boyatır; `transform` kullan. `menuDur` sınıfı
+  tam ekran sayfa açıkken menü animasyonlarını durdurur.
+- AAB 182 MB (Play sınırı 200 MB): bir sonraki büyük eklemede Play Asset Delivery gerekir.

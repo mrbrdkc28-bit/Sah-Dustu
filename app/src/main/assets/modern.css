@@ -398,3 +398,55 @@ html[data-tasarim="modern"] #bulmacaSerit :is(#svSonraki,#hcTekrar){background:v
 html[data-tasarim="modern"] #bulmacaSerit #bulmacaCik{background:var(--mk2)!important;border:none!important;color:var(--my)!important;border-radius:11px!important;
   box-shadow:0 3px 0 var(--mgol,rgba(0,0,0,.28))!important;font-weight:800!important}
 html[data-tasarim="modern"] #bulmacaSerit :is(#svSonraki,#hcTekrar,#bulmacaCik):active{transform:translateY(2px)}
+
+/* =====================================================================
+   YILBAŞI TEMASI (20 Aralık 2026) — karlı gece, ışıklı çam çelengi, yağan kar.
+   Görseller: tema/ (kendi çizimlerimiz; araclar/gelis-tren). Yalnız transform/opacity oynar.
+   ===================================================================== */
+html[data-tasarim="modern"][data-mrenk="yilbasi"]{ --mb:#0a1428; --mb2:#1a3157; --mk:rgba(22,39,70,.86); --mk2:rgba(34,56,96,.94); --my:#f8f1e2; --ms:#afbdd6;
+  --ma:#c2303a; --ma2:#741820; --mat:#fff6e6; --mc:rgba(232,200,130,.20); --mbar:#081022; --mgol:rgba(2,6,16,.45); --yal:#e9c57c; }
+html[data-tasarim="modern"][data-mrenk="yilbasi"] :is(#menu,#girisEkran,#kurulumEkran,#istEkran,#arkadasEkran,#cevrimiciEkran,#lisansEkran,#liderEkran,#ogrenEkran,#kutupEkran,#panoEkran,#gizlilikEkran,#izListe,#bulmacaZorluk,#secimSayfa,#onizlemeEkran,#tasAyarPanel,#mod3B,#duzOniz,#adDegModal,#cikisPop,.modKutu){
+  --g0:#f5dca6; --g0b:#f0d293; --g0c:#faebc8; --g1:#e9c57c; --g2:#cfa455; --g2b:#dbb467; --g3:#ad8238; --g4:#7d5c22; --g1r:233,197,124; --g2r:207,164,85; --g3r:173,130,56;
+  --n0:#060b17; --n1:#0a1428; --n2:#101f3b; --n3:#172b4f; --n4:#233c69; --n0r:6,11,23; --n1r:10,20,40; --n2r:16,31,59; --n3r:23,43,79; --n4r:35,60,105;
+}
+/* Zemin: karlı gece; diğer ekranlarda yazı okunsun diye biraz perdeli */
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #menu{background:#0a1428 url(tema/gece.webp) center bottom/cover no-repeat!important}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] :is(#kurulumEkran,#istEkran,#arkadasEkran,#cevrimiciEkran,#liderEkran,#ogrenEkran,#kutupEkran,#panoEkran,#lisansEkran,#gizlilikEkran){
+  background:linear-gradient(180deg,rgba(8,16,33,.60),rgba(10,20,40,.80)),#0a1428 url(tema/gece.webp) center bottom/cover no-repeat!important}
+/* Yağan kar: iki derinlik; döşeme tam bir boy kayar, ek yeri görünmez */
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::before,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::after{content:'';position:absolute;left:0;right:0;top:-512px;bottom:0;pointer-events:none;will-change:transform}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk{overflow:hidden}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::before{background:url(tema/kar0.webp) 0 0/512px 512px;opacity:.55;animation:yilKar 34s linear infinite}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::after{background:url(tema/kar1.webp) 0 0/512px 512px;opacity:.60;z-index:3;animation:yilKar 17s linear infinite}
+@keyframes yilKar{to{transform:translate3d(0,512px,0)}}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk>*{position:relative;z-index:1}
+/* Çelenk: sayfanın tepesinde, içerikle birlikte kayar; ampuller iki sırayla nefes alır */
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc{padding-top:calc(env(safe-area-inset-top,0px) + 84px)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc::before,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc::after,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc>:first-child::before{content:'';position:absolute;left:0;right:0;top:env(safe-area-inset-top,0px);height:94px;pointer-events:none;background:url(tema/celenk.webp) center top/806px 94px repeat-x}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc::before{filter:drop-shadow(0 7px 7px rgba(0,0,0,.45))}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc::after{background-image:url(tema/isik0.webp);animation:yilIsik 4.2s ease-in-out infinite}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc>:first-child::before{background-image:url(tema/isik1.webp);animation:yilIsik 4.2s ease-in-out -2.1s infinite}
+@keyframes yilIsik{0%,100%{opacity:1}50%{opacity:.28}}
+/* Kartlar: gece mavisi cam, ince altın çizgi */
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk :is(.mdHero,.mdSatirK,.mdKutu,.mdSecenek,.mdGecmisK,.mdAv){box-shadow:0 3px 0 var(--mgol),inset 0 0 0 1px var(--mc)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdHeroB{background:linear-gradient(160deg,rgba(44,72,122,.95) 0%,rgba(20,36,66,.92) 70%)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdHeroY{background:linear-gradient(180deg,rgba(6,12,26,.82) 0%,rgba(6,12,26,.30) 34%,rgba(6,12,26,0) 52%,rgba(6,12,26,.55) 100%),url(tema/ekspres.webp) center/cover;min-height:270px}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdHeroY .mdHeroUst{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdHeroY .mdHeroUst small{color:#f3e3c0}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk :is(.mdBtn,.mdMiniBtn){box-shadow:0 4px 0 var(--ma2),inset 0 0 0 1px rgba(245,214,150,.42)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdOynaBtn{background:linear-gradient(180deg,#d0404a,#b02630);box-shadow:0 5px 0 var(--ma2),inset 0 0 0 1.5px rgba(245,214,150,.6)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdOynaAlt{background:linear-gradient(180deg,transparent,rgba(13,25,48,.82) 34%)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdSekme.secili{color:var(--yal)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdBolum b{color:#fbf0d8}
+/* Koyu mavi üstünde kırmızı yazı okunmaz: yazı ve simge vurgusu altın */
+html[data-tasarim="modern"][data-mrenk="yilbasi"] :is(#girisEkran,#kurulumEkran,#istEkran,#arkadasEkran,#cevrimiciEkran,#lisansEkran,#liderEkran,#ogrenEkran,#kutupEkran,#panoEkran,#gizlilikEkran,#izListe,#bulmacaZorluk,#secimSayfa,#onizlemeEkran){--brass:var(--yal)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #son{--brass:var(--yal);--g1:var(--yal)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #bulmacaSerit{--brass:var(--yal);--g1:var(--yal)}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #secimSayfa :is(.ssTik,.tsOk,.ssOk,.ssGeriSatir,.ssIk),html[data-tasarim="modern"][data-mrenk="yilbasi"] #son :is(.krKocIkon,.krKocMetin .ozKBas,.krReySay),html[data-tasarim="modern"][data-mrenk="yilbasi"] #bulmacaSerit :is(.hcSkor b,.hcSonuc b){color:var(--yal)!important}
+html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdLogo span{color:#ea5a62}
+@media (prefers-reduced-motion:reduce){ html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::before,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk::after,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc::after,html[data-tasarim="modern"][data-mrenk="yilbasi"] #mdKabuk .mdIc>:first-child::before{animation:none} }
+#mdKabuk .mdBekle{opacity:.75;pointer-events:none}
+/* Profil, açık renklerde (21 Aralık 2026): ülke adı ve arkadaş simgesi açık zeminde kayboluyordu, adın gölgesi leke gibiydi */
+html[data-tasarim="modern"]:is([data-tema="fildisi"],[data-tema="safran"]) #istEkran #istUlke{color:var(--my)!important}
+html[data-tasarim="modern"]:is([data-tema="fildisi"],[data-tema="safran"]) #istEkran #istArkadas{color:var(--my)!important;border-color:rgba(60,45,15,.28)!important;background:rgba(60,45,15,.05)!important}
+html[data-tasarim="modern"]:is([data-tema="fildisi"],[data-tema="safran"]) #istEkran #istProfilBilgi #istAd{text-shadow:none!important}

@@ -137,3 +137,11 @@ Boğaz Köşkü (gelis/kosk/) ve Boğaziçi taş seti: oda ve taşlar kendi mode
   Halı — The Met, Ottoman Court Carpet DP331134 (CC0, renklendirildi). Yastık — The Met, çintemani kadife DP229988 (CC0).
   Modeller — Poly Haven, CC0: ArmChair_01, brass_vase_01, brass_vase_02, brass_vase_04, antique_ceramic_vase_01, food_pomegranate_01,
   carved_wooden_plate, horse_head. Dokular — Poly Haven, CC0: laminate_floor_02, european_walnut_veneer_04, marble_01, white_plaster_02.
+
+Ekspres Vagonu ve Yılbaşı Ekspresi (gelis/tren/), Ekspres ve Yılbaşı taş setleri, 2B Yılbaşı taşları (tas/yilbasi/) ve Yılbaşı menü teması (tema/): kendi modelimiz (araclar/gelis-tren).
+  Dağ manzarası — "Electric Peak at sunrise", Jacob W. Frank / National Park Service (kamu malı); iki parça birleştirildi.
+  Modeller — Poly Haven, CC0: binoculars, horse_head, fir_sapling_medium (dal dokusu).
+  Dokular — Poly Haven, CC0: rosewood_veneer1, sapele_veneer, white_maple_veneer, smoke_speckled_veneer, velour_velvet, snow_02.
+
+Yılbaşı açılışı (acilis/) ve Yılbaşı taş sesleri (sfx/kutu/yilbasi_*): görüntü ve sesler kendi yapımımız (araclar/yilbasi-acilis).
+  Ezgi — "Jingle Bells", James Lord Pierpont, 1857 (kamu malı), kendi düzenlememiz. Ağaç — Poly Haven fir_sapling_medium (CC0).

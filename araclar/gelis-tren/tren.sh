@@ -1,0 +1,1 @@
+B=$PWD/bl/app/blender-4.5.18-windows-x64/blender.exe; "$B" -b --factory-startup -P tren_kur.py 2>&1 | grep -iE "error|nesne|line [0-9]|Trace"; "$B" -b --factory-startup -P tren_isik.py -- "$@" 2>&1 | grep -iE "error|line [0-9]|Trace"
